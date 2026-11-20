@@ -1,41 +1,149 @@
 export type FestEvent = {
 	slug: string;
 	title: string;
-	category: 'Cultural' | 'Technical' | 'Sports' | 'Workshop' | 'Other';
-	day: number;
-	time: string;
-	venue: string;
+	category: 'Signature' | 'Contests' | 'Gaming' | 'Sports' | 'Stage';
 	description: string;
+	/** Shown as small labels under the description, e.g. the games in a gaming event. */
+	items?: string[];
+	/** New in this edition. */
+	isNew?: boolean;
+	// The schedule is not out yet. Fill these in when it is and they will show
+	// on the card.
+	day?: number;
+	time?: string;
 	registerUrl?: string;
 };
 
-// Placeholder entries. Replace with the real schedule.
+// From the 2027 pitch deck. The home page shows nothing from here yet.
 export const events: FestEvent[] = [
 	{
-		slug: 'opening-night',
-		title: 'Opening Night',
-		category: 'Cultural',
-		day: 1,
-		time: '18:00',
-		venue: 'Main Lawn',
-		description: 'The fest opens with music and performances.'
+		slug: 'integration-bee',
+		title: 'CMI Integration Bee',
+		category: 'Signature',
+		description: 'Our signature contest, and one of the hardest integration bees in the world.'
 	},
 	{
-		slug: 'math-quiz',
-		title: 'Math Quiz',
-		category: 'Technical',
-		day: 1,
-		time: '11:00',
-		venue: 'Lecture Hall 1',
-		description: 'Teams of three, five rounds, one trophy.'
+		slug: 'stems',
+		title: 'STEMS',
+		category: 'Signature',
+		description:
+			'An India-wide, open-book contest in mathematics, computer science, physics and statistics, set by CMI students for school and undergraduate students. The top performers in each category are invited to a camp at CMI.'
 	},
 	{
-		slug: 'football',
-		title: 'Five-a-side Football',
+		slug: 'cube-open',
+		title: 'CMI Cube Open',
+		category: 'Signature',
+		description: 'A WCA-affiliated cubing tournament hosted by CMI, and one of our largest events.'
+	},
+	{
+		slug: 'chess',
+		title: 'CMI Chess Tournament',
+		category: 'Signature',
+		description:
+			'CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.'
+	},
+	{
+		slug: 'fermithon',
+		title: 'Fermithon',
+		category: 'Contests',
+		description: 'A competition on solving bizarre estimation problems.'
+	},
+	{
+		slug: 'quiz',
+		title: 'The CMI Quiz',
+		category: 'Contests',
+		description:
+			'CMI has a monthly tradition of quiz nights, set by some of our seasoned quiz-heads. Past editions have also brought in well-known quizzers from around India.'
+	},
+	{
+		slug: 'antithesis',
+		title: 'Antithesis',
+		category: 'Contests',
+		description: 'Thesis presentations on comical topics. A CMI-exclusive event.'
+	},
+	{
+		slug: 'art-jam',
+		title: 'On(off)line Mathematical Art Jam',
+		category: 'Contests',
+		isNew: true,
+		description:
+			'A forum and gallery for mathematical art from all around the world: graphing calculators, complex origami, fractal programs, topological crochet and, of course, tessellations.'
+	},
+	{
+		slug: 'board-games',
+		title: 'CMIBGC: Board Game Convention',
+		category: 'Gaming',
+		isNew: true,
+		description:
+			'A convention for heavyweight board gaming, with tournaments across institutions. CMI’s board game community has grown to about 100 people over the last year.'
+	},
+	{
+		slug: 'poker',
+		title: 'CMI Poker Tournament',
+		category: 'Gaming',
+		isNew: true,
+		description:
+			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament.'
+	},
+	{
+		slug: 'geoguessr',
+		title: 'GeoGuessr Tournament',
+		category: 'Gaming',
+		isNew: true,
+		description:
+			'Guess where you are from a street view or a photograph. A long-standing CMI tradition, now a tournament.'
+	},
+	{
+		slug: 'video-games',
+		title: 'Video Gaming',
+		category: 'Gaming',
+		description: 'Tournaments across four games.',
+		items: ['FIFA', 'Tetris', 'Counter-Strike', 'Keep Talking and Nobody Explodes']
+	},
+	{
+		slug: 'cmi-vs-imsc',
+		title: 'CMI vs IMSc',
 		category: 'Sports',
-		day: 2,
-		time: '07:00',
-		venue: 'Sports Ground',
-		description: 'Knockout tournament open to all colleges.'
+		description: 'The two institutes settle it on the field.',
+		items: ['Tug of war', 'Football', 'Volleyball']
+	},
+	{
+		slug: 'tournaments',
+		title: 'Sports Tournaments',
+		category: 'Sports',
+		description: 'Open tournaments through the fest.',
+		items: ['Football', 'Volleyball', 'Badminton']
+	},
+	{
+		slug: 'talks',
+		title: 'Talks and Seminars',
+		category: 'Stage',
+		description: 'On cutting-edge research in STEM and beyond.'
+	},
+	{
+		slug: 'concerts',
+		title: 'Concerts',
+		category: 'Stage',
+		description:
+			'Past editions have had Swarathma, Indus Creed, Vighnesh Ishwar and more on stage. This year’s line-up is yet to be announced.'
+	},
+	{
+		slug: 'short-films',
+		title: 'Short Film Festival',
+		category: 'Stage',
+		isNew: true,
+		description: 'An hour of short films, with both international and Indian cinema.'
+	},
+	{
+		slug: 'arts',
+		title: 'Dance, Music and Print',
+		category: 'Stage',
+		description: 'Indian and international dance, music and cloth printing.'
+	},
+	{
+		slug: 'dj-night',
+		title: 'DJ Night',
+		category: 'Stage',
+		description: 'The customary last event: a CMI special DJ night to wrap it all up.'
 	}
 ];

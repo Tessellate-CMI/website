@@ -4,6 +4,6 @@
 	let { class: className = '' }: { class?: string } = $props();
 </script>
 
-<span class="font-display font-black tracking-tight {className}" aria-label="Tesellate">
-	tesellate<span class="text-brand">.</span>
+<span class="font-display font-black tracking-tight {className}" aria-label="Tessellate">
+	tessellate<span class="text-brand">.</span>
 </span>

@@ -2,35 +2,213 @@
 @import '@fontsource-variable/inter';
 
 /*
- * Design tokens. These are placeholders until the Tesellate logo and brand
- * colours arrive; change them here and every component follows.
+ * Brand fonts, self-hosted from src/lib/assets/fonts.
+ * FUNGIS (Milena Leimig): headings. Neue Konstant Grotesk (Stephen French Jr):
+ * body text. Borges Square Pixel (Matteo Bertin, SIL OFL): decoration only,
+ * such as numerals; it is too stylised to read as running text.
+ */
+@font-face {
+	font-family: 'FUNGIS';
+	src: url('../lib/assets/fonts/fungis-regular.woff2') format('woff2');
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'FUNGIS';
+	src: url('../lib/assets/fonts/fungis-bold.woff2') format('woff2');
+	font-weight: 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'FUNGIS';
+	src: url('../lib/assets/fonts/fungis-heavy.woff2') format('woff2');
+	font-weight: 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Neue Konstant Grotesk';
+	src: url('../lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
+	font-weight: 400;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Borges Square Pixel';
+	src: url('../lib/assets/fonts/borges-square-pixel.ttf') format('truetype');
+	font-weight: 400;
+	font-display: swap;
+}
+
+/*
+ * Design tokens. Fonts and the pink and aqua come from the 2027 key art;
+ * change them here and every component follows.
  */
 @theme {
-	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-sans: 'Neue Konstant Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-display: 'FUNGIS', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-pixel: 'Borges Square Pixel', ui-monospace, monospace;
 
-	--color-ink: #0d0b14;
-	--color-paper: #f6f4fb;
-	--color-muted: #8e88a3;
-	--color-brand: #9b82ff;
-	--color-brand-2: #ff5c8a;
-	--color-surface: #17141f;
-	--color-line: #2a2535;
+	/* The key art's palette: black line work on aqua, with pink for anything in
+	   shade and white for the lettering. */
+	--color-ink: #111111;
+	--color-paper: #ffffff;
+	--color-muted: #3f3f3f;
+	--color-brand: #ff8694;
+	--color-brand-2: #c1efed;
+	--color-blush: #ffe0e2;
+	--color-surface: #ffffff;
+	--color-line: #111111;
 
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
 	html {
-		background: var(--color-ink);
-		color: var(--color-paper);
+		background: var(--color-brand-2);
+		color: var(--color-ink);
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-brand);
+		outline: 3px solid var(--color-ink);
 		outline-offset: 3px;
+	}
+}
+
+/*
+ * The inner pages share the home page's language without its 3D scene: an
+ * isometric floor grid behind everything, and content on outlined slabs that
+ * stand out of the page, their sides in the key art's shadow pink.
+ */
+.iso-floor {
+	/* Lines 30 degrees off horizontal both ways: the floor of the home page scene. */
+	--cell: 56px;
+	background-color: var(--color-brand-2);
+	background-image:
+		repeating-linear-gradient(
+			30deg,
+			transparent 0 calc(var(--cell) - 1px),
+			rgb(17 17 17 / 0.55) calc(var(--cell) - 1px) var(--cell)
+		),
+		repeating-linear-gradient(
+			150deg,
+			transparent 0 calc(var(--cell) - 1px),
+			rgb(17 17 17 / 0.55) calc(var(--cell) - 1px) var(--cell)
+		);
+	background-attachment: fixed;
+}
+
+.slab {
+	--rise: 12px;
+	--face: var(--color-paper);
+	position: relative;
+	margin: 0 var(--rise) var(--rise) 0;
+	border: 2px solid var(--color-ink);
+	background: var(--face);
+}
+.slab::before,
+.slab::after {
+	content: '';
+	position: absolute;
+	border: 2px solid var(--color-ink);
+	pointer-events: none;
+}
+/* The side facing right, and the one facing down, each sheared 45 degrees. */
+.slab::before {
+	top: -2px;
+	left: 100%;
+	width: var(--rise);
+	height: calc(100% + 4px);
+	border-left: 0;
+	background: var(--color-brand);
+	transform: skewY(45deg);
+	transform-origin: 0 0;
+}
+.slab::after {
+	top: 100%;
+	left: -2px;
+	width: calc(100% + 4px);
+	height: var(--rise);
+	border-top: 0;
+	background: #ffb8bb;
+	transform: skewX(45deg);
+	transform-origin: 0 0;
+}
+.slab-aqua {
+	--face: var(--color-brand-2);
+}
+.slab-blush {
+	--face: var(--color-blush);
+}
+.slab-low {
+	--rise: 6px;
+}
+
+/* The lettering's diagonal hatching, for empty picture frames and the like. */
+.hatch {
+	background:
+		repeating-linear-gradient(45deg, transparent 0 9px, rgb(17 17 17 / 0.8) 9px 10px),
+		var(--color-paper);
+}
+
+/* Small numbered labels: "02 / ABOUT", the count on a card. */
+.kicker {
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.25em;
+	text-transform: uppercase;
+}
+
+.tag,
+.chip {
+	display: inline-block;
+	border: 2px solid var(--color-ink);
+	background: var(--color-paper);
+	padding: 0.15rem 0.5rem;
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	line-height: 1.4;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.tag-new {
+	background: var(--color-brand);
+}
+.chip {
+	background: var(--color-brand-2);
+	letter-spacing: 0.06em;
+}
+
+/* A button is a small slab that sinks when pressed. */
+.button {
+	position: relative;
+	display: inline-block;
+	border: 2px solid var(--color-ink);
+	background: var(--color-paper);
+	box-shadow: 4px 4px 0 var(--color-ink);
+	padding: 0.4rem 0.9rem;
+	font-size: 0.85rem;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	transition:
+		transform 0.12s,
+		box-shadow 0.12s;
+}
+.button:hover {
+	transform: translate(2px, 2px);
+	box-shadow: 2px 2px 0 var(--color-ink);
+}
+.button[aria-pressed='true'],
+.button:active {
+	background: var(--color-brand);
+	transform: translate(4px, 4px);
+	box-shadow: 0 0 0 var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.button {
+		transition: none;
 	}
 }
 
@@ -46,6 +224,17 @@
 [data-reveal='visible'] {
 	opacity: 1;
 	transform: none;
+}
+
+/* While the menu block is built from the home page scene, hide the page content
+   that floats above that scene (everything in main except the scene itself). */
+#main > :not(.backdrop) {
+	transition: opacity 0.3s;
+}
+.menu-in-scene #main > :not(.backdrop) {
+	opacity: 0;
+	pointer-events: none;
+	transition-delay: 0.25s;
 }
 
 /* Cross-fade between pages (View Transitions API, see +layout.svelte). */

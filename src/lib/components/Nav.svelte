@@ -12,7 +12,7 @@
 			: page.url.pathname.startsWith(resolve(href as '/'));
 </script>
 
-<header class="sticky top-0 z-40 border-b border-line/60 bg-ink/80 backdrop-blur">
+<header class="sticky top-0 z-40 border-b-2 border-ink bg-paper lg:hidden">
 	<nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
 		<a href={resolve('/')} class="text-xl" onclick={() => (open = false)}><Logo /></a>
 
@@ -42,7 +42,7 @@
 
 		<ul
 			id="nav-links"
-			class="absolute inset-x-0 top-full flex-col gap-1 border-b border-line bg-ink px-4 py-3 sm:static sm:flex sm:flex-row sm:border-0 sm:bg-transparent sm:p-0 {open
+			class="absolute inset-x-0 top-full flex-col gap-1 border-b-2 border-ink bg-paper px-4 py-3 sm:static sm:flex sm:flex-row sm:border-0 sm:bg-transparent sm:p-0 {open
 				? 'flex'
 				: 'hidden'}"
 		>
@@ -52,7 +52,7 @@
 						href={resolve(link.href)}
 						aria-current={isActive(link.href) ? 'page' : undefined}
 						onclick={() => (open = false)}
-						class="block rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-paper aria-[current=page]:text-paper"
+						class="block px-3 py-2 text-sm tracking-widest uppercase aria-[current=page]:bg-brand"
 					>
 						{link.label}
 					</a>

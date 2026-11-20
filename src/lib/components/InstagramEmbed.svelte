@@ -38,13 +38,13 @@
 
 <div class="mx-auto w-full max-w-[540px]" {@attach lazyEmbed}>
 	<blockquote
-		class="instagram-media m-0! w-full! min-w-0! rounded-2xl! border border-line bg-surface p-6"
+		class="instagram-media m-0! w-full! min-w-0! rounded-none! border-2 border-line bg-surface p-6"
 		data-instgrm-permalink={permalink}
 		data-instgrm-version="14"
 	>
 		<!-- External link, so resolve() does not apply. -->
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href={permalink} target="_blank" rel="noopener" class="text-brand underline">
+		<a href={permalink} target="_blank" rel="noopener" class="underline">
 			View this post on Instagram
 		</a>
 	</blockquote>
