@@ -258,8 +258,11 @@ void main() {
 			// Pure white marks a highlighted cube (the hovered menu row): unshaded.
 			col = base;
 		} else if ( base.r > base.g + 0.1 ) {
-			// "Palette Pink": four hard steps from shadow to full light.
-			col = light < 0.313 ? uPink0 : ( light < 0.578 ? uPink1 : ( light < 0.962 ? uPink2 : uPink3 ) );
+			// "Palette Pink": four hard steps from shadow to full light. Its
+			// diffuse colour is 0.8 (both Blender files), so the ramp sees 0.8
+			// of the light.
+			float pinkLight = 0.8 * light;
+			col = pinkLight < 0.313 ? uPink0 : ( pinkLight < 0.578 ? uPink1 : ( pinkLight < 0.962 ? uPink2 : uPink3 ) );
 		} else {
 			// "Palette Blue" (and white accents): the surface colour in light,
 			// the pink shadow colour otherwise.
