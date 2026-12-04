@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="tess.css" />
+		<link rel="stylesheet" href="world.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<link rel="stylesheet" href="phone.css" />
+		<script>
+			// Arriving from a page change: hold the screen until the cover is drawn.
+			try {
+				const arrive = sessionStorage.getItem('tess7-arrive');
+				if (arrive) document.documentElement.classList.add('arriving');
+				// Through the grid, the page's text starts stepped back behind the block.
+				if (arrive === 'grid') document.documentElement.classList.add('grid-up');
+			} catch {}
+		</script>
+		<title>Tessellate 2027 · lab</title>
+	</head>
+	<!-- Events, Gallery, Merch and Visit. The words come from
+	     src/lib/content/pages.ts and events.ts (see content.js). -->
+	<body>
+		<canvas id="world" aria-hidden="true"></canvas>
+		<main id="page">
+			<header class="opening">
+				<h1 class="sr" id="name"></h1>
+				<div class="lead" data-keep>
+					<span class="label" id="number"></span>
+					<p class="lede" id="lede"></p>
+				</div>
+			</header>
+		</main>
+		<footer data-foot></footer>
+
+		<script type="module">
+			import { pages, esc, opening, section, sections, eventList } from './content.js';
+
+			// Each page: its name, the word on its wall, and the exhibits beside its
+			// sections (by section id; a section not listed stands without one).
+			const PAGES = {
+				events: ['Events', 'EVENTS'],
+				gallery: ['Gallery', 'GALLERY', { watch: 'team' }],
+				merch: ['Merch', 'MERCH'],
+				visit: ['Visit', 'VISIT', { 'getting-here': 'campus' }]
+			};
+			// Events: each category's exhibit, built from its events
+			// (tools/models/build.py): the big four; the Fermithon's bean jar, the
+			// Quiz buzzer, Antithesis' slide and the Art Jam's crane; GeoGuessr's
+			// globe, a meeple, poker chips and a controller; the volleyball net, the
+			// goal, the tug-of-war rope and badminton; the speakers, the lectern,
+			// the film reel and the DJ's deck.
+			const EVENT_STATIONS = {
+				Signature: 'bigfour',
+				Contests: 'contests',
+				Gaming: 'gaming',
+				Sports: 'sports',
+				Stage: 'stage'
+			};
+			// Merch: each tee's print (lifted off its photo by tools/merch/prints.py),
+			// the shirt's colour, and where the print sits on the torso, as that
+			// script measured them. Their names are in pages.ts, in this order.
+			const TEES = [
+				['01-tessellate-2025', '#f3f3ef', [-0.244, 0.417, 0.52, 0.84]],
+				['02-tessellate-2024', '#0d0c0f', [-0.42, 0.454, 0.484, 0.837]],
+				['03-you-complete-me', '#f4cdd2', [-0.322, 0.382, 0.528, 0.82]],
+				['04-grass-is-greener', '#0d131e', [-0.41, 0.414, 0.527, 0.84]],
+				['05-well-ordered', '#f5f0e3', [-0.319, 0.376, 0.425, 0.838]],
+				['06-halting-problem', '#133074', [-0.409, 0.493, 0.439, 0.815]],
+				['07-planar-on-a-t-shirt', '#2e0208', [-0.522, 0.556, 0.327, 0.762]],
+				['08-old-mcdonald-had-a-form', '#0f4099', [-0.473, 0.371, 0.482, 0.843]]
+			];
+
+			const asked = new URLSearchParams(location.search).get('p');
+			const id = PAGES[asked] ? asked : 'events';
+			document.body.dataset.page = id;
+			const [name, word, byId = {}] = PAGES[id];
+			const page = pages[id];
+			document.title = `${name} · Tessellate 2027 · lab`;
+			document.getElementById('name').textContent = name;
+			opening(page, name);
+
+			const main = document.getElementById('page');
+			let stations = [];
+			if (id === 'events') {
+				const last = page.categories.length - 1;
+				main.insertAdjacentHTML(
+					'beforeend',
+					page.categories
+						.map((c, n) => {
+							const kind = EVENT_STATIONS[c.category];
+							if (kind) stations.push(kind);
+							const outro =
+								n === last && page.outro ? `<p class="copy muted">${esc(page.outro)}</p>` : '';
+							return section(
+								{ head: c.head, title: c.title, body: [c.intro] },
+								{ station: !!kind, extra: eventList(c.category) + outro }
+							);
+						})
+						.join('')
+				);
+			} else if (id === 'merch') {
+				main.insertAdjacentHTML(
+					'beforeend',
+					page.tees
+						.map(
+							(t, k) =>
+								`<section class="s"><div class="text" data-keep><span class="label">Tee ${String(k + 1).padStart(2, '0')}</span><h2 class="h2">${esc(t.title)}</h2><p class="label muted">${esc(t.caption)}</p></div><div class="spot" data-station></div></section>`
+						)
+						.join('')
+				);
+				stations = TEES.slice(0, page.tees.length).map(([file, colour, box]) => ({
+					tee: { print: `/src/lib/assets/merch/prints/${file}.webp`, colour, box }
+				}));
+			} else {
+				const built = sections(page.sections, byId);
+				main.insertAdjacentHTML('beforeend', built.html);
+				stations = built.stations;
+			}
+
+			const { watch, ready } = await import('./lab.js');
+			const { setup } = await import('./world.js');
+			ready(setup({ title: word, stations }));
+			watch();
+		</script>
+	</body>
+</html>

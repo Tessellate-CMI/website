@@ -1,0 +1,994 @@
+/*
+ * Tessellate 2027: the lab's base stylesheet (begun for an early mockup
+ * direction; world.css lays the world's pages over it).
+ *
+ * One world, taken from the key art and nothing else:
+ *  - The room is aqua. Pink is shade, white is light, ink is only ever line
+ *    work and type. No black fields, no gradients, no other colours.
+ *  - Page titles are the key art's lettering: hatched white face, ink body.
+ *  - Things that stand out of the page (cards, buttons) are plates, built the
+ *    same way as that lettering: a face with an ink body behind it.
+ *  - Pictures are the 3D models from the home scene, on plinths cut from the
+ *    room's grid, rendered live.
+ *  - Nothing takes over the scroll. Things appear as they arrive and the
+ *    models move on their own.
+ */
+
+@font-face {
+	font-family: 'FUNGIS';
+	src: url('../../../src/lib/assets/fonts/fungis-heavy.woff2') format('woff2');
+	font-weight: 900;
+	font-display: block;
+}
+@font-face {
+	font-family: 'Konstant';
+	src: url('../../../src/lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
+	font-display: block;
+}
+
+:root {
+	--ink: #1a1a1a;
+	--paper: #ffffff;
+	--pink: #ff8694;
+	--pink-2: #ffb8bb;
+	--blush: #ffe0e2;
+	--aqua: #c1efed;
+	--aqua-2: #a6e3e0;
+
+	--display: 'FUNGIS', 'Arial Black', system-ui, sans-serif;
+	--sans: 'Konstant', system-ui, sans-serif;
+
+	--wheel: clamp(11rem, 15vw, 14rem); /* room the wheel needs on the left */
+	--gutter: clamp(1.25rem, 5vw, 6rem);
+	--left: calc(var(--wheel) + 1.5rem);
+	--line: 1.5px;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	background: var(--aqua);
+	color: var(--ink);
+	font-family: var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+}
+img,
+svg,
+canvas {
+	display: block;
+	max-width: 100%;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+::selection {
+	background: var(--pink);
+}
+:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------- surfaces */
+.room {
+	background: var(--aqua);
+}
+.light {
+	background: var(--paper);
+}
+.blush {
+	background: var(--blush);
+}
+.shade {
+	background: var(--pink);
+}
+/* The room's floor grid, faint, for sections that are part of the room. */
+.grid-floor {
+	--cell: 48px;
+	background-image:
+		repeating-linear-gradient(
+			30deg,
+			transparent 0 calc(var(--cell) - 1px),
+			rgb(26 26 26 / 0.09) calc(var(--cell) - 1px) var(--cell)
+		),
+		repeating-linear-gradient(
+			150deg,
+			transparent 0 calc(var(--cell) - 1px),
+			rgb(26 26 26 / 0.09) calc(var(--cell) - 1px) var(--cell)
+		);
+}
+
+.sec {
+	position: relative;
+	padding: clamp(4.5rem, 12vh, 8rem) var(--gutter) clamp(4.5rem, 12vh, 8rem) var(--left);
+}
+.sec + .sec {
+	border-top: var(--line) solid var(--ink);
+}
+
+/* ---------------------------------------------------------------- type */
+.title,
+.h2,
+.h3 {
+	margin: 0;
+	font-family: var(--display);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: -0.02em;
+	line-height: 0.86;
+}
+.title {
+	font-size: clamp(4rem, 12.5vw, 13rem);
+}
+.h2 {
+	font-size: clamp(2.6rem, 6.4vw, 6.6rem);
+}
+.h3 {
+	font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+	line-height: 0.95;
+}
+.lede {
+	max-width: 36ch;
+	margin: 0;
+	font-size: clamp(1.2rem, 1.5vw, 1.55rem);
+	line-height: 1.38;
+}
+.copy {
+	max-width: 60ch;
+	font-size: 1.08rem;
+	line-height: 1.62;
+}
+.copy p {
+	margin: 0 0 1em;
+}
+.label {
+	font-size: 0.72rem;
+	letter-spacing: 0.2em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+.muted {
+	color: rgb(26 26 26 / 0.62);
+}
+
+/* The key art's lettering: hatched white face, ink body down and right. */
+.hatched {
+	--depth: 0.075em;
+	--step: calc(var(--depth) / 7);
+	--stroke: max(1.5px, 0.016em);
+	position: relative;
+	display: inline-block;
+	padding: 0 var(--depth) var(--depth) 0;
+	white-space: nowrap;
+}
+.hatched::before {
+	content: attr(data-text);
+	position: absolute;
+	inset: 0 auto auto 0;
+	color: var(--ink);
+	-webkit-text-stroke: var(--stroke) var(--ink);
+	text-shadow:
+		calc(var(--step) * 1) calc(var(--step) * 1) 0 var(--ink),
+		calc(var(--step) * 2) calc(var(--step) * 2) 0 var(--ink),
+		calc(var(--step) * 3) calc(var(--step) * 3) 0 var(--ink),
+		calc(var(--step) * 4) calc(var(--step) * 4) 0 var(--ink),
+		calc(var(--step) * 5) calc(var(--step) * 5) 0 var(--ink),
+		calc(var(--step) * 6) calc(var(--step) * 6) 0 var(--ink),
+		calc(var(--step) * 7) calc(var(--step) * 7) 0 var(--ink);
+}
+.hatched > span {
+	position: relative;
+	display: inline-block;
+	transform: translate(var(--depth), var(--depth));
+	color: transparent;
+	background:
+		repeating-linear-gradient(45deg, transparent 0 0.055em, var(--ink) 0.055em 0.068em),
+		var(--paper);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-stroke: var(--stroke) var(--ink);
+	paint-order: stroke fill;
+}
+
+/* ---------------------------------------------------------------- panels */
+/* Text sits on white panels with a thin ink line, nothing else. */
+.panel,
+.plate {
+	position: relative;
+	display: block;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	padding: clamp(1.2rem, 2.4vw, 2rem);
+}
+a.panel,
+a.plate {
+	transition: background 0.2s;
+}
+a.panel:hover,
+a.plate:hover {
+	background: var(--blush);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.85em 1.15em 0.8em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.74rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	transition:
+		background 0.2s,
+		color 0.2s;
+}
+.btn.pink {
+	background: var(--pink);
+}
+.btn:hover {
+	background: var(--ink);
+	color: var(--paper);
+}
+.tag {
+	display: inline-block;
+	padding: 0.3em 0.6em 0.25em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.64rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+.tag.new {
+	background: var(--pink);
+}
+
+/* A live 3D model on its plinth. */
+.model {
+	position: relative;
+}
+.model canvas {
+	width: 100%;
+	height: 100%;
+}
+.model .note {
+	position: absolute;
+	padding: 0.4em 0.65em 0.35em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.66rem;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: translate(-50%, -100%);
+	pointer-events: none;
+}
+.model .note::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 100%;
+	width: var(--line);
+	height: 14px;
+	background: var(--ink);
+}
+
+/* Page header: hatched title on the left, a model on the right. */
+.head {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 2rem;
+	min-height: min(88vh, 54rem);
+	padding: clamp(6rem, 14vh, 9rem) var(--gutter) clamp(3rem, 8vh, 5rem) var(--left);
+}
+.head .model {
+	height: min(62vh, 36rem);
+}
+
+/* A full-screen room from the scene world, opening every page. */
+.stage {
+	position: relative;
+	/* Never taller than 16:10, so every room frames like the hero on a laptop. */
+	height: min(100vh, 62.5vw);
+	height: min(100svh, 62.5vw);
+	overflow: hidden;
+	background: var(--aqua);
+}
+.stage > canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.stage .note {
+	position: absolute;
+	z-index: 2;
+	padding: 0.45em 0.7em 0.4em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: 0.9rem;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: translate(-50%, -100%) translateY(4px);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.2s,
+		transform 0.3s var(--ease);
+}
+.stage .note::after {
+	content: '';
+	position: absolute;
+	left: 50%;
+	top: 100%;
+	width: var(--line);
+	height: 12px;
+	background: var(--ink);
+}
+.stage.labelled .note,
+.stage .note.on {
+	opacity: 1;
+	transform: translate(-50%, -100%);
+}
+.stage .note.on {
+	background: var(--ink);
+	color: var(--paper);
+}
+.caption {
+	position: absolute;
+	left: var(--left);
+	right: var(--gutter);
+	bottom: 1.6rem;
+	z-index: 3;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.6rem 2rem;
+	pointer-events: none;
+}
+.caption > * {
+	pointer-events: auto;
+}
+.caption .lede {
+	max-width: 40ch;
+	padding: 0.7rem 0.9rem;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: clamp(1rem, 1.15vw, 1.2rem);
+}
+.caption .label {
+	padding: 0.45em 0.6em;
+	background: var(--ink);
+	color: var(--paper);
+}
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
+
+/* Appear once when scrolled into view. */
+[data-in] {
+	opacity: 0;
+	transform: translateY(1.6rem);
+	transition:
+		opacity 0.8s var(--ease),
+		transform 0.8s var(--ease);
+	transition-delay: var(--delay, 0ms);
+}
+[data-in].in {
+	opacity: 1;
+	transform: none;
+}
+
+/* ---------------------------------------------------------------- corners */
+.corner {
+	position: fixed;
+	z-index: 50;
+}
+.corner.tl {
+	top: clamp(1rem, 2.4vw, 2rem);
+	left: clamp(1rem, 2.2vw, 2rem);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: 1.05rem;
+	letter-spacing: -0.01em;
+	text-transform: uppercase;
+}
+.corner.tr {
+	top: clamp(0.8rem, 2vw, 1.7rem);
+	right: clamp(1rem, 2.4vw, 2.2rem);
+}
+
+/* ---------------------------------------------------------------- the wheel */
+/* The menu: CMI from above, turned to face the page. Each wing is a page. */
+#wheel {
+	position: fixed;
+	left: 0;
+	top: 50%;
+	z-index: 60;
+	width: var(--wheel);
+	height: 0;
+}
+#wheel svg {
+	position: absolute;
+	left: 0;
+	top: 0;
+	overflow: visible;
+}
+/* Only the gear shows until it is clicked; then the wings open out of it. */
+#wheel .wing,
+#wheel .ring {
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.25s;
+}
+#wheel.open .wing,
+#wheel.open .ring {
+	opacity: 1;
+	pointer-events: auto;
+}
+#wheel .wing {
+	fill: var(--pink);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	transition:
+		fill 0.2s,
+		transform 0.4s var(--ease);
+	cursor: pointer;
+}
+#wheel .wing.here {
+	fill: var(--paper);
+}
+#wheel .wing.hot {
+	fill: var(--aqua-2);
+}
+#wheel .ring {
+	fill: var(--aqua);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+}
+#wheel .gear {
+	fill: var(--paper);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	cursor: pointer;
+}
+#wheel .gear-button {
+	cursor: pointer;
+}
+#wheel .hit {
+	position: absolute;
+	left: 0;
+	top: -11rem;
+	width: calc(var(--wheel) + 4rem);
+	height: 22rem;
+}
+#wheel .names a {
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.25s,
+		color 0.2s;
+	transition-delay: calc(var(--i) * 35ms);
+}
+#wheel.open .names a {
+	opacity: 1;
+	pointer-events: auto;
+}
+#wheel.open .hint {
+	opacity: 0;
+}
+#wheel .names a {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	align-items: baseline;
+	gap: 0.45em;
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: 0.98rem;
+	line-height: 1;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transform: translate(var(--x), var(--y)) translateY(-50%);
+	transition: color 0.2s;
+}
+#wheel .names a small {
+	font-family: var(--sans);
+	font-weight: 400;
+	font-size: 0.6rem;
+	letter-spacing: 0.12em;
+}
+#wheel .names a .w {
+	padding: 0.32em 0.45em 0.25em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	transition:
+		background 0.2s,
+		transform 0.35s var(--ease);
+}
+#wheel .names a.here .w {
+	background: var(--ink);
+	color: var(--paper);
+}
+#wheel .names a.hot .w {
+	transform: translateX(6px);
+	background: var(--aqua-2);
+}
+#wheel .names a.here.hot .w {
+	background: var(--ink);
+}
+#wheel .hint {
+	position: absolute;
+	left: 0.9rem;
+	top: calc(var(--r) + 3.2rem);
+	font-size: 0.6rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	opacity: 0.6;
+}
+
+/* The campus map: opened from the wheel's gear (and the only menu on phones). */
+#map {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.42fr);
+	align-items: center;
+	gap: 2rem;
+	padding: 5rem var(--gutter) 3rem;
+	visibility: hidden;
+	opacity: 0;
+	transition:
+		opacity 0.35s,
+		visibility 0s 0.35s;
+}
+#map.open {
+	visibility: visible;
+	opacity: 1;
+	transition: opacity 0.35s;
+}
+#map .model {
+	height: min(78vh, 46rem);
+}
+#map .model .note {
+	pointer-events: auto;
+	cursor: pointer;
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: 0.95rem;
+	letter-spacing: 0;
+}
+#map .model .note.hot,
+#map .model .note:hover {
+	background: var(--ink);
+	color: var(--paper);
+}
+#map ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+#map ol a {
+	display: flex;
+	align-items: baseline;
+	gap: 0.8rem;
+	padding: 0.35rem 0;
+	border-bottom: var(--line) solid var(--ink);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: clamp(1.8rem, 3.6vw, 3.2rem);
+	text-transform: uppercase;
+	transition: padding 0.3s var(--ease);
+}
+#map ol a small {
+	font-family: var(--sans);
+	font-weight: 400;
+	font-size: 0.72rem;
+	letter-spacing: 0.15em;
+}
+#map ol a:hover,
+#map ol a.hot {
+	padding-left: 0.6rem;
+}
+#map .close {
+	position: absolute;
+	top: clamp(0.8rem, 2vw, 1.7rem);
+	right: clamp(1rem, 2.4vw, 2.2rem);
+}
+
+/* Page change: the screen tiles over in cubes. */
+#cover {
+	position: fixed;
+	inset: 0;
+	z-index: 90;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+html.arriving body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 91;
+	background: var(--aqua);
+}
+
+/* ---------------------------------------------------------------- footer */
+.foot {
+	padding: clamp(4rem, 12vh, 7rem) var(--gutter) 2rem var(--left);
+	background: var(--aqua);
+}
+.foot .big {
+	margin: 0 0 3rem;
+	font-size: clamp(3.4rem, 11vw, 12rem);
+}
+.foot .cols {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 2rem;
+	padding-top: 1.6rem;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.55;
+}
+.foot .cols p {
+	margin: 0.6rem 0 0;
+}
+.foot .base {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-top: 3.5rem;
+}
+.ul {
+	background: linear-gradient(currentColor 0 0) 0 100% / 0 var(--line) no-repeat;
+	transition: background-size 0.4s var(--ease);
+}
+.ul:hover {
+	background-size: 100% var(--line);
+}
+
+/* Mockup navigation, not part of the design. */
+.mock {
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 95;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	max-width: 22rem;
+	justify-content: flex-end;
+	font-size: 0.6rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+.mock a {
+	padding: 0.35rem 0.5rem;
+	background: rgb(26 26 26 / 0.8);
+	color: #fff;
+}
+.mock a[aria-current] {
+	background: var(--pink);
+	color: var(--ink);
+}
+
+.phone-menu {
+	display: none;
+}
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 800px) {
+	:root {
+		--wheel: 10rem;
+		--left: var(--gutter);
+		--gutter: 1.25rem;
+	}
+	#wheel {
+		top: auto;
+		bottom: 9.5rem;
+	}
+	.foot .cols {
+		grid-template-columns: 1fr 1fr;
+	}
+	.mock {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
+/* The intro panel sits close under its room. */
+.sec.intro {
+	padding-top: 2.5rem;
+	padding-bottom: 2.5rem;
+}
+
+/* ================================================================ the menu */
+/* The small gear winds up while a menu opens. */
+#wheel .gear {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+#wheel.winding .gear {
+	animation: wind 0.9s var(--ease);
+}
+@keyframes wind {
+	from {
+		transform: rotate(0);
+	}
+	to {
+		transform: rotate(240deg);
+	}
+}
+
+/* a: level select */
+#menu-a {
+	position: fixed;
+	inset: 0;
+	z-index: 95;
+	background: rgb(193 239 237 / 0);
+	transition: background 0.4s;
+}
+#menu-a.open {
+	background: rgb(193 239 237 / 0.96);
+}
+#menu-a svg {
+	position: absolute;
+	inset: 0;
+	overflow: visible;
+}
+#menu-a .ring {
+	fill: var(--aqua);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+	opacity: 0;
+	transition: opacity 0.3s 0.15s;
+}
+#menu-a.open .ring {
+	opacity: 1;
+}
+#menu-a .lv {
+	fill: var(--pink);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	cursor: pointer;
+	transform: scale(0.2) rotate(-40deg);
+	opacity: 0;
+	transition:
+		transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.12s + var(--i) * 70ms),
+		opacity 0.2s calc(0.12s + var(--i) * 70ms),
+		fill 0.15s;
+}
+#menu-a.open .lv {
+	transform: none;
+	opacity: 1;
+}
+#menu-a.open .lv.sel {
+	transform: translate(var(--dx), var(--dy));
+	transition:
+		transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+		fill 0.15s;
+	fill: var(--paper);
+}
+#menu-a .lv.here {
+	fill: var(--blush);
+}
+#menu-a .big-gear {
+	fill: var(--paper);
+	stroke: var(--ink);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+}
+#menu-a .spin {
+	animation: spin 14s linear infinite;
+}
+#menu-a .hub {
+	fill: var(--ink);
+}
+#menu-a .board {
+	transform: scale(0.08);
+	transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#menu-a.open .board {
+	transform: none;
+}
+#menu-a.closing .board {
+	transform: scale(0.08);
+	transition-duration: 0.35s;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+#menu-a .names {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+#menu-a .names li {
+	position: absolute;
+	transform: translateY(-50%);
+}
+#menu-a .names a {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	opacity: 0;
+	transform: translateX(-12px);
+	transition:
+		opacity 0.3s calc(0.35s + var(--i) * 70ms),
+		transform 0.4s var(--ease) calc(0.35s + var(--i) * 70ms);
+}
+#menu-a.open .names a {
+	opacity: 1;
+	transform: none;
+}
+#menu-a .names small {
+	font-size: 0.62rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+#menu-a .names .w {
+	align-self: flex-start;
+	padding: 0.18em 0.35em 0.1em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: clamp(1.4rem, 3.6vw, 3.2rem);
+	line-height: 1;
+	text-transform: uppercase;
+	transition:
+		background 0.15s,
+		transform 0.25s var(--ease);
+}
+#menu-a .names a.sel .w {
+	background: var(--ink);
+	color: var(--paper);
+	transform: translateX(10px);
+}
+#menu-a .names a.sel .w::before {
+	content: '▶ ';
+	font-size: 0.6em;
+	vertical-align: 0.2em;
+}
+#menu-a .hud {
+	position: absolute;
+	right: clamp(1rem, 3vw, 2.4rem);
+	margin: 0;
+	opacity: 0;
+	transition: opacity 0.3s 0.6s;
+}
+#menu-a.open .hud {
+	opacity: 0.7;
+}
+#menu-a .hud.top {
+	top: 5.2rem;
+}
+#menu-a .hud.bottom {
+	bottom: 1.4rem;
+}
+#menu-a .close,
+#menu-b .close {
+	position: absolute;
+	top: clamp(0.8rem, 2vw, 1.7rem);
+	right: clamp(1rem, 2.4vw, 2.2rem);
+	background: var(--paper);
+	opacity: 0;
+	transition: opacity 0.3s 0.4s;
+}
+#menu-a.open .close,
+#menu-b.open .close {
+	opacity: 1;
+}
+
+/* b: tessellate */
+#menu-b {
+	position: fixed;
+	inset: 0;
+	z-index: 95;
+}
+#menu-b canvas {
+	position: absolute;
+	inset: 0;
+}
+#menu-b ol {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+#menu-b li {
+	position: absolute;
+	left: clamp(1.5rem, 12vw, 12rem);
+	right: 1.5rem;
+	height: var(--h);
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+}
+#menu-b a {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.6em;
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: calc(var(--h) * 1.02);
+	line-height: 1;
+	text-transform: uppercase;
+	opacity: 0;
+	transform: translateY(30%);
+	transition:
+		opacity 0.25s calc(var(--i) * 60ms),
+		transform 0.45s var(--ease) calc(var(--i) * 60ms);
+}
+#menu-b.open a {
+	opacity: 1;
+	transform: none;
+}
+#menu-b a small {
+	font-family: var(--sans);
+	font-weight: 400;
+	font-size: 0.7rem;
+	letter-spacing: 0.15em;
+}
+#menu-b a.here::after {
+	content: '· you are here';
+	font-family: var(--sans);
+	font-weight: 400;
+	font-size: 0.7rem;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+}
+#menu-b .hud {
+	position: absolute;
+	left: 50%;
+	top: 1.4rem;
+	transform: translateX(-50%);
+	margin: 0;
+	padding: 0.3rem 0.6rem;
+	background: var(--paper);
+	border: var(--line) solid var(--ink);
+	transition: opacity 0.3s;
+}
+#menu-b.open .hud {
+	opacity: 0;
+}

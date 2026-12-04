@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="tess.css" />
+		<link rel="stylesheet" href="world.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<link rel="stylesheet" href="phone.css" />
+		<script>
+			// Arriving from a page change: hold the screen until the cover is drawn.
+			try {
+				const arrive = sessionStorage.getItem('tess7-arrive');
+				if (arrive) document.documentElement.classList.add('arriving');
+				// Through the grid, the page's text starts stepped back behind the block.
+				if (arrive === 'grid') document.documentElement.classList.add('grid-up');
+			} catch {}
+		</script>
+		<title>Tessellate 2027 · lab</title>
+		<style>
+			/* The opening runs down past the clock and the day blocks; its notes
+			   are placed next to them by arrange() below. */
+			.opening .lead,
+			.opening .note {
+				position: absolute;
+				bottom: auto;
+				max-width: min(24rem, calc(100vw - 2 * var(--gutter)));
+			}
+			.opening .note .copy {
+				margin-top: 0.6rem;
+			}
+			.big {
+				margin: 0;
+				font-family: var(--display);
+				font-weight: 900;
+				font-size: clamp(4rem, 9vw, 8rem);
+				line-height: 0.85;
+			}
+			.four {
+				margin: 1.6rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+			.four li {
+				padding: 0.8rem 0;
+				border-top: var(--line) solid var(--ink);
+				line-height: 1.45;
+			}
+			.four li:last-child {
+				border-bottom: var(--line) solid var(--ink);
+			}
+			.four .h3 {
+				display: block;
+				font-size: 1.15rem;
+			}
+		</style>
+	</head>
+	<body data-page="home">
+		<canvas id="world" aria-hidden="true"></canvas>
+		<main id="page">
+			<!-- The words come from src/lib/content/pages.ts (see content.js). -->
+			<header class="opening">
+				<h1 class="sr">Tessellate 2027</h1>
+				<!-- These two stand next to the clock and the day blocks in the scene. -->
+				<div class="note clock-note" data-keep>
+					<span class="label" id="clock-label"></span>
+					<p class="lede" id="clock-lede"></p>
+					<p class="copy" id="clock-text"></p>
+				</div>
+				<div class="note blocks-note" data-keep>
+					<h2 class="h2" id="days-head"></h2>
+				</div>
+			</header>
+		</main>
+		<footer data-foot></footer>
+
+		<script type="module">
+			import { pages, events, esc, sections } from './content.js';
+			import { watch, OPENING, ready } from './lab.js';
+			import { setup } from './world.js';
+
+			const home = pages.home;
+			const days = Math.ceil((OPENING - Date.now()) / 864e5);
+			const fill = (id, text) => (document.getElementById(id).textContent = text);
+			fill('clock-label', home.clock.label);
+			fill('clock-lede', home.clock.lede);
+			fill('clock-text', home.clock.text);
+			const head = document.getElementById('days-head');
+			head.textContent = home.days.title.replace('{days}', days);
+			head.dataset.head = home.days.head.replace('{days}', days);
+			const four = events
+				.filter((e) => e.category === 'Signature')
+				.map(
+					(e) =>
+						`<li><span class="h3">${esc(e.title.replace('CMI ', ''))}</span>${esc(e.description.split('. ')[0].replace(/\.$/, ''))}.</li>`
+				)
+				.join('');
+			const { html, stations } = sections(
+				home.sections,
+				{ 'big-four': 'bigfour', 'whats-on': 'whatson', cmi: 'campus' },
+				{ 'big-four': `<ul class="four">${four}</ul>` }
+			);
+			document.getElementById('page').insertAdjacentHTML('beforeend', html);
+
+			ready(
+				setup({
+					title: 'LLATE',
+					number: 'TESSE',
+					hero: true,
+					countdownTo: OPENING,
+					stations,
+					arrange
+				})
+			);
+			// Put the intro above the clock, and each note beside its thing (or
+			// under it when there is no room beside it).
+			function arrange(world) {
+				const a = world.anchors();
+				if (!a) return;
+				const opening = document.querySelector('.opening');
+				const W = innerWidth;
+				const root = getComputedStyle(document.documentElement);
+				const gutter = parseFloat(root.fontSize) * 1.25;
+				// Notes keep clear of the menu trigger in the bottom left corner.
+				const left = Math.max(gutter, (parseFloat(root.getPropertyValue('--actor-w')) || 0) + 16);
+				const beside = (note, box, gap = 28) => {
+					const w = note.offsetWidth;
+					const h = note.offsetHeight;
+					const cy = (box.y0 + box.y1) / 2;
+					if (box.x1 + gap + w < W - gutter) {
+						note.style.left = `${box.x1 + gap}px`;
+						note.style.top = `${cy - h / 2}px`;
+					} else if (box.x0 - gap - w > left) {
+						note.style.left = `${box.x0 - gap - w}px`;
+						note.style.top = `${cy - h / 2}px`;
+					} else {
+						note.style.left = `${left}px`;
+						note.style.top = `${box.y1 + 20}px`;
+					}
+					return note.offsetTop + h;
+				};
+				const clockNote = opening.querySelector('.clock-note');
+				const blocksNote = opening.querySelector('.blocks-note');
+				let end = beside(clockNote, a.clock);
+				const inside =
+					a.blocks.x0 >= a.clock.x0 &&
+					a.blocks.x1 <= a.clock.x1 &&
+					a.blocks.y0 >= a.clock.y0 &&
+					a.blocks.y1 <= a.clock.y1;
+				if (inside) {
+					// The day blocks stand on the clock's plinth: their note goes under the clock's.
+					blocksNote.style.left = clockNote.style.left;
+					blocksNote.style.top = `${end + 32}px`;
+					end = blocksNote.offsetTop + blocksNote.offsetHeight;
+				} else end = beside(blocksNote, a.blocks);
+				opening.style.height = `${Math.max(end, a.blocks.y1) + 80}px`;
+			}
+			watch();
+		</script>
+	</body>
+</html>

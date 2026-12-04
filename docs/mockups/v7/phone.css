@@ -1,0 +1,70 @@
+/* Mobile lab: the phone concepts' layout (see phone.js). Only under 600 px
+ * and only for the concepts other than `now`, so v7 itself is unchanged. */
+
+@media (max-width: 599px) {
+	/* Nothing may run past the screen's edge: the footer's two columns did
+	 * (408 px on a 390 px phone), and the browser zoomed the page out. */
+	html[data-m]:not([data-m='now']) {
+		--gutter: 1rem;
+		/* The trigger shows only a sliver at the left edge (phone.js), so the
+		 * text keeps a narrow margin for it rather than a whole column. */
+		--left: calc(var(--sliver, 26px) + 0.6rem);
+	}
+	html[data-m]:not([data-m='now']) .foot .cols {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 1.4rem 1rem;
+	}
+	html[data-m]:not([data-m='now']) .foot .cols p,
+	html[data-m]:not([data-m='now']) .foot a {
+		overflow-wrap: anywhere;
+	}
+	html[data-m]:not([data-m='now']) .corner.tr {
+		right: 0.75rem;
+		top: 0.75rem;
+	}
+
+	/* One column: each section's exhibit first, on its plinth, then its 3D
+	 * heading and text on the quiet floor under it. */
+	html[data-m]:not([data-m='now']) .s {
+		padding: 2.5rem var(--gutter) 3rem var(--left);
+		gap: 1.25rem;
+	}
+	html[data-m]:not([data-m='now']) .s .spot,
+	html[data-m]:not([data-m='now']) .s:nth-of-type(odd) .spot {
+		min-height: 19rem;
+	}
+	html[data-m]:not([data-m='now']) .text .copy {
+		font-size: 1.02rem;
+		line-height: 1.55;
+	}
+	html[data-m]:not([data-m='now']) .opening .lead {
+		left: var(--left);
+		right: var(--gutter);
+		bottom: 2.25rem;
+	}
+	/* Touch: every link and button at least 44 px tall. */
+	html[data-m]:not([data-m='now']) .text > a,
+	html[data-m]:not([data-m='now']) .btn {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* The lab's own switches fold into one row at the top on phones. */
+	html[data-m] .labbar {
+		top: auto;
+		bottom: 0;
+		right: 0;
+		left: 0;
+		max-width: none;
+		justify-content: flex-start;
+		overflow-x: auto;
+		flex-wrap: nowrap;
+		padding: 4px;
+		background: rgb(255 255 255 / 0.85);
+	}
+	html.capture .labbar,
+	html.capture .lab-hud {
+		display: none;
+	}
+}

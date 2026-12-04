@@ -1,0 +1,418 @@
+/* Direction 7 lab: the trigger that causes the page change. Builds on v6's
+ * tess.css and world.css; only what the lab adds is here. */
+
+/* Locking the page's scroll for the menu must not take the scrollbar away:
+ * that would change the page's width, and the world would lay itself out
+ * again and regrow. Keep its gutter whether it scrolls or not. */
+html {
+	scrollbar-gutter: stable;
+}
+
+/* The cover: drawn on the world's own grid, above the page. */
+#fx {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	pointer-events: none;
+}
+
+/* The trigger lives in the left column the v6 wheel used, halfway down the
+ * screen (lab.js sets its top); the column is as wide as the trigger. */
+:root {
+	--wheel: var(--actor-w, 17vw);
+}
+@media (max-width: 800px) {
+	/* Narrow screens keep the trigger's column too, so text never slides under it. */
+	:root {
+		--left: calc(var(--actor-w, 11rem) + 0.75rem);
+	}
+}
+#actor,
+#trigger {
+	position: fixed;
+	left: 6px;
+	top: calc(50% - var(--actor-h, 11rem) / 2);
+	/* Tucked half off the edge while not in use; lab.js brings it out. */
+	transform: translateX(calc(-1 * var(--tuck, 0px)));
+	transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+html.trigger-out #actor,
+html.trigger-out #trigger {
+	transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	#actor,
+	#trigger {
+		transition: none;
+	}
+}
+#actor {
+	z-index: 85;
+	pointer-events: none;
+}
+#trigger {
+	z-index: 86;
+	cursor: pointer;
+	border-radius: 0;
+}
+#trigger:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -4px;
+}
+
+/* The footer sits on the floor like the rest of the text: no lone white panel. */
+.foot .panel {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+/* While the grid stands as the menu block, the page's own text steps back:
+ * it fades as the grid rises and returns as it sinks. */
+main,
+footer.foot,
+.corner {
+	transition: opacity 0.35s var(--ease) 0.2s;
+}
+html.grid-up main,
+html.grid-up footer.foot,
+html.grid-up .corner {
+	opacity: 0;
+	pointer-events: none;
+	transition-delay: 0s;
+}
+
+/* Until the arriving page has drawn its cover, hold the screen in aqua. */
+html.arriving body::after {
+	z-index: 79;
+}
+
+/* ---------------------------------------------------------------- the menu */
+/* Page names are painted on the floor tiles: flattened the way the floor is. */
+#lab-menu {
+	position: fixed;
+	inset: 0;
+	z-index: 84;
+}
+#lab-menu a {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	color: var(--ink);
+	outline: none;
+}
+#lab-menu a.face {
+	clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+#lab-menu a.band {
+	justify-items: start;
+	padding-left: 1.2rem;
+}
+#lab-menu .paint {
+	display: block;
+	transform: scaleY(0.6561); /* sin 41°: a floor square on screen, as iso.js */
+	transform-origin: 50% 50%;
+	text-align: center;
+	line-height: 1;
+	opacity: 0;
+	animation: paint 0.28s var(--ease) forwards;
+	animation-delay: calc(var(--i) * 45ms);
+}
+#lab-menu a.band .paint {
+	text-align: left;
+	transform-origin: 0 50%;
+}
+#lab-menu .w {
+	display: block;
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: var(--size);
+	text-transform: uppercase;
+	letter-spacing: -0.01em;
+}
+#lab-menu small {
+	display: block;
+	margin: 0.25em 0;
+	font-size: 15px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+#lab-menu a.band small {
+	display: inline-block;
+	margin: 0 0.8em 0 0;
+}
+#lab-menu a.band .w {
+	display: inline-block;
+}
+@keyframes paint {
+	from {
+		opacity: 0;
+		transform: scaleY(0);
+	}
+	to {
+		opacity: 1;
+		transform: scaleY(0.6561); /* sin 41°: a floor square on screen, as iso.js */
+	}
+}
+/* The grid menu: page names stand out of the block's right face, numbers out
+ * of its left one, as on the hero's menu (IsoMenu.svelte). */
+#lab-menu.grid-menu {
+	pointer-events: none;
+}
+/* The bay at the end of every page, where the menu's tower lives. */
+.menu-bay {
+	height: 100vh;
+}
+
+/* With the names built on the tower, the links lie over them unseen. */
+#lab-menu.built .hit {
+	position: absolute;
+	color: transparent;
+	font-size: 1px;
+	pointer-events: auto;
+	outline-offset: 6px;
+}
+#lab-menu.built .hit:focus-visible {
+	outline: 2px solid var(--ink);
+}
+#lab-menu.grid-menu ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+#lab-menu.grid-menu .row {
+	position: absolute;
+	width: 0;
+	height: 0;
+	/* Each row drops into place like a split-flap panel, one after another. */
+	transform-origin: 0 0;
+	animation: flap 0.26s cubic-bezier(0.6, 0, 1, 0.45) both;
+	animation-delay: calc(var(--i) * 80ms);
+}
+@keyframes flap {
+	from {
+		transform: scaleY(0.02);
+	}
+	72% {
+		transform: scaleY(1.08);
+	}
+	to {
+		transform: scaleY(1);
+	}
+}
+#lab-menu.grid-menu .number,
+#lab-menu.grid-menu .label {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: block;
+	height: var(--row);
+	line-height: var(--row);
+	transform-origin: 0 0;
+	white-space: nowrap;
+	opacity: 0;
+	transition: opacity 0.2s;
+	pointer-events: auto;
+}
+#lab-menu.grid-menu .label {
+	padding: 0 calc(var(--cube) * 0.5);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: calc(var(--row) * 0.84);
+	text-transform: uppercase;
+}
+#lab-menu.grid-menu .number {
+	padding: 0 calc(var(--cube) * 0.5);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: calc(var(--row) * 0.4);
+}
+#lab-menu.grid-menu.open .number,
+#lab-menu.grid-menu.open .label {
+	opacity: 1;
+	transition-duration: 0.35s;
+	transition-delay: calc(var(--i) * 60ms);
+}
+.grid-menu .raised {
+	--out: 1;
+	--depth: calc(var(--row) * 0.075);
+	--step: calc(var(--depth) / 8);
+	--stroke: max(1.5px, calc(var(--row) * 0.018));
+}
+.grid-menu .number.raised {
+	--out: -1;
+	--depth: calc(var(--row) * 0.035);
+	--stroke: 1px;
+}
+.grid-menu .raised::before {
+	content: attr(data-text);
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding: inherit;
+	color: var(--ink);
+	-webkit-text-stroke: var(--stroke) var(--ink);
+	text-shadow:
+		calc(var(--step) * 1 * var(--out)) calc(var(--step) * 1) 0 var(--ink),
+		calc(var(--step) * 2 * var(--out)) calc(var(--step) * 2) 0 var(--ink),
+		calc(var(--step) * 3 * var(--out)) calc(var(--step) * 3) 0 var(--ink),
+		calc(var(--step) * 4 * var(--out)) calc(var(--step) * 4) 0 var(--ink),
+		calc(var(--step) * 5 * var(--out)) calc(var(--step) * 5) 0 var(--ink),
+		calc(var(--step) * 6 * var(--out)) calc(var(--step) * 6) 0 var(--ink),
+		calc(var(--step) * 7 * var(--out)) calc(var(--step) * 7) 0 var(--ink),
+		calc(var(--step) * 8 * var(--out)) calc(var(--step) * 8) 0 var(--ink);
+}
+.grid-menu .face {
+	position: relative;
+	display: inline-block;
+	transform: translate(calc(var(--depth) * var(--out)), var(--depth));
+	color: transparent;
+	background:
+		repeating-linear-gradient(
+			45deg,
+			transparent 0 calc(var(--row) * 0.05),
+			var(--ink) calc(var(--row) * 0.05) calc(var(--row) * 0.062)
+		),
+		var(--paper);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-stroke: var(--stroke) var(--ink);
+	paint-order: stroke fill;
+	transition: transform 0.15s;
+}
+.grid-menu .number .face,
+.grid-menu .label[aria-current='page'] .face {
+	background: var(--paper);
+	-webkit-background-clip: text;
+	background-clip: text;
+}
+/* The page you are on stands further out; the one you point at comes out too. */
+.grid-menu .label[aria-current='page'] {
+	--depth: calc(var(--row) * 0.12);
+}
+.grid-menu .label.hot .face {
+	transform: translate(calc(var(--depth) * 1.5 * var(--out)), calc(var(--depth) * 1.5));
+}
+
+.lab-hud {
+	position: fixed;
+	top: clamp(0.8rem, 2vw, 1.7rem);
+	left: clamp(1rem, 2.4vw, 2.2rem);
+	margin: 0;
+	padding: 0.45em 0.7em 0.4em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.66rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+.lab-note {
+	position: fixed;
+	top: 4.5rem;
+	right: 1rem;
+	z-index: 97;
+	max-width: 22rem;
+	margin: 0;
+	padding: 0.9rem 1rem;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.9rem;
+	line-height: 1.4;
+}
+.lab-note small {
+	display: block;
+	margin-top: 0.6em;
+	font-family: ui-monospace, monospace;
+	font-size: 0.72rem;
+	overflow-wrap: anywhere;
+	opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- lab bar */
+/* The lab's own switches, not part of the design. */
+.labbar {
+	position: fixed;
+	right: 0.75rem;
+	bottom: 0.75rem;
+	z-index: 96;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 2px;
+	max-width: calc(100vw - 14rem);
+	font-size: 0.6rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+.labbar span {
+	padding: 0.35rem 0.5rem;
+	color: var(--ink);
+}
+.labbar a {
+	padding: 0.35rem 0.55rem;
+	background: rgb(26 26 26 / 0.82);
+	color: #fff;
+}
+.labbar a[aria-current] {
+	background: var(--pink);
+	color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#lab-menu .paint {
+		animation: none;
+		opacity: 1;
+	}
+}
+
+/* The Events page: each category's events, as the About page's strands are
+   set (src/lib/content/events.ts). */
+.event-list {
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.event-list li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.85rem 0;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.5;
+}
+.event-list li:last-child {
+	border-bottom: var(--line) solid var(--ink);
+}
+.event-list .h3 {
+	font-size: 1.15rem;
+	line-height: 1.1;
+}
+.event-list .label {
+	display: block;
+	margin-top: 0.3rem;
+}
+/* New this year: a small pink plate, like the Register button. */
+.tag {
+	display: inline-block;
+	margin-left: 0.4em;
+	padding: 0.15em 0.45em 0.1em;
+	border: var(--line) solid var(--ink);
+	background: var(--pink);
+	font-family: var(--sans);
+	font-size: 0.62rem;
+	letter-spacing: 0.14em;
+	vertical-align: 0.25em;
+	text-transform: uppercase;
+}
+.text > .copy.muted {
+	margin-top: 1.2rem;
+}
+/* A section's list of links (Gallery, Visit). */
+.links {
+	margin: 1.4rem 0 0;
+	padding: 0;
+	list-style: none;
+	line-height: 2;
+}

@@ -1,66 +1,89 @@
 # tesellate-website
 
-Website for Tesellate. Built with SvelteKit (Svelte 5), Tailwind CSS v4 and GSAP, and
-prerendered to static HTML.
+The website of Tessellate, the annual fest of the Chennai Mathematical Institute. Built
+with SvelteKit (Svelte 5) and three.js, and prerendered to static HTML.
 
-## Setup
+Every page is a piece of one 3D world, drawn in the style of the fest's key art: a
+WebGL scene behind the page whose camera follows the scroll, with the page's text
+standing on boards in it and each section's exhibit on the floor beside it. The menu is
+a small crank on the left edge that raises a tower of the world's cubes, with the page
+names on its face.
 
-Requires Node 22+ and pnpm (`corepack enable` installs the pinned version).
+## Getting started
+
+You need Node 22 or later and pnpm (`corepack enable` installs the pinned version).
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev        # http://localhost:5173
 ```
+
+## Documentation
+
+| I want to…                                               | Read                                               |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| Change the words, events, dates, photos or tees          | [docs/editing-content.md](docs/editing-content.md) |
+| Understand how the site and its 3D world fit together    | [docs/how-it-works.md](docs/how-it-works.md)       |
+| Add a page or an exhibit, tune the menu, change the look | [docs/recipes.md](docs/recipes.md)                 |
+
+Everything is listed in [docs/README.md](docs/README.md).
+
+**Most yearly updates are text in `src/lib/content/`**: the dates and countdown
+(`site.ts`, `schedule.ts`), the words on every page (`pages.ts`) and the events
+(`events.ts`). None of them needs the 3D code.
 
 ## Scripts
 
-| Command           | What it does                                                 |
-| ----------------- | ------------------------------------------------------------ |
-| `pnpm dev`        | Dev server with hot reload                                   |
-| `pnpm build`      | Static build into `build/`                                   |
-| `pnpm preview`    | Serve the build locally                                      |
-| `pnpm check`      | Type-check Svelte and TypeScript                             |
-| `pnpm lint`       | Prettier and ESLint                                          |
-| `pnpm format`     | Auto-format everything                                       |
-| `pnpm test`       | Playwright smoke tests (`pnpm exec playwright install` once) |
-| `pnpm lighthouse` | Lighthouse budget against `build/` (run `pnpm build` first)  |
+| Command           | What it does                                                |
+| ----------------- | ----------------------------------------------------------- |
+| `pnpm dev`        | Dev server with hot reload                                  |
+| `pnpm build`      | Static build into `build/`                                  |
+| `pnpm preview`    | Serve the build locally (port 4173)                         |
+| `pnpm check`      | Type-check Svelte and TypeScript                            |
+| `pnpm lint`       | Prettier and ESLint                                         |
+| `pnpm format`     | Auto-format everything                                      |
+| `pnpm test`       | Build, serve, and run the Playwright smoke tests            |
+| `pnpm lighthouse` | Lighthouse budget against `build/` (run `pnpm build` first) |
+| `pnpm mockups`    | Serve the design mockups and the v7 lab on port 5190        |
 
-## Editing content
-
-Most yearly updates need no component changes:
-
-- `src/lib/content/site.ts`: fest name, tagline, dates, venue, Instagram handle and the
-  post to embed on the gallery page.
-- `src/lib/content/events.ts`: the event list.
-- `src/lib/content/merch.ts`: merch items; put images in `src/lib/assets/merch/`.
-- `src/lib/assets/gallery/`: drop photos here and they appear on the gallery page,
-  converted to AVIF/WebP at build time.
-- `src/routes/layout.css`: brand colours and fonts (`@theme` block).
-- `src/lib/components/Logo.svelte`: the logo.
-
-## Structure
+## Layout
 
 ```
 src/
-  lib/components/  reusable UI (Hero, Nav, EventCard, InstagramEmbed, ...)
-  lib/motion/      animation helpers: reveal (CSS) and gsapAnimate (lazy GSAP)
-  lib/content/     editable data
-  routes/          one folder per page: about, events, gallery, merch
+  routes/(site)/     the fest's pages: home, about, events, gallery, merch, visit
+  routes/stems/      STEMS, brought over from Tessellate-CMI/tessellate-frontend with
+                     its own look and no menu (its parts are in lib/stems, static/stems)
+  lib/content/       the words and data: edit these for yearly updates
+  lib/components/    Svelte components: World, Trigger, Section, Opening, Footer, ...
+  lib/world/         between the pages and the 3D world, and the menu trigger
+  lib/scene/         the 3D world (three.js)
+  lib/assets/        fonts, photos, tee images, 3D models
+tools/models/        Blender script that builds the exhibits' 3D models
+tools/merch/         script that lifts each tee's print off its photo
+docs/                documentation; docs/mockups holds the design mockups (not deployed)
 ```
 
-## Animation rules
+## Principles
 
-- Prefer CSS and Svelte transitions. Use `gsapAnimate` from `lib/motion/gsap.ts` for
-  scroll-driven or timeline work; it loads GSAP only on pages that need it and cleans up
-  when the component is removed.
-- Animate `transform` and `opacity` only.
-- Respect reduced motion. `reveal` and `gsapAnimate` already do; use
-  `prefersReducedMotion` from `svelte/motion` in new code.
+- **One world.** Every page uses the same room, camera, lettering, palette and cubes.
+  Nothing on a page should look as if it came from somewhere else.
+- **Nothing takes over the scroll.** The camera follows it one to one: no pinning, no
+  scroll-driven animation.
+- **Light first.** three.js loads on demand, in its own chunk, and the world draws only
+  when something on screen changes.
+- **Accessible.** With reduced motion every animation jumps to its end. The 3D words are
+  decoration: the HTML headings and links underneath are what screen readers, search
+  engines and keyboards use.
 
-## Workflow
+## Workflow and deployment
 
-Work on a branch and open a pull request into `main`. CI runs lint, type-check, build,
-Playwright and a Lighthouse budget (performance at least 90, accessibility at least 95).
-Merging into `main` deploys to GitHub Pages.
+Work on a branch and open a pull request into `main`. CI (`.github/workflows/ci.yml`)
+runs lint, type-check, build, the Playwright tests and a Lighthouse budget (performance
+at least 90, accessibility at least 95). Merging into `main` deploys to GitHub Pages
+(`deploy.yml`).
 
-To enable deploys once: repository Settings, Pages, Source: GitHub Actions.
+To enable deploys once: repository Settings → Pages → Source: GitHub Actions. With a
+custom domain, `BASE_PATH` (in `vite.config.ts`) becomes empty on its own.
+
+The repository is public: strip location data from photos, and keep personal email
+addresses and unlicensed font files out of it.

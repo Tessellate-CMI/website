@@ -1,0 +1,181 @@
+/* Direction 6: the page is a piece of the home scene's world. Nothing here
+ * draws a grid or a background of its own; the only floor is the 3D one. */
+
+#world {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	z-index: 0;
+	pointer-events: none;
+}
+main,
+.foot {
+	position: relative;
+	z-index: 1;
+}
+.foot {
+	background: transparent;
+}
+
+.opening {
+	position: relative;
+	height: 100svh;
+	padding: 0 var(--gutter) 0 var(--left);
+}
+.opening .lead {
+	position: absolute;
+	left: var(--left);
+	bottom: clamp(2rem, 7vh, 4rem);
+	max-width: min(30rem, 46vw);
+}
+.opening .lede {
+	margin-top: 0.7rem;
+}
+
+.s {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: 2rem var(--gutter);
+	align-items: center;
+	padding: clamp(3rem, 9vh, 6rem) var(--gutter) clamp(3rem, 9vh, 6rem) var(--left);
+}
+.s:nth-of-type(odd) .spot {
+	order: -1;
+}
+.spot {
+	min-height: 24rem;
+	align-self: stretch;
+}
+.text {
+	max-width: 34rem;
+}
+.text .h2 {
+	font-size: clamp(2rem, 3.6vw, 3.4rem);
+	line-height: 0.95;
+}
+.text .copy {
+	margin-top: 1.4rem;
+}
+.text > a {
+	display: inline-block;
+	margin-top: 1.6rem;
+}
+
+.strands {
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.strands li {
+	display: grid;
+	grid-template-columns: 8.5rem minmax(0, 1fr);
+	gap: 1rem;
+	align-items: baseline;
+	padding: 0.8rem 0;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.45;
+}
+.strands .h3 {
+	font-size: 1.15rem;
+}
+.strands li:last-child {
+	border-bottom: var(--line) solid var(--ink);
+}
+.team {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0;
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.team li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.8rem 0;
+	border-top: var(--line) solid var(--ink);
+}
+.team .h3 {
+	font-size: 1.05rem;
+}
+
+/* B: the heading is a word standing in the world; this keeps its place. */
+.head-spot {
+	max-width: 100%;
+}
+
+/* C: the world in a frame beside the text. */
+.setup-c #page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.setup-c .window {
+	grid-column: 2;
+	grid-row: 1 / span 20;
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	border-left: var(--line) solid var(--ink);
+}
+.setup-c #world {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+}
+.setup-c .opening,
+.setup-c .s {
+	grid-column: 1;
+}
+.setup-c .opening {
+	height: 100vh;
+}
+.setup-c .opening .lead {
+	max-width: none;
+	right: var(--gutter);
+}
+.setup-c .s {
+	display: block;
+	min-height: 90vh;
+	padding-right: var(--gutter);
+}
+.setup-c .s .spot {
+	display: none;
+}
+.setup-c .s + .s {
+	border-top: var(--line) solid var(--ink);
+}
+.setup-c .foot {
+	border-top: var(--line) solid var(--ink);
+	background: var(--aqua);
+}
+
+@media (max-width: 800px) {
+	.s {
+		grid-template-columns: 1fr;
+	}
+	.s .spot,
+	.s:nth-of-type(odd) .spot {
+		order: -1;
+		min-height: 15rem;
+	}
+	.opening .lead {
+		max-width: none;
+		right: var(--gutter);
+		bottom: 11rem;
+	}
+	.setup-c #page {
+		display: block;
+	}
+	.setup-c .window {
+		height: 42vh;
+		z-index: 2;
+		border-left: 0;
+		border-bottom: var(--line) solid var(--ink);
+		background: var(--aqua);
+	}
+	.setup-c .opening {
+		height: 58vh;
+	}
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="tess.css" />
+		<link rel="stylesheet" href="world.css" />
+		<link rel="stylesheet" href="lab.css" />
+		<link rel="stylesheet" href="phone.css" />
+		<script>
+			// Arriving from a page change: hold the screen until the cover is drawn.
+			try {
+				const arrive = sessionStorage.getItem('tess7-arrive');
+				if (arrive) document.documentElement.classList.add('arriving');
+				// Through the grid, the page's text starts stepped back behind the block.
+				if (arrive === 'grid') document.documentElement.classList.add('grid-up');
+			} catch {}
+		</script>
+		<title>About · Tessellate 2027 · lab</title>
+	</head>
+	<body data-page="about">
+		<canvas id="world" aria-hidden="true"></canvas>
+		<main id="page">
+			<!-- The words come from src/lib/content/pages.ts (see content.js). -->
+			<header class="opening">
+				<h1 class="sr">About</h1>
+				<div class="lead" data-keep>
+					<span class="label" id="number"></span>
+					<p class="lede" id="lede"></p>
+				</div>
+			</header>
+		</main>
+		<footer data-foot></footer>
+
+		<script type="module">
+			import { pages, events, esc, opening, sections } from './content.js';
+			import { watch, ready } from './lab.js';
+			import { setup } from './world.js';
+
+			const about = pages.about;
+			opening(about, 'About');
+			const strands = about.strands
+				.map(
+					(s) =>
+						`<li><span class="h3">${esc(s.word)}</span><span>${esc(s.text)} <span class="muted">${events.filter((e) => e.category === s.category).length} events</span></span></li>`
+				)
+				.join('');
+			const team = about.team
+				.map(
+					(m) =>
+						`<li><span class="h3">${esc(m.name)}</span><span class="label muted">${esc(m.role)}</span></li>`
+				)
+				.join('');
+			const { html, stations } = sections(
+				about.sections,
+				{ 'made-by-us': 'gears', strands: 'strands', cmi: 'campus', stems: 'stems', team: 'team' },
+				{
+					strands: `<ol class="strands">${strands}</ol>`,
+					team: `<ul class="team">${team}</ul>`
+				}
+			);
+			document.getElementById('page').insertAdjacentHTML('beforeend', html);
+
+			ready(setup({ title: 'ABOUT', stations }));
+			watch();
+		</script>
+	</body>
+</html>
