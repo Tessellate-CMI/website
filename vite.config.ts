@@ -14,9 +14,13 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
-				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
-				runes: ({ filename }) =>
-					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+				// Force runes mode for the project, except for libraries and STEMS
+				// (routes/stems, lib/stems), which came over as it was, in Svelte 4's
+				// syntax. Can be removed in svelte 6.
+				runes: ({ filename }) => {
+					const parts = filename.split(/[/\\]/);
+					return parts.includes('node_modules') || parts.includes('stems') ? undefined : true;
+				}
 			},
 			adapter: adapter({ fallback: '404.html' }),
 			paths: { base }

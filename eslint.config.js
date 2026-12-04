@@ -37,5 +37,15 @@ export default defineConfig(
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}
+	},
+	{
+		// STEMS came over as it was from Tessellate-CMI/tessellate-frontend,
+		// written to that project's rules, not these.
+		files: ['src/routes/stems/**', 'src/lib/stems/**'],
+		rules: {
+			'svelte/no-navigation-without-resolve': 'off',
+			'svelte/require-each-key': 'off',
+			'svelte/no-useless-mustaches': 'off'
+		}
 	}
 );
