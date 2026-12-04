@@ -1,0 +1,292 @@
+// A whole page as one piece of the home scene's world, the way the key art
+// works: the room's corner at the top with the page's name in the title
+// lettering, and below it the stepped floor of cubes running on down the
+// page. The canvas sits behind the whole page and its camera moves with the
+// scroll, one page pixel to one scene pixel, so nothing is pinned and nothing
+// is boxed in. Cubes grow in as they come into view. Each section of the page
+// has its exhibit standing on the floor beside its text, and the text itself
+// stands on boards in the world.
+//
+// This file builds the parts in order, lays them out round the page's
+// markup, and draws the frames. The parts:
+//   room.ts           the floor, the walls, the lettering on them, the pipes
+//   terrain.ts        the stacks of cubes on the floor and the walls
+//   home-stand.ts     the home page's logo on its stand, and the 2027
+//   home-clock.ts     the home page's countdown clock and day blocks
+//   stations.ts       each section's exhibit
+//   headings.ts       section headings in 3D
+//   boards.ts         the boards the text stands on
+//   logo-motion.ts    the logo (and the sun) turning to face the pointer
+//   menu/             the menu tower the trigger raises
+//   camera.ts, view.ts   the camera, and the sums between world and page
+
+import * as THREE from 'three';
+import { stillness } from '../stillness.ts';
+import { worldView } from '../frame.ts';
+import { CELL, LIGHT_DIR, SIN_E, palette } from '../iso.ts';
+import { clock, easeFamilies, inkScale, inkScaleFor, sun, zoom } from '../materials.ts';
+import { createBoards } from './boards.ts';
+import { createCamera, fitOpening } from './camera.ts';
+import { HERO_WIDTH, MIN_VIEW_HEIGHT, SUN_REST } from './constants.ts';
+import { createHeadings } from './headings.ts';
+import { createHomeClock } from './home-clock.ts';
+import { createHomeStand } from './home-stand.ts';
+import { createKit } from './kit.ts';
+import { createLogoMotion, setSun } from './logo-motion.ts';
+import { createMenu } from './menu/menu.ts';
+import { createRoom } from './room.ts';
+import { createStations } from './stations.ts';
+import { createTerrain } from './terrain.ts';
+import type { Box, Layout, PageWorldHandle, PageWorldOptions } from './types.ts';
+import { View } from './view.ts';
+
+export type * from './types.ts';
+
+export function createPageWorld(
+	canvas: HTMLCanvasElement,
+	options: PageWorldOptions
+): PageWorldHandle {
+	const fullWidth = options.viewWidth ?? HERO_WIDTH;
+
+	// --- The renderer and the scene ---
+	// (The drawing buffer is kept between frames, so a frame can draw only the
+	// part of the picture that changed: see stillness.ts.)
+	const renderer = new THREE.WebGLRenderer({
+		canvas,
+		antialias: true,
+		preserveDrawingBuffer: true
+	});
+	// Read again on every resize and whenever the screen's resolution changes
+	// (browser zoom, the window moved to another screen, a desktop scale
+	// applied after load): kept from when the world was built, the canvas was
+	// drawn at the old ratio and stretched, and the whole scene went blurred.
+	const pixelRatio = () => Math.min(window.devicePixelRatio || 1, options.pixelRatio ?? 2);
+	renderer.setPixelRatio(pixelRatio());
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE.PCFShadowMap;
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color(palette.aqua);
+	const world = new THREE.Group();
+	scene.add(world);
+
+	const view = new View(options);
+	const kit = createKit(world);
+	const camera = createCamera(view, kit, options.shadowMap ?? 4096);
+	scene.add(camera.light, camera.light.target);
+	// Draws only the part of each frame that changed, if any (see
+	// stillness.ts). A moving thing up to 80 units out of view (the tallest
+	// stand well under that) can still throw its shadow into it, as far down
+	// as a cube below the floor.
+	const still = stillness(renderer, scene, camera.camera, { shadowReach: 80, floor: -CELL });
+	canvas.addEventListener('webglcontextrestored', still.invalidate);
+
+	/** The next frame asked for (0: none), and when the page was last scrolled or touched. */
+	let frame = 0;
+	let lastTouch = 0;
+
+	// --- The world's parts (their order is the order they are added in) ---
+	const started = performance.now();
+	const now = () => (performance.now() - started) / 1000;
+	/** The page's blocks of text, from the latest layout. */
+	const text = { keep: [] as Box[] };
+	const room = createRoom(kit, world, options);
+	const terrain = createTerrain(kit, world, options, view, room, text);
+	const stand = createHomeStand(kit, world, options, terrain, room);
+	const stations = createStations(kit, world, options, view, terrain, wake);
+	const homeClock = createHomeClock(kit, options, stand, wake);
+	const headings = createHeadings(kit, world, options, view, terrain);
+	const boards = createBoards(kit, world, view, terrain);
+	kit.track(boards);
+	const menu = createMenu({
+		kit,
+		world,
+		options,
+		view,
+		camera,
+		terrain,
+		room,
+		stand,
+		boards,
+		text,
+		now,
+		wake
+	});
+	const logoMotion = options.hero
+		? createLogoMotion(canvas, view, camera, stand, options.reducedMotion)
+		: null;
+
+	// Every page rests in the home page's light, so they are shaded alike (the
+	// inner pages had kept the key art's sun, 9.8 degrees off the left wall,
+	// whose wall shade flooded them coral); only the home page's turns.
+	setSun(SUN_REST);
+	easeFamilies(Infinity);
+
+	// --- Layout ---
+	let getLayout: (() => Layout) | null = null;
+	/** Lay the world out round the page: where everything stands, then the terrain round it. */
+	const layoutWorld = () => {
+		terrain.rules.reset();
+		const layout = getLayout?.() ?? { spots: [] };
+		text.keep = layout.keep ?? [];
+		boards.build(layout.boards ?? []);
+		stations.place(layout.spots);
+		headings.place(layout.headings ?? []);
+		menu.place();
+		terrain.buildWalls();
+		// Enough rows of floor to reach past the foot of the page.
+		const pageRows =
+			Math.ceil(
+				((document.documentElement.scrollHeight + view.height) * view.unitsPerPixel) /
+					SIN_E /
+					CELL /
+					Math.SQRT2
+			) + 12;
+		terrain.buildFloor(pageRows);
+		menu.build();
+	};
+
+	/** Fit everything to the canvas's size. */
+	const resize = () => {
+		({ width: view.width, height: view.height, over: view.over } = worldView(canvas));
+		const aspect = view.width / view.height;
+		// The opening's lettering: what a narrow window slides to keep in view.
+		const lettering = options.hero
+			? [...room.wallWords, ...room.wordYear.values(), ...stand.showcase]
+			: [room.titleWord];
+		const across = fitOpening(view, fullWidth, options.minPxPerUnit ?? 0, lettering);
+		view.viewHeight = Math.max(across / aspect, MIN_VIEW_HEIGHT);
+		view.unitsPerPixel = (view.viewHeight * aspect) / view.width;
+		renderer.setPixelRatio(pixelRatio());
+		renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+		camera.resize();
+		layoutWorld();
+		wake();
+	};
+
+	// --- Drawing ---
+	let last = performance.now();
+	/** The scroll the canvas was last drawn for, and stands at. */
+	let drawnAt = NaN;
+	const draw = (stamp?: number) => {
+		frame = 0;
+		if (document.hidden) return;
+		// The frame's own time, which steps evenly from frame to frame, rather
+		// than the moment this code happens to run.
+		const time = stamp ?? performance.now();
+		const dt = Math.max(0, Math.min(0.05, (time - last) / 1000));
+		last = time;
+		const t = (time - started) / 1000;
+		clock.value = time / 1000;
+
+		// The page's trip to the menu scrolls it; the camera follows the scroll.
+		const tripping = menu.travel(t);
+		const scroll = window.scrollY;
+		camera.place(scroll);
+		// The canvas scrolls with the page, so between drawings it moves with the
+		// text instead of standing still behind it (a fixed canvas lagged a frame
+		// or two behind the browser's own scrolling, and the text slid off its
+		// boards). Each drawing puts it back where this camera sees it.
+		if (scroll !== drawnAt) {
+			drawnAt = scroll;
+			canvas.style.transform = `translate3d(0, ${scroll}px, 0)`;
+		}
+		// (Should a change of resolution arrive with no event: see onResolution.)
+		if (renderer.getPixelRatio() !== pixelRatio()) renderer.setPixelRatio(pixelRatio());
+		zoom.value = camera.unitsPerDrawnPixel() / renderer.getPixelRatio();
+		// From the page's own scale, not the menu's approach, so the strokes keep
+		// their width while the view closes in.
+		inkScale.value = inkScaleFor(renderer.getPixelRatio() / view.unitsPerPixel);
+
+		if (!menu.isUp()) terrain.reveal(t, camera.center);
+		let moving = terrain.update(t);
+		moving = menu.update(t, tripping) || moving;
+		logoMotion?.update(dt, t, menu.holdsLogo());
+		easeFamilies(dt);
+		homeClock?.clockwork.update();
+		stations.update(t, camera.center);
+		// Last, so it wins over anything else that moved a prop this frame.
+		menu.sink();
+		still.draw();
+
+		if (moving) frame = requestAnimationFrame(draw);
+		else if (!options.reducedMotion) {
+			// Phones on the light tier: a second after the last scroll or touch,
+			// every other display frame (the exhibits and the clock still move).
+			if (options.lazy && performance.now() - lastTouch > 1000)
+				frame = requestAnimationFrame(() => (frame = requestAnimationFrame(draw)));
+			else frame = requestAnimationFrame(draw);
+		}
+	};
+	/** Draw again soon (something changed). */
+	function wake() {
+		lastTouch = performance.now();
+		if (!frame) frame = requestAnimationFrame(draw);
+	}
+
+	// --- Events ---
+	const onScroll = () => wake();
+	const onPointer = (e: PointerEvent) => {
+		logoMotion?.movePointer(e.clientX, e.clientY);
+		menu.pointerMoved();
+		wake();
+	};
+	const onLeave = () => logoMotion?.leave();
+	addEventListener('scroll', onScroll, { passive: true });
+	addEventListener('pointermove', onPointer, { passive: true });
+	document.documentElement.addEventListener('pointerleave', onLeave);
+	const sizeObserver = new ResizeObserver(resize);
+	sizeObserver.observe(canvas);
+	resize();
+	// A new resolution with no change of size (another screen) resizes no
+	// element, so it is watched for itself.
+	let resolution: MediaQueryList | null = null;
+	const onResolution = () => {
+		resolution?.removeEventListener('change', onResolution);
+		resolution = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+		resolution.addEventListener('change', onResolution);
+		if (renderer.getPixelRatio() !== pixelRatio()) {
+			renderer.setPixelRatio(pixelRatio());
+			wake();
+		}
+	};
+	onResolution();
+
+	return {
+		menu: menu.api,
+		place(get) {
+			getLayout = get;
+			layoutWorld();
+			wake();
+		},
+		anchors() {
+			if (!homeClock) return null;
+			// Measured where they stand at rest, not sunk for the menu tower.
+			const anchors = menu.atRest(() => {
+				stand.group.updateWorldMatrix(true, true);
+				const clockBox = new THREE.Box3().setFromObject(homeClock.area);
+				const blocksBox = new THREE.Box3().setFromObject(homeClock.blocks);
+				return { clock: view.pageBox(clockBox), blocks: view.pageBox(blocksBox) };
+			});
+			stand.group.updateWorldMatrix(true, true);
+			return anchors;
+		},
+		headingSize: headings.size,
+		fitHeading: headings.fitTo,
+		destroy() {
+			cancelAnimationFrame(frame);
+			removeEventListener('scroll', onScroll);
+			removeEventListener('pointermove', onPointer);
+			document.documentElement.removeEventListener('pointerleave', onLeave);
+			sizeObserver.disconnect();
+			resolution?.removeEventListener('change', onResolution);
+			homeClock?.clockwork.dispose();
+			sun.value.set(...LIGHT_DIR).normalize();
+			easeFamilies(Infinity);
+			for (const d of kit.disposables) d.dispose();
+			renderer.dispose();
+			// Pages change without a reload: give the context back at once, as
+			// browsers allow only a few at a time.
+			renderer.forceContextLoss();
+		}
+	};
+}

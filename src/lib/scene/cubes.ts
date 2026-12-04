@@ -14,6 +14,9 @@ type Cube = {
 	duration: number;
 };
 
+/** An edge mask that draws every edge of the three faces the camera sees. */
+export const ALL_EDGES = 0xfff;
+
 /**
  * A pool of instanced solids that can each grow in or shrink out. By default
  * the solid is one grid cube; pass another geometry for cones, spheres and so
@@ -26,12 +29,17 @@ export class CubeField {
 	private active = new Set<number>();
 	private color = new THREE.Color();
 
+	/**
+	 * Which edges of each instance's faces get a line, for materials made with
+	 * `edgeMask` (see page-world/edge-masks.ts). Every edge until set.
+	 */
+	readonly edges: THREE.InstancedBufferAttribute;
+
 	constructor(material: THREE.Material, capacity: number, geometry?: THREE.BufferGeometry) {
-		this.mesh = new THREE.InstancedMesh(
-			geometry ?? new THREE.BoxGeometry(CELL, CELL, CELL),
-			material,
-			capacity
-		);
+		const g = geometry ?? new THREE.BoxGeometry(CELL, CELL, CELL);
+		this.edges = new THREE.InstancedBufferAttribute(new Float32Array(capacity).fill(ALL_EDGES), 1);
+		g.setAttribute('aEdges', this.edges);
+		this.mesh = new THREE.InstancedMesh(g, material, capacity);
 		this.mesh.count = 0;
 		this.mesh.frustumCulled = false;
 	}
@@ -46,6 +54,7 @@ export class CubeField {
 		if (i >= this.capacity) return -1;
 		this.cubes.push({ x, y, z, size, scale: 0, from: 0, to: 0, start: 0, duration: 0 });
 		this.mesh.count = i + 1;
+		this.edges.array[i] = ALL_EDGES;
 		this.setColor(i, color);
 		this.write(i, 0);
 		return i;

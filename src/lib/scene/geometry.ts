@@ -1,48 +1,91 @@
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergePositions } from './edges.ts';
 import glyphData from './data/glyphs.json';
 import logoData from './data/logo.json';
 import { palette } from './iso.ts';
 
 type Glyph = { adv: number; shapes: { o: number[]; h: number[][] }[] };
 type GlyphSet = Record<string, Glyph>;
-const fonts = glyphData as unknown as Record<'heavy' | 'regular', GlyphSet>;
+/** Bold has only the digits (for the clock). */
+export type Font = 'heavy' | 'regular' | 'bold';
+const fonts = glyphData as unknown as Record<Font, GlyphSet>;
 
 /**
  * Extruded lettering built from outlines exported from the FUNGIS fonts
- * (see data/glyphs.json; only the glyphs used in the hero are included).
+ * (see data/glyphs.json: capitals A-Z, digits and the colon in Heavy and
+ * Regular, and of FUNGIS Bold only the digits, which the clock uses). Any
+ * other character is skipped (a space still takes room).
  * The result is in "text space": x runs along the text, y is up, the front
  * face sits at z = 0 and the body extends back to z = -depth.
  */
 export function textGeometry(
 	text: string,
-	font: 'heavy' | 'regular',
+	font: Font,
 	scaleX: number,
 	scaleY: number,
-	depth: number
+	depth: number,
+	/** A chamfer round the front face's edges, in scene units (none by default). */
+	bevel = 0,
+	/** Extra space after each letter, in the font's units (a cap is 0.75). */
+	tracking = 0
 ): THREE.BufferGeometry {
+	const shapes = textShapes(text, font, scaleX, scaleY, tracking);
+	const geometry = new THREE.ExtrudeGeometry(
+		shapes,
+		bevel > 0
+			? {
+					depth: depth - bevel,
+					bevelEnabled: true,
+					bevelThickness: bevel,
+					bevelSize: bevel * 0.7,
+					bevelOffset: -bevel * 0.7,
+					bevelSegments: 1
+				}
+			: { depth, bevelEnabled: false }
+	);
+	// (With a bevel the solid runs from -bevel to depth; either way its front ends at 0.)
+	geometry.translate(0, 0, -depth);
+	return geometry;
+}
+
+/**
+ * The outlines textGeometry extrudes, in text space (its baseline at y = 0),
+ * moved by (x, y): for lettering cut into something rather than standing on it.
+ */
+export function textShapes(
+	text: string,
+	font: Font,
+	scaleX: number,
+	scaleY: number,
+	/** Extra space after each letter, in the font's units (a cap is 0.75). */
+	tracking = 0,
+	x = 0,
+	y = 0
+): THREE.Shape[] {
 	const shapes: THREE.Shape[] = [];
 	let pen = 0;
 	const points = (flat: number[]) => {
 		const out: THREE.Vector2[] = [];
 		for (let i = 0; i < flat.length; i += 2) {
-			out.push(new THREE.Vector2((flat[i] + pen) * scaleX, flat[i + 1] * scaleY));
+			out.push(new THREE.Vector2((flat[i] + pen) * scaleX + x, flat[i + 1] * scaleY + y));
 		}
 		return out;
 	};
 	for (const ch of text) {
 		const glyph = fonts[font][ch];
-		if (!glyph) continue;
+		if (!glyph) {
+			// No outline for a space, but it still takes room.
+			if (ch === ' ') pen += 0.28;
+			continue;
+		}
 		for (const s of glyph.shapes) {
 			const shape = new THREE.Shape(points(s.o));
 			for (const h of s.h) shape.holes.push(new THREE.Path(points(h)));
 			shapes.push(shape);
 		}
-		pen += glyph.adv;
+		pen += glyph.adv + tracking;
 	}
-	const geometry = new THREE.ExtrudeGeometry(shapes, { depth, bevelEnabled: false });
-	geometry.translate(0, 0, -depth);
-	return geometry;
+	return shapes;
 }
 
 /** The three interlocking loops of the logo, from the mesh in the Blender file. */
@@ -74,7 +117,7 @@ export function hullGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry
 	const g = new THREE.BufferGeometry();
 	g.setAttribute('position', source.getAttribute('position').clone());
 	if (source.index) g.setIndex(source.index.clone());
-	const merged = mergeVertices(g, 1e-3);
+	const merged = mergePositions(g, 1e-3);
 	merged.computeVertexNormals();
 	return merged;
 }

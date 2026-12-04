@@ -6,11 +6,14 @@
 /** Edge length of one grid cube, in world units. */
 export const CELL = 6;
 
-// Orthographic camera rotated 45 degrees around Z, like the Blender scene, but
-// looking down at the true isometric angle (35.26 degrees below the horizon)
-// rather than the file's 41 degrees: flatter, so more of the grid shows.
-const ELEV = Math.atan(Math.SQRT1_2);
+// Orthographic camera rotated 45 degrees around Z and tilted exactly as the
+// Blender scene's camera (rotation 0.8552 rad from straight down, so 41
+// degrees below the horizon), so the key art's perspective carries over.
+const ELEV = Math.PI / 2 - 0.8552113771438599;
 const S = Math.SQRT1_2;
+/** Sine and cosine of the camera's angle below the horizon. */
+export const SIN_E = Math.sin(ELEV);
+export const COS_E = Math.cos(ELEV);
 
 /** Direction the camera looks along. */
 export const VIEW_DIR: [number, number, number] = [
@@ -27,12 +30,17 @@ export const SCREEN_UP: [number, number, number] = [
 	Math.cos(ELEV)
 ];
 
-// Sun: white, strength 7.13 as in the Blender file. Its direction is the
-// file's "Sun Unlinked" lamp (the way shadows fall in the key art) turned 10
-// degrees to line up with the grid, at exactly 45 degrees elevation. That way
-// a cube's shadow is exactly one cube long and one cube wide, so shadows land
-// on whole grid cells instead of leaving thin slivers along cube edges.
-export const LIGHT_DIR: [number, number, number] = [0, Math.SQRT1_2, -Math.SQRT1_2];
+// Sun: white, strength 7.13 as in the Blender file, pointing exactly as the
+// file's "Sun Unlinked" lamp (rotation 45 degrees, then -0.171 rad about Z),
+// the light the key art was rendered with. It runs 9.8 degrees off the left
+// wall, so shadows lean a little to the right and leave the key art's thin
+// pink wedges along cube edges.
+const SUN_TURN = -0.171;
+export const LIGHT_DIR: [number, number, number] = [
+	-Math.SQRT1_2 * Math.sin(SUN_TURN),
+	Math.SQRT1_2 * Math.cos(SUN_TURN),
+	-Math.SQRT1_2
+];
 export const SUN_STRENGTH = 7.13;
 
 // Colours from the Blender materials, converted from linear to sRGB.
@@ -41,6 +49,13 @@ export const palette = {
 	aqua: '#c1efed',
 	/** Shadow colour shared by both palette materials. */
 	pink: '#ff8694',
+	/**
+	 * "Palette Blue" in shade, as the latest key art renders it (its ramp with
+	 * the light pink step): aqua faces turned from the sun and cast shadows on
+	 * them are this light pink, not the deep pink, which is left to the pink
+	 * cubes' deepest shade.
+	 */
+	shade: '#ffc7c7',
 	white: '#ffffff',
 	ink: '#1a1a1a'
 };

@@ -1,0 +1,234 @@
+// The stations: each section of a page has its exhibit standing on the
+// floor beside its text, on a base of white grid cubes. Most are models
+// built in Blender (tools/models/build.py) whose moving parts exhibits.ts
+// poses every frame; the merch page's are tees on garment racks.
+
+import * as THREE from 'three';
+import { edgesGeometry } from '../edges.ts';
+import { loadExhibit, type Exhibit, type ExhibitKit } from '../exhibits.ts';
+import { hullGeometry } from '../geometry.ts';
+import { CELL } from '../iso.ts';
+import { clothMaterial } from '../materials.ts';
+import { SCREEN_UP_V, STATION_EDGE, STATION_FOOT } from './constants.ts';
+import { buildFallbackExhibit, type Spinner } from './fallback-exhibits.ts';
+import type { Kit } from './kit.ts';
+import type { Terrain } from './terrain.ts';
+import type { PageWorldOptions, StationKind, Tee } from './types.ts';
+import type { View } from './view.ts';
+
+export type Stations = ReturnType<typeof createStations>;
+
+const modelUrl = (name: string) => new URL(`../../assets/models/${name}.glb`, import.meta.url).href;
+
+/** The exhibits modelled in Blender, on a 40-unit footprint. */
+const MODELS: Partial<Record<StationKind, string>> = {
+	bigfour: modelUrl('bigfour'),
+	whatson: modelUrl('whatson'),
+	strands: modelUrl('strands'),
+	stems: modelUrl('stems'),
+	contests: modelUrl('contests'),
+	gaming: modelUrl('gaming'),
+	sports: modelUrl('sports'),
+	stage: modelUrl('stage'),
+	// CMI's three buildings, traced from the satellite view.
+	campus: modelUrl('campus')
+};
+const MODEL_FOOT = 40;
+const TEE_URL = modelUrl('tee');
+const TEE_SCALE = 1.9;
+
+/** How many cells out from its middle a station of footprint `foot` keeps clear. */
+const reachOf = (foot: number) => Math.ceil((foot / 2 + CELL) / CELL);
+
+type Station = {
+	group: THREE.Group;
+	/** Cells kept clear round its middle (before it grows on narrow screens). */
+	reach: number;
+	/** Its model, if it has one. */
+	model?: Exhibit;
+	/** A tee rides in along its rail from this end: the one away from its label. */
+	teeEntry?: { side: number };
+	/** The floor cell it stands on, once placed. */
+	cell?: [number, number];
+};
+
+export function createStations(
+	kit: Kit,
+	world: THREE.Group,
+	options: PageWorldOptions,
+	view: View,
+	terrain: Terrain,
+	wake: () => void
+) {
+	const { materials } = kit;
+	const spinners: Spinner[] = [];
+
+	/** A fallback exhibit (see fallback-exhibits.ts), scaled to the footprint on a base. */
+	const fallback = (kind: StationKind) => {
+		const g = new THREE.Group();
+		const thing = new THREE.Group();
+		buildFallbackExhibit(kit, kind, thing, spinners);
+		const bounds = new THREE.Box3().setFromObject(thing);
+		const size = Math.max(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y);
+		const k = STATION_FOOT / size;
+		thing.scale.setScalar(k);
+		thing.position.set(
+			-((bounds.max.x + bounds.min.x) / 2) * k,
+			-((bounds.max.y + bounds.min.y) / 2) * k,
+			CELL - bounds.min.z * k
+		);
+		g.add(thing);
+		return g;
+	};
+
+	// The models' materials, by the names given them in Blender.
+	const byBlenderName: Record<string, THREE.Material> = {
+		pink: materials.pink,
+		aqua: materials.aqua,
+		blush: materials.aqua,
+		white: materials.white,
+		ink: materials.ink,
+		pipe: materials.pipe,
+		shirt: materials.white,
+		'text-front': materials.textFront,
+		'text-outer': materials.textOuter
+	};
+	const exhibitKit: ExhibitKit = {
+		track: kit.track,
+		material: (name: string) => byBlenderName[name] ?? materials.white,
+		decorate(mesh: THREE.Mesh) {
+			kit.track(mesh.geometry);
+			mesh.castShadow = true;
+			mesh.receiveShadow = true;
+			mesh.add(new THREE.LineSegments(kit.track(edgesGeometry(mesh.geometry, 30)), kit.lines));
+			mesh.add(new THREE.Mesh(kit.track(hullGeometry(mesh.geometry)), kit.hull));
+		}
+	};
+
+	/** A station showing a model, with the fallback standing in if it cannot load. */
+	const modelStation = (kind: StationKind, url: string): Station => {
+		const group = new THREE.Group();
+		const model = loadExhibit(url, exhibitKit, {
+			still: options.reducedMotion,
+			dieLoop: kind === 'whatson'
+		});
+		model.root.scale.setScalar(STATION_FOOT / MODEL_FOOT);
+		model.root.position.z = CELL;
+		group.add(model.root);
+		model.ready.then(wake, (err) => {
+			console.warn(`Exhibit ${kind} could not be loaded:`, err);
+			group.remove(model.root);
+			group.add(...fallback(kind).children);
+			wake();
+		});
+		return { group, reach: reachOf(STATION_FOOT), model };
+	};
+
+	/**
+	 * A merch tee on its garment rack, in its own colour with its print on
+	 * the front. The rack stands across its base's diagonal, so the tee faces
+	 * the viewer square and its print is not sheared.
+	 */
+	const teeStation = (tee: Tee): Station => {
+		const group = new THREE.Group();
+		const teeEntry = { side: -1 };
+		const model = loadExhibit(TEE_URL, exhibitKit, {
+			still: options.reducedMotion,
+			print: { url: tee.print, box: tee.box },
+			materials: { shirt: kit.track(clothMaterial(tee.colour)) },
+			onChange: wake,
+			entry: () => teeEntry.side
+		});
+		model.root.scale.setScalar(TEE_SCALE);
+		model.root.rotation.z = Math.PI / 4;
+		model.root.position.z = CELL;
+		group.add(model.root);
+		model.ready.then(wake, (err) => console.warn('Tee could not be loaded:', err));
+		return { group, reach: reachOf(STATION_FOOT), model, teeEntry };
+	};
+
+	const stations: Station[] = options.stations.map((kind) => {
+		if (typeof kind === 'object') return teeStation(kind.tee);
+		const url = MODELS[kind];
+		if (url) return modelStation(kind, url);
+		return { group: fallback(kind), reach: reachOf(STATION_FOOT) };
+	});
+	for (const s of stations) world.add(s.group);
+
+	/** How many cells across a station's base is at scale f: odd, with a cell's margin. */
+	const baseCells = (f: number) => {
+		const n = Math.ceil((STATION_FOOT * f) / CELL) + 2;
+		return n % 2 === 0 ? n + 1 : n;
+	};
+
+	/**
+	 * How far (px) to move a tee spotted at x along the screen so all of its
+	 * rack shows, STATION_EDGE px in from the sides, on a narrowed window:
+	 * there a spot in the right-hand column would hang the tee off the screen.
+	 * (Measured from the base, as the model may still be loading. Other
+	 * exhibits stay on their spots: moved, they slide behind their text.
+	 * Wider windows are left as they were.)
+	 */
+	const keepOnScreen = (s: Station, x: number, f: number) => {
+		if (!view.narrowed || !s.teeEntry) return 0;
+		// The base, a square corner on to the view: its half width across the screen.
+		const half = (baseCells(f) * CELL * Math.SQRT1_2) / view.unitsPerPixel;
+		const { width } = view;
+		if (2 * half > width - 2 * STATION_EDGE) return 0;
+		if (x + half > width - STATION_EDGE) return width - STATION_EDGE - half - x;
+		if (x - half < STATION_EDGE) return STATION_EDGE + half - x;
+		return 0;
+	};
+
+	/** Stand station s on the floor at point p, on a base, keeping its surroundings clear. */
+	const standAt = (s: Station, p: THREE.Vector3, f: number) => {
+		// Centred on a cell, on an odd number of base cells wide enough for the
+		// exhibit (which is scaled up on narrow screens) and a cell's margin.
+		const i = Math.floor(p.x / CELL);
+		const j = Math.floor(-p.y / CELL);
+		const half = (baseCells(f) - 1) / 2;
+		// The exhibit stands on the base's top, one cell up, whatever its scale.
+		s.group.position.set((i + 0.5) * CELL, -(j + 0.5) * CELL, CELL * (1 - f));
+		const { rules } = terrain;
+		rules.bases.push([i - half, i + half, j - half, j + half]);
+		rules.cores.push([i - half + 1, i + half - 1, j - half + 1, j + half - 1]);
+		s.cell = [i, j];
+		const reach = Math.max(Math.ceil(s.reach * f), half + 1);
+		rules.clear.push([i - reach, i + reach, j - reach, j + reach]);
+		rules.fronts.push({ i, j, r: reach });
+	};
+
+	/** Stand each station at its spot (page pixels at scroll 0). Run at every layout pass. */
+	const place = (spots: { x: number; y: number }[]) => {
+		const f = view.growth(options.grow?.stations ?? 1.6);
+		for (const s of stations) s.group.scale.setScalar(f);
+		spots.forEach((spot, n) => {
+			const s = stations[n];
+			if (!s) return;
+			standAt(s, view.floorPoint(spot.x + keepOnScreen(s, spot.x, f), spot.y), f);
+			// A spot right of the middle has its label on the left.
+			if (s.teeEntry) s.teeEntry.side = spot.x > view.width / 2 ? 1 : -1;
+		});
+	};
+
+	const d = new THREE.Vector3();
+	/** Pose the models and turn the spinners for time t. */
+	const update = (t: number, cameraCenter: THREE.Vector3) => {
+		for (const s of stations) {
+			const model = s.model;
+			if (!model) continue;
+			// An exhibit makes its entrance as it comes into view from below:
+			// once its base is a fifth of the way up the screen. (Only once it
+			// has been placed: until then it stands at the world's origin.)
+			if (!model.arrived && s.group.visible && s.cell) {
+				const above = d.copy(s.group.position).sub(cameraCenter).dot(SCREEN_UP_V);
+				// A moment later, so its base has grown in first.
+				if (above > -view.viewHeight * 0.3 && above < view.viewHeight * 0.6) model.arrive(t + 0.45);
+			}
+			model.update(t);
+		}
+		for (const s of spinners) s.mesh.rotation.z = (s.phase ?? 0) + s.rate * Math.PI * 2 * t * 0.5;
+	};
+
+	return { groups: stations.map((s) => s.group), place, update };
+}
