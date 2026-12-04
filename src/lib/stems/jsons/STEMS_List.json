@@ -1,0 +1,53 @@
+{
+	"CS": {
+		"Category A": [
+			"Abel George Mathew",
+			"Bairav Murugan",
+			"Shreya Mundhada",
+			"Hridika Makkar",
+			"Darshan Banerjee",
+			"Soham Sen",
+			"Arnav Nanal"
+		],
+		"Category B": [
+			"Shreyan Jha",
+			"Aditya Agrawal",
+			"Maalav Mehta",
+			"Harpuneet Singh",
+			"Pulkit Jindal",
+			"Aaron Dominic"
+		]
+	},
+	"Physics": {
+		"Category A": ["Akshat Srivastava", "Svarit Joshi", "Surjendu Kar", "Raghav Jeyan Prabu"],
+		"Category B": [
+			"Soumyadeep Das",
+			"Bijit Moish",
+			"Harpuneet Singh",
+			"Ankur Saha",
+			"Harshvardhan Patil"
+		]
+	},
+	"Mathematics": {
+		"Category A": ["Kamalesh Sarkar", "Saswata Ghosh", "Saransh Tyagi"],
+		"Category B": ["Abel George Mathew", "Surjendu Kar", "Aritra Saha", "Ahaan Dangi"],
+		"Category C": [
+			"Chaitanya Mahawar",
+			"Aditya Agrawal",
+			"Shivansh Bhatnagar",
+			"Maalav Mehta",
+			"Shubham Nahata",
+			"Mayank Sharma",
+			"Gauransh Kapur"
+		]
+	},
+	"Stats": {
+		"Category A": [
+			"Chaitanya Mahawar",
+			"Shreya Mundhada",
+			"Nehal Bansal",
+			"Mayank",
+			"Samadrita Bhattacharya"
+		]
+	}
+}

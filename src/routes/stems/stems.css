@@ -1,0 +1,74 @@
+/*
+ * STEMS, brought over as it was from Tessellate-CMI/tessellate-frontend
+ * (Tailwind 3). This is that site's app.css and tailwind.config.ts in
+ * Tailwind 4 form. It only reaches the /stems pages: the fest site's
+ * stylesheet (routes/layout.css) is never loaded on them.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jersey+20&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300..700&family=Lexend:wght@100..900&display=swap');
+
+@import 'tailwindcss' source(none);
+@source '.';
+@source '../../lib/stems';
+
+@theme {
+	--font-heading: 'Jersey 20', 'Bricolage Grotesque', sans-serif;
+	--font-sans: 'Open Sans', sans-serif;
+	--font-body: 'Lexend', 'Open Sans';
+
+	--color-brick: #fc3b99;
+	--color-pista: #c99652;
+	--color-butterscotch: #ffbb34;
+	--color-skin: #fbe6d5;
+	--color-sea-green: #09abbb;
+	--color-off-white: #fdfdff;
+	--color-caramel: #c99652;
+}
+
+@utility bg-stems-hero {
+	background-image: url('https://cdn.tessellate.cmi.ac.in/design/stems/test.jpeg');
+}
+@utility bg-stems-hero-phone {
+	background-image: url('https://cdn.tessellate.cmi.ac.in/design/stems/test.jpeg');
+}
+@utility max-w-screen-lg {
+	max-width: 1024px;
+}
+
+/* The fest's two faces, for the footer (lib/stems/components/Footer.svelte),
+   which is the fest site's. */
+@font-face {
+	font-family: 'FUNGIS';
+	src: url('../../lib/assets/fonts/fungis-heavy.woff2') format('woff2');
+	font-weight: 900;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Neue Konstant Grotesk';
+	src: url('../../lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
+	font-weight: 400;
+	font-display: swap;
+}
+
+/* Tailwind 3's defaults, which the pages were drawn with. */
+@layer base {
+	/* The pages were drawn on white and never said so. Without this a browser
+	   with a dark default page colour shows black text on near-black. */
+	html {
+		color-scheme: only light;
+		background: #fff;
+		color: #000;
+	}
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--color-gray-200, currentColor);
+	}
+	button:not(:disabled),
+	[role='button']:not(:disabled) {
+		cursor: pointer;
+	}
+}

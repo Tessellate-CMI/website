@@ -1,0 +1,200 @@
+[
+	{
+		"name": "Akshay Venkatesh",
+		"university": "Institute for Advanced Study",
+		"image": "Akshay_Venkatesh.png",
+		"link": "https://www.ias.edu/math/people/faculty/venkatesh"
+	},
+	{
+		"name": "Abhay Ashtekar",
+		"university": "Pennsylvania State University",
+		"image": "AbheyAshtekar.png",
+		"link": "https://ctoc.igc.psu.edu/abhay-ashtekar/"
+	},
+	{
+		"name": "H.C. Verma",
+		"university": "Indian Institue of Technology Kanpur",
+		"image": "HCVerma.png",
+		"link": "https://www.hcverma.in/"
+	},
+	{
+		"name": "Lisa Sauermann",
+		"university": "Massachusetts Institute of Technology",
+		"image": "Lisa_Sauermann.png",
+		"link": "https://math.mit.edu/~lsauerma/"
+	},
+	{
+		"name": "Manindra Agrawal",
+		"university": "Indian Institue of Technology Kanpur",
+		"image": "ManindarAgrawal.png",
+		"link": "https://iitk.ac.in/dora/profile/prof-manindra-agrawal"
+	},
+	{
+		"name": "Ravi Vakil",
+		"university": "Stanford University",
+		"image": "RaviValik.png",
+		"link": "https://math.stanford.edu/~vakil/"
+	},
+	{
+		"name": "Shubhangi Saraf",
+		"university": "University Of Toronto",
+		"image": "Shubhangi_Saraf.png",
+		"link": "https://www.math.toronto.edu/ssaraf/"
+	},
+	{
+		"name": "Daniel Litt",
+		"university": "University Of Toronto",
+		"image": "Daniel_litt.png",
+		"link": "https://www.artsci.utoronto.ca/about/glance/new-faculty/2022-23/daniel-litt"
+	},
+	{
+		"name": "Heloise F. Stevance",
+		"university": "University of Oxford",
+		"image": "HeloiseStevance.png",
+		"link": "https://www.physics.ox.ac.uk/our-people/stevance"
+	},
+	{
+		"name": "Jaikumar Radhakrishnan",
+		"university": "TIFR",
+		"image": "Jaikumar_Radhakrishnan.png",
+		"link": "https://www.tcs.tifr.res.in/~jaikumar/"
+	},
+	{
+		"name": "Prahladh Harsha",
+		"university": "TIFR",
+		"image": "Prahladh_Harsha.png",
+		"link": "https://www.tcs.tifr.res.in/~prahladh/"
+	},
+	{
+		"name": "Sankaran Viswanath",
+		"university": "Institute For Mathematical Science",
+		"image": "viswanaths.png",
+		"link": "https://www.imsc.res.in/s_viswanath"
+	},
+	{
+		"name": "Kavita Ramanan",
+		"university": "Brown University",
+		"image": "KavitaRamanan.png",
+		"link": "https://vivo.brown.edu/display/kramanan"
+	},
+	{
+		"name": "Ryan O'Donnell",
+		"university": "Carnegie Mellon University",
+		"image": "RyanoDonnell.png",
+		"link": "https://simons.berkeley.edu/people/ryan-odonnell"
+	},
+	{
+		"name": "Sujatha Ramdorai",
+		"university": "University of British Columbia",
+		"image": "SujathaRamodari.png",
+		"link": "https://personal.math.ubc.ca/~sujatha/"
+	},
+	{
+		"name": "Apoorva Khare",
+		"university": "Indian Institute of Science",
+		"image": "Akhare.png",
+		"link": "https://math.iisc.ac.in/~khare/"
+	},
+	{
+		"name": "Xavier Vinneot",
+		"university": "Institute For Mathematical Science",
+		"image": "XavierVinneot.png",
+		"link": "https://www.viennot.org/"
+	},
+	{
+		"name": "Amritanshu Prasad",
+		"university": "Institute For Mathematical Science",
+		"image": "AmritanshuPrasad.png",
+		"link": "https://www.imsc.res.in/~amri/"
+	},
+	{
+		"name": "Anand Louis",
+		"university": "Indian Institute of Science",
+		"image": "AnandLouis.png",
+		"link": "https://www.csa.iisc.ac.in/~anandl/"
+	},
+	{
+		"name": "Joseph Samuel",
+		"university": "International Centre for Theoretical Sciences",
+		"image": "JosephSamuel.png",
+		"link": "https://wwws.rri.res.in/htmls/library/imprints_collection/bios/samuel.html"
+	},
+	{
+		"name": "Nutan Limaye",
+		"university": "IT University of Copenhagen",
+		"image": "NutanLimaye.png",
+		"link": "https://www.itu.dk/~nuli/"
+	},
+	{
+		"name": "Samriddhi Sankar Ray",
+		"university": "International Centre for Theoretical Sciences",
+		"image": "samriddhi.png",
+		"link": "https://icts.res.in/people/samriddhi-sankar-ray"
+	},
+	{
+		"name": "Shweta Agrawal",
+		"university": "Indian Institue of Technology Madras",
+		"image": "ShwetaAgrawal.png",
+		"link": "https://www.cse.iitm.ac.in/~shwetaag/"
+	},
+	{
+		"name": "Saket Saurabh",
+		"university": "Indian Institue of Technology Madras",
+		"image": "SaketSaurabh.png",
+		"link": "https://sites.google.com/view/sakethome"
+	},
+	{
+		"name": "Sushmita Venugopalan",
+		"university": "Institute For Mathematical Science",
+		"image": "SushmitaVenugopalan.png",
+		"link": "https://www.imsc.res.in/~sushmita/"
+	},
+	{
+		"name": "Anand Louis",
+		"university": "Indian Institute of Science",
+		"image": "AnandLouis.png",
+		"link": "https://www.csa.iisc.ac.in/~anandl/"
+	},
+	{
+		"name": "Madhavan Mukund",
+		"university": "Chennai Mathematical Institute",
+		"image": "MadhavanM.png",
+		"link": "https://www.cmi.ac.in/~madhavan/"
+	},
+	{
+		"name": "Rajeeva Karandikar",
+		"university": "Chennai Mathematical Institute",
+		"image": "RKarandikar.png",
+		"link": "https://www.cmi.ac.in/~rlk/"
+	},
+	{
+		"name": "Upendra Kulkarni",
+		"university": "Chennai Mathematical Institute",
+		"image": "upendra.png",
+		"link": "https://www.cmi.ac.in/people/fac-profile.php?id=upendra"
+	},
+	{
+		"name": "H S Mani",
+		"university": "Chennai Mathematical Institute",
+		"image": "hsmani.png",
+		"link": "https://www.cmi.ac.in/people/fac-profile.php?id=hsmani"
+	},
+	{
+		"name": "Aditya Karnataki",
+		"university": "Chennai Mathematical Institute",
+		"image": "adityack.png",
+		"link": "https://www.cmi.ac.in/people/fac-profile.php?id=adityack"
+	},
+	{
+		"name": "Nithin Varma",
+		"university": "Chennai Mathematical Institute",
+		"image": "nithinvarma.png",
+		"link": "https://www.cmi.ac.in/~nithinvarma/"
+	},
+	{
+		"name": "V Arvind",
+		"university": "Chennai Mathematical Institute",
+		"image": "VArvind.png",
+		"link": "https://www.cmi.ac.in/people/fac-profile.php?id=varvind"
+	}
+]
