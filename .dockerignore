@@ -1,0 +1,43 @@
+# Git
+.git/
+.gitignore
+
+# Editors and agents
+.vscode/
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# Output
+.svelte-kit/
+build/
+.output/
+
+# Tests and reports
+test-results/
+playwright-report/
+lighthouse/
+.lighthouseci/
+
+# Not needed to build the site
+docs/
+tools/
+README.md
+COPY-PROMPTS.md
+
+# Env
+.env
+.env.*
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Docker
+Dockerfile
+.dockerignore
