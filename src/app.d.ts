@@ -5,12 +5,14 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Phones: the open menu's history entry, so the back gesture closes it. */
+			menu?: boolean;
+		}
 		// interface Platform {}
 	}
-
-	// Set by Instagram's embed.js (see InstagramEmbed.svelte).
 	interface Window {
+		/** Instagram's embed.js (InstagramEmbed.svelte), once loaded. */
 		instgrm?: { Embeds: { process(): void } };
 	}
 }

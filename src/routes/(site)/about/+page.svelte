@@ -1,0 +1,52 @@
+<script lang="ts">
+	import Opening from '#lib/components/Opening.svelte';
+	import Section from '#lib/components/Section.svelte';
+	import World from '#lib/components/World.svelte';
+	import { events } from '#lib/content/events.ts';
+	import { pages } from '#lib/content/pages.ts';
+	import { site } from '#lib/content/site.ts';
+	import type { StationKind } from '#lib/scene/page-world.ts';
+
+	const about = pages.about;
+	// Each section's exhibit, by id.
+	const STATIONS: Record<string, StationKind> = {
+		'made-by-us': 'gears',
+		strands: 'strands',
+		cmi: 'campus',
+		stems: 'stems',
+		team: 'team'
+	};
+	const stations = about.sections.flatMap((s) => STATIONS[s.id] ?? []);
+	const count = (category: string) => events.filter((e) => e.category === category).length;
+</script>
+
+<svelte:head>
+	<title>About · {site.name}</title>
+</svelte:head>
+
+<Opening name="About" number={about.number} lede={about.lede} />
+
+{#each about.sections as section (section.id)}
+	<Section {section} station={!!STATIONS[section.id]}>
+		{#if section.id === 'strands'}
+			<ol class="strands">
+				{#each about.strands as strand (strand.word)}
+					<li>
+						<span class="h3">{strand.word}</span>
+						<span>{strand.text} <span class="muted">{count(strand.category)} events</span></span>
+					</li>
+				{/each}
+			</ol>
+		{:else if section.id === 'team' && about.team.length}
+			<ul class="team">
+				{#each about.team as member (member.name)}
+					<li>
+						<span class="h3">{member.name}</span><span class="label muted">{member.role}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</Section>
+{/each}
+
+<World title="ABOUT" {stations} />

@@ -1,45 +1,59 @@
 import { expect, test } from '@playwright/test';
 
-const pages = ['/', '/about', '/events', '/gallery', '/merch'];
+const pages = [
+	['/', 'Tessellate 2027'],
+	['/about', 'About'],
+	['/events', 'Events'],
+	['/gallery', 'Gallery'],
+	['/merch', 'Merch'],
+	['/visit', 'Visit']
+] as const;
 
-for (const path of pages) {
-	test(`${path} renders a heading`, async ({ page }) => {
+for (const [path, name] of pages) {
+	test(`${path} has its name and the footer`, async ({ page }) => {
 		await page.goto(path);
-		await expect(page.locator('h1').first()).toBeVisible();
+		await expect(page.locator('h1')).toHaveText(name);
+		await expect(page.locator('footer')).toContainText('See you at CMI.');
 	});
 }
 
-test('navigation reaches every page', async ({ page }) => {
-	// The menu animation is drawn in WebGL, which is slow without a GPU in CI.
-	test.setTimeout(90_000);
+test('the footer reaches every page', async ({ page }) => {
+	// Each change goes through the menu tower when the world is drawn: it
+	// rises, the page changes, and it sinks again. Slow without a GPU.
+	test.setTimeout(150_000);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/');
 	await page.waitForLoadState('networkidle');
-	for (const label of ['About', 'Events', 'Gallery', 'Merch']) {
-		// On desktop the links live in the lever menu: pull the lever, wait for the
-		// cubes to finish, then follow the link.
-		await page.getByRole('button', { name: 'Menu' }).click();
-		await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: label }).click();
-		await expect(page).toHaveURL(new RegExp(label.toLowerCase()));
-		await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+	const settled = page.locator('html:not(.grid-up):not(.arriving)');
+	for (const label of ['About', 'Events', 'Gallery', 'Merch', 'Visit']) {
+		await expect(settled).toHaveCount(1, { timeout: 20_000 });
+		await page.locator('footer').getByRole('link', { name: label, exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`/${label.toLowerCase()}$`), { timeout: 20_000 });
+		await expect(page.locator('h1')).toHaveText(label);
 	}
+	await expect(settled).toHaveCount(1, { timeout: 20_000 });
 });
 
-test('mobile navigation reaches every page', async ({ page }) => {
-	await page.setViewportSize({ width: 390, height: 800 });
-	await page.goto('/');
-	await page.waitForLoadState('networkidle');
-	for (const label of ['About', 'Events', 'Gallery', 'Merch']) {
-		await page.getByRole('button', { name: 'Menu' }).click();
-		await page.getByRole('navigation').getByRole('link', { name: label }).click();
-		await expect(page).toHaveURL(new RegExp(label.toLowerCase()));
-	}
-});
-
-test('event filter narrows the list', async ({ page }) => {
+test('the events page lists every event by category', async ({ page }) => {
 	await page.goto('/events');
-	// The filter only works after hydration, so wait for the JS to finish loading.
-	await page.waitForLoadState('networkidle');
-	await page.getByRole('button', { name: 'Sports' }).click();
-	await expect(page.getByRole('heading', { level: 3 })).toHaveCount(2);
+	for (const heading of ['Signature events', 'Contests', 'Gaming', 'Sports', 'On stage'])
+		await expect(page.getByRole('heading', { level: 2, name: heading })).toBeAttached();
+	await expect(page.locator('.event-list li')).toHaveCount(19);
+});
+
+test('the menu trigger opens the pages, and Escape closes it', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/about');
+	// Without WebGL there is no tower to raise, and the trigger stays hidden.
+	await page.waitForSelector('html[data-world="ready"], html.no-world', { state: 'attached' });
+	test.skip((await page.locator('html.no-world').count()) > 0, 'no WebGL in this browser');
+	const trigger = page.getByRole('button', { name: 'Menu' });
+	await trigger.click();
+	const menu = page.getByRole('dialog', { name: 'Pages' });
+	// One link per page in navLinks (site.ts), STEMS included.
+	await expect(menu.getByRole('link')).toHaveCount(7, { timeout: 15_000 });
+	await expect(menu.getByRole('link', { name: 'About' })).toHaveAttribute('aria-current', 'page');
+	await page.keyboard.press('Escape');
+	await expect(menu).toHaveCount(0);
+	await expect(trigger).toHaveAttribute('aria-expanded', 'false', { timeout: 15_000 });
 });

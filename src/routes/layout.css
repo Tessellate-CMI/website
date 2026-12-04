@@ -1,24 +1,20 @@
-@import 'tailwindcss';
-@import '@fontsource-variable/inter';
-
 /*
- * Brand fonts, self-hosted from src/lib/assets/fonts.
- * FUNGIS (Milena Leimig): headings. Neue Konstant Grotesk (Stephen French Jr):
- * body text. Borges Square Pixel (Matteo Bertin, SIL OFL): decoration only,
- * such as numerals; it is too stylised to read as running text.
+ * Tessellate 2027. Every page is a piece of the home scene's world: one
+ * canvas behind the whole page (#world, scene/page-world.ts) whose camera
+ * follows the scroll. Nothing here draws a grid or a background of its own;
+ * the only floor is the 3D one.
+ *
+ *  - The room is aqua. Pink is shade or "this one", white is light, ink is
+ *    only ever line work and type.
+ *  - Text stands on boards in the world (drawn there, not here), each
+ *    section's exhibit on the floor beside it, and section headings are 3D
+ *    words standing on the floor. The HTML headings stay for screen readers.
+ *  - Nothing takes over the scroll.
+ *
+ * Brand fonts, self-hosted from src/lib/assets/fonts: FUNGIS (Milena Leimig)
+ * for headings, Neue Konstant Grotesk (Stephen French Jr) for text.
  */
-@font-face {
-	font-family: 'FUNGIS';
-	src: url('../lib/assets/fonts/fungis-regular.woff2') format('woff2');
-	font-weight: 400;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'FUNGIS';
-	src: url('../lib/assets/fonts/fungis-bold.woff2') format('woff2');
-	font-weight: 700;
-	font-display: swap;
-}
+
 @font-face {
 	font-family: 'FUNGIS';
 	src: url('../lib/assets/fonts/fungis-heavy.woff2') format('woff2');
@@ -31,226 +27,888 @@
 	font-weight: 400;
 	font-display: swap;
 }
-@font-face {
-	font-family: 'Borges Square Pixel';
-	src: url('../lib/assets/fonts/borges-square-pixel.ttf') format('truetype');
-	font-weight: 400;
-	font-display: swap;
+
+:root {
+	--ink: #1a1a1a;
+	--paper: #ffffff;
+	--pink: #ff8694;
+	--blush: #ffe0e2;
+	--aqua: #c1efed;
+
+	--display: 'FUNGIS', 'Arial Black', system-ui, sans-serif;
+	--sans: 'Neue Konstant Grotesk', system-ui, sans-serif;
+
+	--gutter: clamp(1.25rem, 5vw, 6rem);
+	/* The text keeps clear of the menu trigger's column on the left; the
+	   trigger sets --actor-w to the part of it that shows (world/trigger.ts). */
+	--left: calc(var(--actor-w, 17vw) + 1.5rem);
+	--line: 1.5px;
+	--ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/*
- * Design tokens. Fonts and the pink and aqua come from the 2027 key art;
- * change them here and every component follows.
- */
-@theme {
-	--font-sans: 'Neue Konstant Grotesk', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-display: 'FUNGIS', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-pixel: 'Borges Square Pixel', ui-monospace, monospace;
-
-	/* The key art's palette: black line work on aqua, with pink for anything in
-	   shade and white for the lettering. */
-	--color-ink: #111111;
-	--color-paper: #ffffff;
-	--color-muted: #3f3f3f;
-	--color-brand: #ff8694;
-	--color-brand-2: #c1efed;
-	--color-blush: #ffe0e2;
-	--color-surface: #ffffff;
-	--color-line: #111111;
-
-	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	background: var(--aqua);
+	color: var(--ink);
+	font-family: var(--sans);
+	-webkit-font-smoothing: antialiased;
+	/* Locking the scroll for the menu must not take the scrollbar away: the
+	   page would change width, and the world would lay itself out again. */
+	scrollbar-gutter: stable;
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+}
+img,
+svg,
+canvas {
+	display: block;
+	max-width: 100%;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+}
+::selection {
+	background: var(--pink);
+}
+:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 4px;
 }
 
-@layer base {
-	html {
-		background: var(--color-brand-2);
-		color: var(--color-ink);
-		font-family: var(--font-sans);
-		-webkit-font-smoothing: antialiased;
-	}
-
-	:focus-visible {
-		outline: 3px solid var(--color-ink);
-		outline-offset: 3px;
-	}
-}
-
-/*
- * The inner pages share the home page's language without its 3D scene: an
- * isometric floor grid behind everything, and content on outlined slabs that
- * stand out of the page, their sides in the key art's shadow pink.
- */
-.iso-floor {
-	/* Lines 30 degrees off horizontal both ways: the floor of the home page scene. */
-	--cell: 56px;
-	background-color: var(--color-brand-2);
-	background-image:
-		repeating-linear-gradient(
-			30deg,
-			transparent 0 calc(var(--cell) - 1px),
-			rgb(17 17 17 / 0.55) calc(var(--cell) - 1px) var(--cell)
-		),
-		repeating-linear-gradient(
-			150deg,
-			transparent 0 calc(var(--cell) - 1px),
-			rgb(17 17 17 / 0.55) calc(var(--cell) - 1px) var(--cell)
-		);
-	background-attachment: fixed;
-}
-
-.slab {
-	--rise: 12px;
-	--face: var(--color-paper);
-	position: relative;
-	margin: 0 var(--rise) var(--rise) 0;
-	border: 2px solid var(--color-ink);
-	background: var(--face);
-}
-.slab::before,
-.slab::after {
-	content: '';
+.sr {
 	position: absolute;
-	border: 2px solid var(--color-ink);
-	pointer-events: none;
-}
-/* The side facing right, and the one facing down, each sheared 45 degrees. */
-.slab::before {
-	top: -2px;
-	left: 100%;
-	width: var(--rise);
-	height: calc(100% + 4px);
-	border-left: 0;
-	background: var(--color-brand);
-	transform: skewY(45deg);
-	transform-origin: 0 0;
-}
-.slab::after {
-	top: 100%;
-	left: -2px;
-	width: calc(100% + 4px);
-	height: var(--rise);
-	border-top: 0;
-	background: #ffb8bb;
-	transform: skewX(45deg);
-	transform-origin: 0 0;
-}
-.slab-aqua {
-	--face: var(--color-brand-2);
-}
-.slab-blush {
-	--face: var(--color-blush);
-}
-.slab-low {
-	--rise: 6px;
-}
-
-/* The lettering's diagonal hatching, for empty picture frames and the like. */
-.hatch {
-	background:
-		repeating-linear-gradient(45deg, transparent 0 9px, rgb(17 17 17 / 0.8) 9px 10px),
-		var(--color-paper);
-}
-
-/* Small numbered labels: "02 / ABOUT", the count on a card. */
-.kicker {
-	font-family: var(--font-display);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.25em;
-	text-transform: uppercase;
-}
-
-.tag,
-.chip {
-	display: inline-block;
-	border: 2px solid var(--color-ink);
-	background: var(--color-paper);
-	padding: 0.15rem 0.5rem;
-	font-size: 0.72rem;
-	letter-spacing: 0.12em;
-	line-height: 1.4;
-	text-transform: uppercase;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
 	white-space: nowrap;
 }
-.tag-new {
-	background: var(--color-brand);
+.skip {
+	position: fixed;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 100;
+	padding: 0.6em 0.9em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	transform: translateY(-300%);
 }
-.chip {
-	background: var(--color-brand-2);
-	letter-spacing: 0.06em;
-}
-
-/* A button is a small slab that sinks when pressed. */
-.button {
-	position: relative;
-	display: inline-block;
-	border: 2px solid var(--color-ink);
-	background: var(--color-paper);
-	box-shadow: 4px 4px 0 var(--color-ink);
-	padding: 0.4rem 0.9rem;
-	font-size: 0.85rem;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	transition:
-		transform 0.12s,
-		box-shadow 0.12s;
-}
-.button:hover {
-	transform: translate(2px, 2px);
-	box-shadow: 2px 2px 0 var(--color-ink);
-}
-.button[aria-pressed='true'],
-.button:active {
-	background: var(--color-brand);
-	transform: translate(4px, 4px);
-	box-shadow: 0 0 0 var(--color-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.button {
-		transition: none;
-	}
-}
-
-/* Elements using the `reveal` attachment start hidden and fade up when visible. */
-[data-reveal] {
-	opacity: 0;
-	transform: translateY(1.5rem);
-	transition:
-		opacity 0.7s var(--ease-out-expo),
-		transform 0.7s var(--ease-out-expo);
-	transition-delay: var(--reveal-delay, 0ms);
-}
-[data-reveal='visible'] {
-	opacity: 1;
+.skip:focus {
 	transform: none;
 }
 
-/* While the menu block is built from the home page scene, hide the page content
-   that floats above that scene (everything in main except the scene itself). */
-#main > :not(.backdrop) {
-	transition: opacity 0.3s;
+/* ---------------------------------------------------------------- type */
+.h2,
+.h3 {
+	margin: 0;
+	font-family: var(--display);
+	font-weight: 900;
+	text-transform: uppercase;
+	letter-spacing: -0.02em;
+	line-height: 0.86;
 }
-.menu-in-scene #main > :not(.backdrop) {
-	opacity: 0;
-	pointer-events: none;
-	transition-delay: 0.25s;
+.h2 {
+	font-size: clamp(2.6rem, 6.4vw, 6.6rem);
+}
+.h3 {
+	font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+	line-height: 0.95;
+}
+.lede {
+	max-width: 36ch;
+	margin: 0;
+	font-size: clamp(1.2rem, 1.5vw, 1.55rem);
+	line-height: 1.38;
+}
+.copy {
+	max-width: 60ch;
+	font-size: 1.08rem;
+	line-height: 1.62;
+}
+.copy p {
+	margin: 0 0 1em;
+}
+.label {
+	font-size: 0.72rem;
+	letter-spacing: 0.2em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+.muted {
+	color: rgb(26 26 26 / 0.62);
+}
+/* A hyphenated word kept on one line ("T-shirt"). */
+.whole {
+	white-space: nowrap;
+}
+.ul {
+	background: linear-gradient(currentColor 0 0) 0 100% / 0 var(--line) no-repeat;
+	transition: background-size 0.4s var(--ease);
+}
+.ul:hover {
+	background-size: 100% var(--line);
 }
 
-/* Cross-fade between pages (View Transitions API, see +layout.svelte). */
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 0.25s;
+/* ---------------------------------------------------------------- plates */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6em;
+	padding: 0.85em 1.15em 0.8em;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	font-size: 0.74rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	transition:
+		background 0.2s,
+		color 0.2s;
+}
+.btn.pink {
+	background: var(--pink);
+}
+.btn:hover {
+	background: var(--ink);
+	color: var(--paper);
+}
+/* New this year: a small pink plate. */
+.tag {
+	display: inline-block;
+	margin-left: 0.4em;
+	padding: 0.15em 0.45em 0.1em;
+	border: var(--line) solid var(--ink);
+	background: var(--pink);
+	font-family: var(--sans);
+	font-size: 0.62rem;
+	letter-spacing: 0.14em;
+	vertical-align: 0.25em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.corner {
+	position: fixed;
+	z-index: 50;
+}
+.corner.tr {
+	top: clamp(0.8rem, 2vw, 1.7rem);
+	right: clamp(1rem, 2.4vw, 2.2rem);
+}
+
+/* ---------------------------------------------------------------- the world */
+/* The canvas scrolls with the page, in step with the text, and each drawing
+   moves it back to where its camera looks (scene/frame.ts). Not fixed: the
+   browser scrolls the text a frame or two before the world can be drawn
+   again, and a fixed canvas left the text sliding about over its boards.
+   It reaches past the screen at the top and bottom so a quick scroll does not
+   run past its edge; the frame, the page's length, clips it there. */
+body {
+	position: relative;
+}
+#world-frame {
+	position: absolute;
+	inset: 0;
+	min-height: 100vh;
+	overflow: clip;
+	z-index: 0;
+	pointer-events: none;
+}
+#world {
+	--over: 15vh;
+	position: absolute;
+	top: calc(-1 * var(--over));
+	left: 0;
+	width: 100vw;
+	max-width: none;
+	height: calc(100vh + 2 * var(--over));
+	will-change: transform;
+}
+main,
+.foot {
+	position: relative;
+	z-index: 1;
+}
+
+.opening {
+	position: relative;
+	height: 100svh;
+	padding: 0 var(--gutter) 0 var(--left);
+}
+.opening .lead {
+	position: absolute;
+	left: var(--left);
+	bottom: clamp(2rem, 7vh, 4rem);
+	max-width: min(30rem, 46vw);
+}
+.opening .lede {
+	margin-top: 0.7rem;
+}
+.opening .lead .copy {
+	margin: 1rem 0 0;
+}
+
+/* Home: the intro and the days note stand beside the clock and the day
+   blocks; the page places them (routes/+page.svelte). */
+.opening .note {
+	position: absolute;
+	max-width: min(24rem, calc(100vw - 2 * var(--gutter)));
+}
+.opening .note .copy {
+	margin: 0.6rem 0 1em;
+}
+.js:not(.no-world) .opening .note:not([data-placed]) {
+	visibility: hidden;
+}
+.four {
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.four li {
+	padding: 0.8rem 0;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.45;
+}
+.four li:last-child {
+	border-bottom: var(--line) solid var(--ink);
+}
+.four .h3 {
+	display: block;
+	font-size: 1.15rem;
+}
+
+.s {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: 2rem var(--gutter);
+	align-items: center;
+	padding: clamp(3rem, 9vh, 6rem) var(--gutter) clamp(3rem, 9vh, 6rem) var(--left);
+}
+.s:nth-of-type(odd) .spot {
+	order: -1;
+}
+.spot {
+	min-height: 24rem;
+	align-self: stretch;
+}
+.text {
+	max-width: 34rem;
+}
+.text .h2 {
+	font-size: clamp(2rem, 3.6vw, 3.4rem);
+	line-height: 0.95;
+}
+.text .copy {
+	margin-top: 1.4rem;
+}
+.text > a {
+	display: inline-block;
+	margin-top: 1.6rem;
+}
+.text > .copy.muted {
+	margin-top: 1.2rem;
+}
+
+/* A heading built in 3D stands on the floor; this keeps its place, and the
+   HTML heading stays for screen readers. */
+.head-spot {
+	max-width: 100%;
+	/* The word runs down to the right and ends at the spot's foot: a little
+	   room below it, so its last letters stand clear of the board under it. */
+	margin-bottom: 0.75rem;
+}
+.js:not(.no-world) [data-head] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* About: the five strands, and the team. */
+.strands {
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.strands li {
+	display: grid;
+	grid-template-columns: 8.5rem minmax(0, 1fr);
+	gap: 1rem;
+	align-items: baseline;
+	padding: 0.8rem 0;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.45;
+}
+.strands .h3 {
+	font-size: 1.15rem;
+}
+.strands li:last-child {
+	border-bottom: var(--line) solid var(--ink);
+}
+.team {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.team li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.8rem 0;
+	border-top: var(--line) solid var(--ink);
+}
+.team .h3 {
+	font-size: 1.05rem;
+}
+
+/* Events: each category's events. */
+.event-list {
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.event-list li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding: 0.85rem 0;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.5;
+}
+.event-list li:last-child {
+	border-bottom: var(--line) solid var(--ink);
+}
+.event-list .h3 {
+	font-size: 1.15rem;
+	line-height: 1.1;
+}
+.event-list .label {
+	display: block;
+	margin-top: 0.3rem;
+}
+/* When it is on, right under its name: each session on a line. */
+.event-list .when {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	margin: 0.05rem 0 0.2rem;
+}
+.event-list .when .label {
+	margin-top: 0;
+	letter-spacing: 0.12em;
+}
+
+/* Events: the timetable, a column for each day. Its section has no exhibit
+   and takes the whole width. */
+.s.wide {
+	grid-template-columns: minmax(0, 1fr);
+}
+.s.wide .text {
+	max-width: none;
+}
+.s.wide .copy {
+	max-width: 34rem;
+}
+.schedule {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+	gap: 1.6rem 1.4rem;
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.schedule > li {
+	padding-top: 0.7rem;
+	border-top: var(--line) solid var(--ink);
+}
+.schedule .day {
+	display: block;
+	font-size: 1.15rem;
+}
+.schedule ul {
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.schedule ul li {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	padding: 0.5rem 0;
+	line-height: 1.3;
+}
+.schedule ul li + li {
+	border-top: 1px solid rgb(26 26 26 / 0.18);
+}
+.schedule ul .label {
+	letter-spacing: 0.08em;
+	white-space: nowrap;
+}
+.schedule .name {
+	align-self: flex-start;
+	line-height: 1.25;
+}
+.schedule > li > .label {
+	margin: 0.6rem 0 0;
+}
+
+/* A section's list of links (Gallery, Visit). */
+.links {
+	margin: 1.4rem 0 0;
+	padding: 0;
+	list-style: none;
+	line-height: 2;
+}
+
+/* Gallery: each photo stands on its own billboard (world/setup.ts gives
+   every [data-keep] its own board), in rows that step down the floor to the
+   right as the 3D headings run. --step is how far each column stands below
+   the one on its left; the list keeps room under it for the last ones. */
+.photos {
+	--cols: 3;
+	--step: 4.5rem;
+	display: grid;
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	/* Wide enough apart that the boards (18 px round each photo) and the
+	   posts under them stand clear of each other. */
+	gap: 5.5rem 3.75rem;
+	margin: 2.75rem 0 0;
+	padding: 0 0 calc((var(--cols) - 1) * var(--step));
+	list-style: none;
+}
+.photos li:nth-child(3n + 2) {
+	translate: 0 var(--step);
+}
+.photos li:nth-child(3n + 3) {
+	translate: 0 calc(2 * var(--step));
+}
+.print {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: zoom-in;
+}
+/* The photo, a window in the board: all the same shape, so the boards read
+   as one set. The whole photo opens on a click. */
+.print .shot {
+	display: block;
+	overflow: hidden;
+	aspect-ratio: 4 / 3;
+	border: var(--line) solid var(--ink);
+}
+.print .shot img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: scale 0.6s var(--ease);
+}
+.print:hover .shot img,
+.print:focus-visible .shot img {
+	scale: 1.06;
+}
+.print .label {
+	display: flex;
+	gap: 0.7em;
+	letter-spacing: 0.12em;
+}
+.print .label .muted {
+	flex: none;
+}
+/* The last board: to the rest of the photos, on Instagram. */
+.print.more {
+	cursor: pointer;
+}
+.print.more .shot {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 1rem;
+	background: var(--pink);
+}
+.print.more .h3 {
+	font-size: clamp(1.2rem, 2vw, 1.7rem);
+}
+
+/* A photo opened larger. */
+.viewer {
+	max-width: min(94vw, 1400px);
+	max-height: 94vh;
+	padding: 0.75rem;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+	color: var(--ink);
+}
+.viewer::backdrop {
+	background: rgb(26 26 26 / 0.78);
+}
+.viewer figure {
+	margin: 0;
+}
+.viewer img {
+	display: block;
+	max-width: 100%;
+	max-height: calc(94vh - 8rem);
+	width: auto;
+	height: auto;
+	margin: 0 auto;
+}
+.viewer figcaption {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-top: 0.7rem;
+	letter-spacing: 0.12em;
+}
+.viewer .controls {
+	display: flex;
+	gap: 0.5rem;
+	margin-top: 0.7rem;
+}
+.viewer .controls .pink {
+	margin-left: auto;
+}
+
+/* Gallery: Instagram reels, side by side. Before Instagram's script turns
+   each into its player, it is a plain link on a white card. */
+.reels {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+	margin: 1.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.reels .instagram-media {
+	margin: 0;
+	padding: 1.2rem;
+	border: var(--line) solid var(--ink);
+	background: var(--paper);
+}
+/* Instagram's player asks for at least 326 px, wider than a phone's column. */
+.reels iframe.instagram-media {
+	min-width: 0 !important;
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 0;
+	border: var(--line) solid var(--ink) !important;
+	border-radius: 0 !important;
+}
+
+/* ---------------------------------------------------------------- footer */
+/* It stands on the floor like the rest of the text: no panel of its own. */
+.foot {
+	padding: clamp(4rem, 12vh, 7rem) var(--gutter) 2rem var(--left);
+}
+.foot .cols {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 2rem;
+	padding-top: 1.6rem;
+	border-top: var(--line) solid var(--ink);
+	line-height: 1.55;
+}
+.foot .cols p {
+	margin: 0.6rem 0 0;
+}
+.foot .base {
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-top: 3.5rem;
+}
+.foot .base button {
+	letter-spacing: inherit;
+	text-transform: inherit;
+}
+
+/* ---------------------------------------------------------------- the trigger */
+/* On the left edge, halfway down the screen; world/trigger.ts sizes it.
+   Tucked half off the edge while not in use, out when .trigger-out is set. */
+#actor,
+#trigger {
+	position: fixed;
+	left: 6px;
+	top: calc(50% - var(--actor-h, 11rem) / 2);
+	transform: translateX(calc(-1 * var(--tuck, 0px)));
+	transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+html.trigger-out #actor,
+html.trigger-out #trigger {
+	transform: none;
+}
+#actor {
+	z-index: 85;
+	pointer-events: none;
+}
+#trigger {
+	z-index: 86;
+	border-radius: 0;
+}
+#trigger:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: -4px;
+}
+/* Without the world there is no tower to raise: the footer lists the pages. */
+html:not(.js) #actor,
+html:not(.js) #trigger,
+.no-world #actor,
+.no-world #trigger {
+	display: none;
+}
+
+/* While the menu tower stands, the page's own text steps back: it fades as
+   the tower rises and returns as it sinks. */
+main,
+footer.foot,
+.corner {
+	transition: opacity 0.35s var(--ease) 0.2s;
+}
+html.grid-up main,
+html.grid-up footer.foot,
+html.grid-up .corner {
+	opacity: 0;
+	pointer-events: none;
+	transition-delay: 0s;
+}
+
+/* Changing page through the tower: hold the screen in aqua until the next
+   page's tower is drawn. */
+html.arriving body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 79;
+	background: var(--aqua);
+}
+
+/* The menu: the page names are built on the tower itself; the links lie over
+   them unseen, each cut to its name plate's outline. */
+.site-menu {
+	position: fixed;
+	inset: 0;
+	z-index: 84;
+	pointer-events: none;
+	outline: none;
+}
+.site-menu .hit {
+	position: absolute;
+	color: transparent;
+	font-size: 1px;
+	pointer-events: auto;
+	outline: none;
+}
+
+/* ---------------------------------------------------------------- without the world */
+/* No JavaScript or no WebGL: the page's name and headings show as text. */
+html:not(.js) .page-name,
+.no-world .page-name {
+	position: static;
+	width: auto;
+	height: auto;
+	overflow: visible;
+	clip: auto;
+	white-space: normal;
+	margin: 0;
+	padding-top: clamp(4rem, 14vh, 8rem);
+	font-family: var(--display);
+	font-weight: 900;
+	font-size: clamp(3rem, 9vw, 7rem);
+	line-height: 0.86;
+	text-transform: uppercase;
+}
+html:not(.js) .head-spot,
+.no-world .head-spot {
+	display: none;
+}
+html:not(.js) .opening.home,
+.no-world .opening.home {
+	height: auto;
+	padding-bottom: 2rem;
+}
+html:not(.js) .opening .note,
+.no-world .opening .note {
+	position: static;
+	margin-top: 2.5rem;
+}
+.no-world .spot,
+html:not(.js) .spot {
+	display: none;
+}
+.no-world .s,
+html:not(.js) .s {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------------------------------------------------------------- narrow screens */
+/* Four footer columns this narrow wrap the address into a tall stack. */
+@media (max-width: 1100px) {
+	.foot .cols {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+@media (max-width: 800px) {
+	/* The trigger's column stays, so text never slides under it. Boards
+	   reach 18 px past their text (world/setup.ts): these margins leave each
+	   one as far from the trigger as from the right edge of the screen. */
+	:root {
+		--gutter: 2rem;
+		--left: calc(var(--actor-w, 11rem) + 2rem);
+	}
+	.s {
+		grid-template-columns: 1fr;
+	}
+	/* Gallery: two across, the right-hand column a step down. */
+	.photos {
+		--cols: 2;
+		--step: 3rem;
+		gap: 4.75rem 3rem;
+	}
+	.photos li:nth-child(n) {
+		translate: none;
+	}
+	.photos li:nth-child(2n) {
+		translate: 0 var(--step);
+	}
+	.s .spot,
+	.s:nth-of-type(odd) .spot {
+		order: -1;
+		min-height: 15rem;
+	}
+	.opening .lead {
+		max-width: none;
+		right: var(--gutter);
+		bottom: 11rem;
+	}
+}
+
+/* Phones: only a sliver of the trigger shows, so the text keeps a narrow
+   margin for it rather than a whole column. One column: each section's
+   exhibit first, then its 3D heading and text under it. */
+@media (max-width: 599px) {
+	/* The same margin both sides, so each board (12 px round its text,
+	   world/setup.ts) stands centred on the screen, just over the sliver. */
+	:root {
+		--left: calc(var(--sliver, 30px) + 8px);
+		--gutter: var(--left);
+	}
+	/* Nothing may run past the screen's edge, or the browser zooms the page out. */
+	.foot .cols {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 1.4rem 1rem;
+	}
+	.foot .cols p,
+	.foot a {
+		overflow-wrap: anywhere;
+	}
+	.corner.tr {
+		right: 0.75rem;
+		top: 0.75rem;
+	}
+	.s {
+		padding: 2.5rem var(--gutter) 3rem var(--left);
+		gap: 1.25rem;
+	}
+	.s .spot,
+	.s:nth-of-type(odd) .spot {
+		min-height: 19rem;
+	}
+	.text .copy {
+		font-size: 1.02rem;
+		line-height: 1.55;
+	}
+	.opening .lead {
+		left: var(--left);
+		right: var(--gutter);
+		bottom: 2.25rem;
+	}
+	/* Gallery: the boards' rim is 12 px here. */
+	.photos {
+		--step: 2.25rem;
+		gap: 3.5rem 2rem;
+		margin-top: 2rem;
+	}
+	.print {
+		gap: 0.45rem;
+	}
+	.print .label {
+		font-size: 0.58rem;
+		letter-spacing: 0.08em;
+		line-height: 1.35;
+	}
+	.print.more .shot {
+		padding: 0.6rem;
+	}
+	.print.more .h3 {
+		font-size: 0.95rem;
+	}
+	.viewer {
+		padding: 0.5rem;
+	}
+	.viewer figcaption {
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+	/* The reels side by side as on wider screens, swiped across. */
+	.reels {
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		grid-auto-columns: 86%;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		overscroll-behavior-x: contain;
+		/* The next reel peeking in shows it scrolls; no bar under them. */
+		scrollbar-width: none;
+	}
+	.reels li {
+		scroll-snap-align: start;
+	}
+	/* Touch: every link and button at least 44 px tall. */
+	.text > a,
+	.btn {
+		min-height: 44px;
+		display: inline-flex;
+		align-items: center;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	[data-reveal] {
-		opacity: 1;
-		transform: none;
-		transition: none;
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
 	}
-	::view-transition-old(root),
-	::view-transition-new(root) {
-		animation: none;
+	#actor,
+	#trigger {
+		transition: none;
 	}
 }
