@@ -353,7 +353,8 @@ main,
 }
 .team {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	/* (minmax: a long email address must not widen its column past the screen.) */
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	column-gap: 1.2rem;
 	margin: 0.6rem 0 0;
 	padding: 0;
@@ -372,7 +373,7 @@ main,
 .team .email {
 	justify-self: start;
 	font-size: 0.85rem;
-	overflow-wrap: break-word;
+	overflow-wrap: anywhere;
 }
 
 /* Events: each category's events. */
@@ -646,19 +647,14 @@ main,
 }
 
 /* ---------------------------------------------------------------- the trigger */
-/* On the left edge, halfway down the screen; world/trigger.ts sizes it.
-   Tucked half off the edge while not in use, out when .trigger-out is set. */
+/* On the left edge, halfway down the screen, always in full view;
+   world/trigger.ts sizes it. Phones: the lift's call panel, in the
+   bottom-right corner (below). */
 #actor,
 #trigger {
 	position: fixed;
 	left: 6px;
 	top: calc(50% - var(--actor-h, 11rem) / 2);
-	transform: translateX(calc(-1 * var(--tuck, 0px)));
-	transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-html.trigger-out #actor,
-html.trigger-out #trigger {
-	transform: none;
 }
 #actor {
 	z-index: 85;
@@ -805,15 +801,22 @@ html:not(.js) .s {
 	}
 }
 
-/* Phones: only a sliver of the trigger shows, so the text keeps a narrow
-   margin for it rather than a whole column. One column: each section's
-   exhibit first, then its 3D heading and text under it. */
+/* Phones: the trigger is the lift's call panel in the bottom-right corner,
+   over the page, so the text needs no column for it. One column: each
+   section's exhibit first, then its 3D heading and text under it. */
 @media (max-width: 599px) {
 	/* The same margin both sides, so each board (12 px round its text,
-	   world/setup.ts) stands centred on the screen, just over the sliver. */
+	   world/setup.ts) stands centred on the screen. */
 	:root {
-		--left: calc(var(--sliver, 30px) + 8px);
+		--left: 1.25rem;
 		--gutter: var(--left);
+	}
+	#actor,
+	#trigger {
+		left: auto;
+		top: auto;
+		right: 4px;
+		bottom: calc(6px + env(safe-area-inset-bottom, 0px));
 	}
 	/* Nothing may run past the screen's edge, or the browser zooms the page out. */
 	.foot .cols {
@@ -901,9 +904,5 @@ html:not(.js) .s {
 	*::after {
 		transition-duration: 0.01ms !important;
 		animation-duration: 0.01ms !important;
-	}
-	#actor,
-	#trigger {
-		transition: none;
 	}
 }

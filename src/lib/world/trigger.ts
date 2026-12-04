@@ -2,7 +2,7 @@
 // the page change: a small machine on the left edge, halfway down the screen
 // (machine.ts draws it). A gear on a wall of grid cubes, with a crank on its
 // axle, drives a smaller gear half sunk in a white grid-cube base, as the
-// lift's gear is half sunk in the floor.
+// lift's gear is half sunk in the floor. The base's front says MENU.
 //
 // Clicked, the crank winds the page down to the menu's place; there its gears
 // turn tooth for tooth with the lift's gear, so the crank raises the menu
@@ -12,18 +12,20 @@
 // tower standing and lowers it. Links in the page go the same way, without
 // the menu.
 //
-// Out of use it keeps out of the way: half of it is slid off the left edge,
-// and it comes out when the pointer nears the edge, when it has keyboard
-// focus, and while the menu runs. Coming out never opens the menu; on touch,
-// tapping what shows opens it. After six quiet seconds the crank is nudged
-// now and then.
+// It is always in full view: hidden half off the edge until the pointer came
+// near, people did not see it was the menu, and phones have no pointer. After
+// six quiet seconds the crank is nudged now and then.
+//
+// Phones have the lift's call panel instead (lift-panel.ts), in the screen's
+// bottom-right corner, under the thumb: pressing its button calls the tower.
 
 import type { PageWorldHandle } from '#lib/scene/page-world.ts';
 import { worldView } from '#lib/scene/frame.ts';
-import { createMachine, TEETH, type Machine } from './machine.ts';
+import { createLiftPanel } from './lift-panel.ts';
+import { createMachine, TEETH } from './machine.ts';
 import { createMenuLinks } from './menu-links.ts';
 import { isPhone, viewWidth } from './phone.ts';
-import { createTuck } from './tuck.ts';
+import type { Actor } from './rig.ts';
 
 export type TriggerPage = { href: string; label: string };
 
@@ -72,8 +74,8 @@ const TAU = Math.PI * 2;
 // The machine's size against the world's: its cubes a little smaller than
 // the world's, and no smaller than this many pixels per scene unit (phones).
 const SCALE = { k: 0.86, min: 7.4 };
-// How much of the trigger slides off the left edge while it is not in use (see tuck.ts).
-const TUCK = 0.45;
+/** The lift panel's pixels per scene unit on phones. */
+const PANEL_PPU = 6.5;
 const DUR = { close: 1240 };
 const MIN_VIEW_HEIGHT = 78;
 
@@ -94,44 +96,48 @@ export function createTrigger(options: TriggerOptions): Trigger {
 	let here = options.here;
 	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const root = document.documentElement;
-	let machine: Machine | null = null;
-	try {
-		machine = createMachine(actor);
-	} catch {
-		// No WebGL: the world cannot be drawn either, and the page goes without.
+	// The gear machine, or on phones the lift panel; made again if the window
+	// crosses the phone breakpoint.
+	let machine: Actor | null = null;
+	let phone = isPhone();
+	function build() {
+		machine?.dispose();
+		machine = null;
+		try {
+			machine = phone ? createLiftPanel(actor) : createMachine(actor);
+			machine.setHere(here);
+		} catch {
+			// No WebGL: the world cannot be drawn either, and the page goes without.
+		}
 	}
+	build();
 
 	/* ------------------------------------------------------------ size */
 	let BW = 0;
 	let BH = 0;
-	let ay = 0; // the actor box's top, on screen
-	const ax = 6; // and its left
 	function measure() {
+		if (isPhone() !== phone) {
+			phone = isPhone();
+			build();
+		}
 		const w = document.getElementById('world');
 		const view = w ? worldView(w) : null;
 		const W = view?.width || innerWidth;
 		const H = view?.height || innerHeight;
-		const ppu = Math.max(worldPpu(W, H), SCALE.min) * SCALE.k;
+		const ppu = phone ? PANEL_PPU : Math.max(worldPpu(W, H), SCALE.min) * SCALE.k;
 		const dpr = Math.min(devicePixelRatio || 1, 2);
 		const size = machine?.resize(ppu, dpr) ?? { w: Math.round(17 * ppu), h: Math.round(25 * ppu) };
 		BW = size.w;
 		BH = size.h;
-		// On the left edge, halfway down the screen.
-		ay = Math.round((H - BH) / 2);
+		// The gear machine on the left edge, halfway down the screen; the lift
+		// panel in the bottom-right corner (the stylesheet places it).
 		for (const n of [actor, button]) {
 			n.style.width = `${BW}px`;
 			n.style.height = `${BH}px`;
-			n.style.top = `${ay}px`;
+			n.style.top = phone ? '' : `${Math.round((H - BH) / 2)}px`;
 		}
-		// Out of use it is tucked half off the edge, and the page keeps clear
-		// only the part that shows. On phones only a 30 px sliver shows, so the
-		// text keeps a narrow margin rather than a column; tapping the sliver
-		// opens the menu.
-		const sliver = isPhone() ? 30 : 0;
-		const tuck = sliver ? BW - sliver : Math.round(TUCK * BW);
-		root.style.setProperty('--sliver', `${sliver}px`);
-		root.style.setProperty('--tuck', `${tuck}px`);
-		root.style.setProperty('--actor-w', `${BW - tuck + 6}px`);
+		// The page's text keeps clear of the machine's column (phones: see the stylesheet).
+		root.style.setProperty('--actor-w', `${BW + 6}px`);
 		root.style.setProperty('--actor-h', `${BH + 6}px`);
 	}
 	measure();
@@ -186,12 +192,13 @@ export function createTrigger(options: TriggerOptions): Trigger {
 	}
 	function draw(now: number, t: number, dt: number) {
 		// (The machine skips frames where nothing it shows has changed.)
-		machine?.draw(crankTurn(now, t, dt));
+		machine?.draw({ turn: crankTurn(now, t, dt), pressed: mode !== 'idle' });
 	}
 
 	function origin() {
+		const box = actor.getBoundingClientRect();
 		const hub = machine?.hub() ?? { x: BW * 0.7, y: BH * 0.7 };
-		return { x: ax + hub.x, y: ay + hub.y };
+		return { x: box.left + hub.x, y: box.top + hub.y };
 	}
 
 	/* ------------------------------------------------------------ the menu */
@@ -317,14 +324,6 @@ export function createTrigger(options: TriggerOptions): Trigger {
 	const onClick = () => (mode === 'idle' ? open() : close());
 	button.addEventListener('click', onClick);
 
-	/* ------------------------------------------------------------ tucking away */
-	const tuck = createTuck({
-		button,
-		inUse: () => mode !== 'idle',
-		box: () => ({ w: BW, h: BH, top: ay })
-	});
-	let tuckMode: Mode | '' = '';
-
 	const onKey = (e: KeyboardEvent) => links.onKey(e, button, close);
 	addEventListener('keydown', onKey);
 
@@ -404,10 +403,6 @@ export function createTrigger(options: TriggerOptions): Trigger {
 			then?.();
 		}
 		idleTick(now);
-		if (mode !== tuckMode) {
-			tuckMode = mode;
-			tuck.sync();
-		}
 		draw(now, T(now), dt);
 		if (!holdArrival) root.classList.remove('arriving');
 		frame = requestAnimationFrame(tick);
@@ -420,6 +415,7 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		detach,
 		setHere(i) {
 			here = i;
+			machine?.setHere(i);
 		},
 		go,
 		origin,
@@ -430,7 +426,6 @@ export function createTrigger(options: TriggerOptions): Trigger {
 			removeEventListener('resize', measure);
 			removeEventListener('keydown', onKey);
 			button.removeEventListener('click', onClick);
-			tuck.destroy();
 			links.hide();
 			machine?.dispose();
 		}

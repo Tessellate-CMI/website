@@ -1,34 +1,24 @@
-// The menu trigger's machine, drawn in 3D by the world's own means: grid
-// cubes with the world's line work, the toon materials, ink edges and
-// outlines, lit by the world's sun (the shared `sun`, so it turns with the
-// home page's logo like everything else). It has a renderer of its own, as it
-// stays on screen while pages and their worlds come and go.
+// The menu trigger's machine on wide screens, drawn in 3D by the world's own
+// means (rig.ts): grid cubes with the world's line work, the toon materials,
+// ink edges and outlines, lit by the world's sun (so it turns with the home
+// page's logo like everything else).
 //
 // A wall of aqua grid cubes stands at the back of a base of white ones. On the
 // wall turns the owner's large gear (the clock's "Spur Gear" design, built in
 // tools/models/build.py) with a crank on its axle; it drives a small gear half
 // sunk in a slot in the base, as the menu's lift gear is half sunk in the
 // floor. That small gear passes the drive on to the world (its hub is the
-// menu's origin).
+// menu's origin). The base's front says MENU on split-flap tiles, as the
+// tower's names are written.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { CubeField } from '#lib/scene/cubes.ts';
 import { edgesGeometry } from '#lib/scene/edges.ts';
 import { trackLoad } from '#lib/scene/loading.ts';
-import { trueLimits } from '#lib/scene/true-limits.ts';
-import { hullGeometry } from '#lib/scene/geometry.ts';
-import { CELL, SCREEN_RIGHT, SCREEN_UP, VIEW_DIR, palette, pinkRamp } from '#lib/scene/iso.ts';
-import {
-	families,
-	hullMaterial,
-	inkScaleFor,
-	lineMaterial,
-	sun,
-	toonMaterial
-} from '#lib/scene/materials.ts';
-
-type V3 = [number, number, number];
+import { CELL, palette, pinkRamp } from '#lib/scene/iso.ts';
+import { TILES } from '#lib/scene/page-world/menu/constants.ts';
+import { flapWord } from './flap-tiles.ts';
+import { at, createRig, type Actor, type Cube } from './rig.ts';
 
 const MODEL_URL = new URL('../assets/models/trigger.glb', import.meta.url).href;
 
@@ -38,27 +28,13 @@ export const TEETH = { big: 24, small: 12 };
 const MODULE = 1.28 / Math.PI;
 const GEAR_TH = 2;
 
-// The machine's own axes: u along the wall (to the right on screen), n out
-// of the wall's face (towards the viewer), z up; a cube is CELL across. The
-// wall faces +x, the right-hand faces of the world's cubes, so the crank's
-// grip sticks out to the right, the side that shows while the machine is
-// tucked half off the screen's left edge.
-const U: V3 = [0, 1, 0];
-const N: V3 = [1, 0, 0];
-const O: V3 = [0, -2 * CELL, 0];
-const at = (u: number, n: number, z: number): THREE.Vector3 =>
-	new THREE.Vector3(
-		O[0] + U[0] * u + N[0] * n,
-		O[1] + U[1] * u + N[1] * n,
-		O[2] + U[2] * u + N[2] * n + z
-	);
-
-/** The base (two cubes square, one high) and the wall on its back row (two by two). */
-const CUBES: { u: number; n: number; z: number; color: string }[] = [];
-for (let u = 0; u < 2; u++) {
+/** The base (two cubes along the wall, two deep, one high) and the wall on its back row (two by two). */
+const BASE = 2;
+const CUBES: Cube[] = [];
+for (let u = 0; u < BASE; u++)
 	for (let n = 0; n < 2; n++) CUBES.push({ u, n, z: -1, color: palette.white });
+for (let u = 0; u < 2; u++)
 	for (let z = 0; z < 2; z++) CUBES.push({ u, n: 0, z, color: palette.aqua });
-}
 
 /** The gears' back faces, a little in front of the wall. */
 const PLANE = CELL + 0.35;
@@ -74,152 +50,16 @@ const CRANK = { arm: 4.4, reach: 1.13 + 2.9, end: 0.72 };
 /** Where the crank points at rest, from the axle: up and to the right. */
 const REST = (35 * Math.PI) / 180;
 const SHAFT_R = 0.6;
+/**
+ * MENU on the base's front: the tiles as tall as the tower's, narrower so the
+ * four fit along the base with a margin each end.
+ */
+const SIGN = { h: TILES.row * CELL, margin: 0.6, gap: 0.4 };
+const SIGN_W = (BASE * CELL - 2 * SIGN.margin - 3 * SIGN.gap) / 4;
 
-export type Machine = {
-	/**
-	 * Size the drawing for `ppu` CSS pixels per scene unit and the screen's
-	 * pixel ratio. Returns the canvas's size in CSS pixels.
-	 */
-	resize(ppu: number, dpr: number): { w: number; h: number };
-	/** Draw it with the crank turned `turn` radians from rest (positive: anticlockwise as seen). */
-	draw(turn: number): void;
-	/** The small gear's hub, the drive's way out, in the canvas's CSS pixels. */
-	hub(): { x: number; y: number };
-	dispose(): void;
-};
-
-export function createMachine(canvas: HTMLCanvasElement): Machine {
-	trueLimits(canvas);
-	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-	renderer.setClearColor(0x000000, 0);
-	renderer.shadowMap.enabled = true;
-	renderer.shadowMap.type = THREE.PCFShadowMap;
-	const scene = new THREE.Scene();
-	const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 400);
-	camera.up.set(0, 0, 1);
-	const view = new THREE.Vector3(...VIEW_DIR);
-	const right = new THREE.Vector3(...SCREEN_RIGHT);
-	const up = new THREE.Vector3(...SCREEN_UP);
-	camera.position.copy(view).multiplyScalar(-200);
-	camera.lookAt(0, 0, 0);
-
-	// The world's sun, with a shadow map of its own round the machine.
-	const centre = at(CELL, CELL, CELL / 2);
-	const light = new THREE.DirectionalLight(0xffffff, 1);
-	light.castShadow = true;
-	light.shadow.mapSize.set(1024, 1024);
-	light.shadow.bias = 0;
-	light.shadow.normalBias = 0.04;
-	Object.assign(light.shadow.camera, {
-		left: -18,
-		right: 18,
-		top: 18,
-		bottom: -18,
-		near: 1,
-		far: 120
-	});
-	light.target.position.copy(centre);
-	scene.add(light, light.target);
-
-	const disposables: { dispose(): void }[] = [];
-	const track = <T extends { dispose(): void }>(x: T): T => {
-		disposables.push(x);
-		return x;
-	};
-	// Its own scale for the patterns and the ink: it is drawn at its own size,
-	// not the world's.
-	const upp = { value: 1 };
-	const ink = { value: 1 };
-	const noHeights = {
-		value: track(new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat))
-	};
-	const own = <T extends THREE.ShaderMaterial>(m: T) => {
-		if (m.uniforms.uUnitsPerPixel) m.uniforms.uUnitsPerPixel = upp;
-		if (m.uniforms.uInkScale) m.uniforms.uInkScale = ink;
-		if (m.uniforms.uHeights) {
-			m.uniforms.uHeights = noHeights;
-			m.uniforms.uHeightsSize = { value: 1 };
-		}
-		return track(m);
-	};
-	const m = {
-		cube: own(toonMaterial({ grid: 'face', edgeMask: true })),
-		aqua: own(toonMaterial({ color: palette.aqua })),
-		white: own(toonMaterial({ color: palette.white })),
-		pink: own(toonMaterial({ color: palette.pink })),
-		pipe: own(toonMaterial({ text: 'pipe', color: palette.aqua, textUnit: 1.25 })),
-		lines: own(lineMaterial()),
-		hull: track(hullMaterial(0.1))
-	};
-	const slotMaterial = track(new THREE.MeshBasicMaterial({ color: pinkRamp[0] }));
-
-	/** A part with the world's ink: edges where faces fold, and an outline. */
-	const decorate = (mesh: THREE.Mesh) => {
-		mesh.castShadow = true;
-		mesh.receiveShadow = true;
-		mesh.add(new THREE.LineSegments(track(edgesGeometry(mesh.geometry, 30)), m.lines));
-		mesh.add(new THREE.Mesh(track(hullGeometry(mesh.geometry)), m.hull));
-	};
-
-	// --- The cubes, inked as the world's are: every cube's edges, the outline whole.
-	const cubes = new CubeField(m.cube, CUBES.length);
-	cubes.mesh.castShadow = true;
-	cubes.mesh.receiveShadow = true;
-	disposables.push(cubes);
-	const cells = CUBES.map((c) => {
-		const p = at((c.u + 0.5) * CELL, (c.n + 0.5) * CELL, (c.z + 0.5) * CELL);
-		cubes.animate(cubes.add(p.x, p.y, p.z, c.color), 1, 0, 0);
-		return [Math.floor(p.x / CELL), Math.floor(-p.y / CELL), Math.floor(p.z / CELL)] as V3;
-	});
-	{
-		// (As page-world/edge-masks.ts: faces looking along +i, +j and +k, cells
-		// (x, -y, z) / CELL; bit 4f + e draws edge e of face f, bit 12 + 4f + e
-		// draws its whole stroke.)
-		const key = (c: V3) => c.join(',');
-		const filled = new Set(cells.map(key));
-		const solid = (c: V3) => filled.has(key(c));
-		const NORMAL: V3[] = [
-			[1, 0, 0],
-			[0, 1, 0],
-			[0, 0, 1]
-		];
-		const EDGES: V3[][] = [
-			[
-				[0, 1, 0],
-				[0, -1, 0],
-				[0, 0, -1],
-				[0, 0, 1]
-			],
-			[
-				[-1, 0, 0],
-				[1, 0, 0],
-				[0, 0, -1],
-				[0, 0, 1]
-			],
-			[
-				[-1, 0, 0],
-				[1, 0, 0],
-				[0, 1, 0],
-				[0, -1, 0]
-			]
-		];
-		const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-		cells.forEach((c, i) => {
-			let mask = 0;
-			NORMAL.forEach((nrm, f) => {
-				if (solid(add(c, nrm))) return;
-				EDGES[f].forEach((d, e) => {
-					const bit = 1 << (f * 4 + e);
-					const next = add(c, d);
-					mask |= bit;
-					if (!solid(next) && d[0] + d[1] + d[2] < 0) mask |= bit << 12;
-				});
-			});
-			cubes.edges.array[i] = mask;
-		});
-		cubes.edges.needsUpdate = true;
-	}
-	scene.add(cubes.mesh);
+export function createMachine(canvas: HTMLCanvasElement): Actor {
+	const rig = createRig(canvas, CUBES);
+	const { scene, m, track, decorate, placeOnWall } = rig;
 
 	// --- The slot the small gear turns in, along the base's top.
 	{
@@ -228,9 +68,19 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 		const b = at(SMALL_AT[0] + half, PLANE + GEAR_TH + 0.3, 0.02);
 		const g = new THREE.PlaneGeometry(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
 		g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0.02);
-		const slot = new THREE.Mesh(track(g), slotMaterial);
+		const slot = new THREE.Mesh(
+			track(g),
+			track(new THREE.MeshBasicMaterial({ color: pinkRamp[0] }))
+		);
 		slot.add(new THREE.LineSegments(track(edgesGeometry(g)), m.lines));
 		scene.add(slot);
+	}
+
+	// --- MENU, on flap tiles standing out of the base's front, centred along it.
+	{
+		const { holder, length } = flapWord(rig, 'MENU', SIGN.h, SIGN_W, SIGN.gap);
+		placeOnWall(holder, [(BASE * CELL - length) / 2, -CELL / 2], 2 * CELL + TILES.out);
+		scene.add(holder);
 	}
 
 	// --- Axles, from the wall out through each gear.
@@ -251,16 +101,6 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 		decorate(collar);
 		placeOnWall(collar, c);
 		scene.add(collar);
-	};
-	/** Stand an object on the wall's plane: its z out of the wall, its x along it. */
-	const placeOnWall = (o: THREE.Object3D, c: [number, number], n = 0) => {
-		o.matrixAutoUpdate = false;
-		o.matrix.makeBasis(
-			new THREE.Vector3(...U),
-			new THREE.Vector3(0, 0, 1),
-			new THREE.Vector3(...N)
-		);
-		o.matrix.setPosition(at(c[0], n, c[1]));
 	};
 	shaft(BIG_AT, PLANE + GEAR_TH + 0.3);
 	shaft(SMALL_AT, PLANE + GEAR_TH + 0.5, true);
@@ -311,7 +151,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 				const part = model.getObjectByName(name);
 				if (part) g.add(part);
 			}
-			drawn = '';
+			rig.invalidate();
 		},
 		() => {
 			// No model: the wall and base still show, and the trigger still works.
@@ -319,13 +159,8 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 	);
 
 	// --- Framing: everything it can show, whichever way the crank points.
-	const extent = (() => {
+	{
 		const pts: THREE.Vector3[] = [];
-		for (const c of CUBES)
-			for (const du of [0, 1])
-				for (const dn of [0, 1])
-					for (const dz of [0, 1])
-						pts.push(at((c.u + du) * CELL, (c.n + dn) * CELL, (c.z + dz) * CELL));
 		const reach = CRANK.arm + CRANK.end;
 		for (let k = 0; k < 48; k++) {
 			const t = (k / 48) * Math.PI * 2;
@@ -342,74 +177,26 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 				)
 			);
 		}
-		let x0 = Infinity;
-		let x1 = -Infinity;
-		let y0 = Infinity;
-		let y1 = -Infinity;
-		for (const p of pts) {
-			const x = p.dot(right);
-			const y = p.dot(up);
-			x0 = Math.min(x0, x);
-			x1 = Math.max(x1, x);
-			y0 = Math.min(y0, y);
-			y1 = Math.max(y1, y);
-		}
-		// Room for the outlines.
-		const pad = 0.6;
-		return { x0: x0 - pad, x1: x1 + pad, y0: y0 - pad, y1: y1 + pad };
-	})();
-
-	let ppu = 1;
-	let drawn = '';
-	function resize(p: number, dpr: number) {
-		ppu = p;
-		const w = Math.ceil((extent.x1 - extent.x0) * ppu);
-		const h = Math.ceil((extent.y1 - extent.y0) * ppu);
-		camera.left = extent.x0;
-		camera.right = extent.x0 + w / ppu;
-		camera.top = extent.y1;
-		camera.bottom = extent.y1 - h / ppu;
-		camera.updateProjectionMatrix();
-		renderer.setPixelRatio(dpr);
-		renderer.setSize(w, h, false);
-		upp.value = 1 / (ppu * dpr);
-		ink.value = inkScaleFor(ppu * dpr);
-		m.hull.uniforms.uWidth.value = 0.8 / ppu;
-		drawn = '';
-		return { w, h };
-	}
-
-	function draw(turn: number) {
-		const s = sun.value;
-		// (The flat faces' toon steps ease in time after the sun crosses them.)
-		let steps = 0;
-		for (const f of Object.values(families))
-			steps = steps * 7 + f.value.x + 3 * f.value.y + 5 * f.value.z;
-		const key = `${turn.toFixed(4)} ${s.x.toFixed(4)} ${s.y.toFixed(4)} ${s.z.toFixed(4)} ${steps.toFixed(4)}`;
-		if (key === drawn) return;
-		drawn = key;
-		// A tooth of the large gear points at the small one at rest, and the
-		// small one's gap faces it, so they mesh as they turn.
-		turning.big.rotation.z = TOWARDS + turn;
-		turning.crank.rotation.z = REST + turn;
-		turning.small.rotation.z =
-			TOWARDS + Math.PI + Math.PI / TEETH.small - (turn * TEETH.big) / TEETH.small;
-		light.position.copy(centre).addScaledVector(s, -60);
-		renderer.render(scene, camera);
-	}
-
-	function hub() {
-		const p = at(SMALL_AT[0], PLANE + GEAR_TH / 2, SMALL_AT[1]);
-		return { x: (p.dot(right) - extent.x0) * ppu, y: (extent.y1 - p.dot(up)) * ppu };
+		// The sign's tiles stand out of the base's front.
+		pts.push(at(0, 2 * CELL + TILES.out + 0.2, -CELL), at(BASE * CELL, 2 * CELL + TILES.out, 0));
+		rig.frame(pts);
 	}
 
 	return {
-		resize,
-		draw,
-		hub,
-		dispose() {
-			for (const d of disposables) d.dispose();
-			renderer.dispose();
-		}
+		resize: rig.resize,
+		draw({ turn }) {
+			// A tooth of the large gear points at the small one at rest, and the
+			// small one's gap faces it, so they mesh as they turn.
+			turning.big.rotation.z = TOWARDS + turn;
+			turning.crank.rotation.z = REST + turn;
+			turning.small.rotation.z =
+				TOWARDS + Math.PI + Math.PI / TEETH.small - (turn * TEETH.big) / TEETH.small;
+			rig.render(turn.toFixed(4));
+		},
+		hub: () => rig.toCanvas(at(SMALL_AT[0], PLANE + GEAR_TH / 2, SMALL_AT[1])),
+		setHere() {
+			// It shows no page.
+		},
+		dispose: rig.dispose
 	};
 }

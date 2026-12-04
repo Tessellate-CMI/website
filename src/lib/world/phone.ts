@@ -2,8 +2,8 @@
 // across instead of 140, so a cube is 1.7 times the size). The home page
 // stands its name up in two rows (TESSE against the right wall, LLATE on the
 // floor in front of it) with the logo's stand and the clock under them. The
-// menu tower covers the whole screen and the trigger stays a sliver at the
-// edge. Wider screens are unchanged.
+// menu tower covers the whole screen, and the trigger is the lift's call
+// panel in the bottom-right corner (lift-panel.ts). Wider screens are unchanged.
 
 import type { PageWorldOptions } from '#lib/scene/page-world.ts';
 

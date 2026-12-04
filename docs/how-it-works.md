@@ -181,9 +181,10 @@ Two halves talk to each other:
 
 - **The trigger** (`components/Trigger.svelte` → `world/trigger.ts`) lives in the layout,
   so it stays on screen while pages change. It draws its own little machine
-  (`world/machine.ts`, on a canvas of its own), handles clicks and the keyboard, and lays
-  invisible links over the tower's names (`world/menu-links.ts`). Out of use it is tucked
-  half off the left edge (`world/tuck.ts`).
+  (`world/machine.ts`, on a canvas of its own; on phones the lift's call panel,
+  `world/lift-panel.ts`, both built on `world/rig.ts`), handles clicks and the keyboard, and
+  lays invisible links over the tower's names (`world/menu-links.ts`). It is always in full
+  view, and says MENU on split-flap tiles (`world/flap-tiles.ts`).
 - **The tower** belongs to each page's world (`scene/page-world/menu/`, exposed as
   `world.menu`). `world/session.ts` hands each new world to the trigger.
 

@@ -140,7 +140,7 @@ All in `src/lib/scene/page-world/menu/`:
 - **Where the tower stands and how big it is:** `plan.ts`. Three layouts, one per
   function: `inTheBunker` (wide screens), `onADais` (mid-screen), `coveringTheScreen`
   (phones).
-- **What the trigger does** (the crank, the tuck, the keyboard): `src/lib/world/trigger.ts`
+- **What the trigger does** (the crank, the phone panel, the keyboard): `src/lib/world/trigger.ts`
   and its neighbours.
 
 The trigger's gears turn tooth for tooth with the tower's gear (`menu.teeth()`). If you
