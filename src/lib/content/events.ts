@@ -7,10 +7,7 @@ export type FestEvent = {
 	items?: string[];
 	/** New in this edition. */
 	isNew?: boolean;
-	// The schedule is not out yet. Fill these in when it is and they will show
-	// on the card.
-	day?: number;
-	time?: string;
+	// Its times are in schedule.ts (each slot names its event's slug).
 	registerUrl?: string;
 };
 

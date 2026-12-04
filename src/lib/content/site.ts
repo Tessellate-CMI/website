@@ -1,25 +1,25 @@
-// Fest-wide details. Edit this file each year.
+// Fest-wide details. Edit this file each year. The words on each page are in
+// pages.ts, the events in events.ts.
 export const site = {
-	name: 'Tessellate',
-	tagline: 'The annual fest of the Chennai Mathematical Institute',
-	dates: 'Dates to be announced',
-	venue: 'Chennai Mathematical Institute',
-	// PLACEHOLDER: the moment the home page clock counts down to (ISO date
-	// with time zone). Replace with the real opening time once dates are set.
-	countdownTo: '2027-02-12T09:00:00+05:30',
-	email: '',
-	instagram: {
-		handle: '',
-		// A post or reel URL, e.g. https://www.instagram.com/p/XXXXXXXXXXX/
-		// Leave empty to hide the embed.
-		embedPermalink: ''
-	}
+	name: 'Tessellate 2027',
+	description: 'The annual fest of the Chennai Mathematical Institute',
+	// The moment the home page's clock and day blocks count down to (ISO date
+	// with time zone): the start of the fest's first day (schedule.ts).
+	countdownTo: '2027-01-23T00:00:00+05:30',
+	// A registration link puts a Register button in the top right corner of
+	// every page. Leave it empty while registration is closed.
+	register: ''
 };
 
+// The site's pages, in menu order. The menu tower lists them top to bottom.
+// `outside`: a page outside the world, with its own look and no menu (STEMS);
+// it is reached by loading it afresh, not by a page change in the world.
 export const navLinks = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about', label: 'About' },
 	{ href: '/events', label: 'Events' },
+	{ href: '/stems', label: 'STEMS', outside: true },
 	{ href: '/gallery', label: 'Gallery' },
-	{ href: '/merch', label: 'Merch' }
+	{ href: '/merch', label: 'Merch' },
+	{ href: '/visit', label: 'Visit' }
 ] as const;
