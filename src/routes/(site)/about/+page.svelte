@@ -2,8 +2,7 @@
 	import Opening from '#lib/components/Opening.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import World from '#lib/components/World.svelte';
-	import { events } from '#lib/content/events.ts';
-	import { pages } from '#lib/content/pages.ts';
+	import { pages, type Section as SectionData } from '#lib/content/pages.ts';
 	import { site } from '#lib/content/site.ts';
 	import type { StationKind } from '#lib/scene/page-world.ts';
 
@@ -11,13 +10,18 @@
 	// Each section's exhibit, by id.
 	const STATIONS: Record<string, StationKind> = {
 		'made-by-us': 'gears',
-		strands: 'strands',
 		cmi: 'campus',
 		stems: 'stems',
 		team: 'team'
 	};
 	const stations = about.sections.flatMap((s) => STATIONS[s.id] ?? []);
-	const count = (category: string) => events.filter((e) => e.category === category).length;
+	// Contributions by: a section after the team.
+	const credits = about.credits;
+	const creditsSection = {
+		id: 'credits',
+		head: credits.head,
+		title: credits.title
+	} satisfies SectionData;
 </script>
 
 <svelte:head>
@@ -28,16 +32,7 @@
 
 {#each about.sections as section (section.id)}
 	<Section {section} station={!!STATIONS[section.id]}>
-		{#if section.id === 'strands'}
-			<ol class="strands">
-				{#each about.strands as strand (strand.word)}
-					<li>
-						<span class="h3">{strand.word}</span>
-						<span>{strand.text} <span class="muted">{count(strand.category)} events</span></span>
-					</li>
-				{/each}
-			</ol>
-		{:else if section.id === 'team' && about.team.length}
+		{#if section.id === 'team' && about.team.length}
 			<ul class="team">
 				{#each about.team as member (member.name)}
 					<li>
@@ -48,5 +43,20 @@
 		{/if}
 	</Section>
 {/each}
+
+<Section section={creditsSection}>
+	{#if credits.people.length}
+		<ul class="team">
+			{#each credits.people as person (person.name)}
+				<li>
+					<span class="h3">{person.name}</span>
+					{#if person.role}<span class="label muted">{person.role}</span>{/if}
+				</li>
+			{/each}
+		</ul>
+	{:else}
+		<p class="copy">Names to come.</p>
+	{/if}
+</Section>
 
 <World title="ABOUT" {stations} />

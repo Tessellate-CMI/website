@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Opening from '#lib/components/Opening.svelte';
 	import Section from '#lib/components/Section.svelte';
+	import SiteLink from '#lib/components/SiteLink.svelte';
 	import World from '#lib/components/World.svelte';
 	import { footer, pages } from '#lib/content/pages.ts';
 	import { site } from '#lib/content/site.ts';
@@ -8,7 +9,12 @@
 
 	const page = pages.visit;
 	const STATIONS: Record<string, StationKind> = { 'getting-here': 'campus' };
-	const stations = page.sections.flatMap((s) => STATIONS[s.id] ?? []);
+	// Stalls and sponsorship shows once it has someone to write to (the dev
+	// server shows where it goes before then).
+	const sections = page.sections.filter(
+		(s) => s.id !== 'stalls' || page.stalls.contact || import.meta.env.DEV
+	);
+	const stations = sections.flatMap((s) => STATIONS[s.id] ?? []);
 </script>
 
 <svelte:head>
@@ -17,9 +23,20 @@
 
 <Opening name="Visit" number={page.number} lede={page.lede} />
 
-{#each page.sections as section (section.id)}
+{#each sections as section (section.id)}
 	<Section {section} station={!!STATIONS[section.id]}>
-		{#if section.id === 'follow' && footer.email}
+		{#if section.id === 'stalls'}
+			<div class="copy">
+				<p>
+					{page.stalls.text}
+					{#if page.stalls.contact}
+						<SiteLink link={page.stalls.contact} class="ul" />.
+					{:else}
+						<span class="muted">[contact to come: shown on the dev server only]</span>
+					{/if}
+				</p>
+			</div>
+		{:else if section.id === 'follow' && footer.email}
 			<div class="copy">
 				<p>Write to us at <a class="ul" href="mailto:{footer.email}">{footer.email}</a>.</p>
 			</div>

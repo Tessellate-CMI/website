@@ -46,29 +46,23 @@ export const pages = {
 		// Beside the clock in the scene.
 		clock: {
 			label: '23–26 January 2027 · Chennai Mathematical Institute',
-			lede: 'Four days of talks, contests, games, sport and music at CMI, put together by its students.',
-			text: 'The clock runs down to the doors opening.'
-		},
-		// Beside the day blocks, in 3D. {days} becomes the number of days left.
-		days: {
-			head: '{days} DAYS',
-			title: '{days} days to go'
+			lede: 'Four days of talks, contests, games, sport and music at CMI, put together by its students.'
 		},
 		sections: [
 			{
 				// Lists the Signature events from events.ts.
 				id: 'big-four',
-				head: 'THE BIG FOUR',
-				title: 'The big four'
+				head: 'MAIN EVENTS',
+				title: 'Main events'
 			},
 			{
 				id: 'whats-on',
 				head: 'WHAT’S ON',
 				title: 'What’s on',
 				body: [
-					'Nineteen events across four days: talks on cutting-edge research, contests against the clock, board games and GeoGuessr, CMI against IMSc on the field, concerts and short films, and the DJ night everyone ends up at.'
+					'Nineteen events across four days, including talks on cutting-edge research, fun, timed contests, board games and GeoGuessr, CMI versus IMSc sports competitions, concerts and short films, with a DJ night!'
 				],
-				link: { label: 'All 19 events →', href: '/events', button: true }
+				link: { label: 'All Events →', href: '/events', button: true }
 			},
 			{
 				id: 'cmi',
@@ -84,31 +78,23 @@ export const pages = {
 
 	about: {
 		number: '02',
-		lede: 'The annual fest of the Chennai Mathematical Institute: four days put together by a community of curious, nerdy and analytical minds.',
+		lede: 'The annual fest of Chennai Mathematical Institute. Put together by the slightly eccentric, nerdy, and curious crowd at CMI.',
 		sections: [
 			{
 				id: 'made-by-us',
 				head: 'MADE BY US',
 				title: 'A fest built by people who like hard problems',
 				body: [
-					'Tessellate is CMI’s annual fest, and has been running for more than thirteen years (it used to be called Fiesta). Our community comes together for a four-day marathon of events, and past editions have drawn more than 600 people.',
-					'Like the gears in the clock, the parts depend on each other: the contests bring the crowd, the crowd fills the concerts, and the DJ night is where everyone ends up.'
+					'Tessellate is CMI’s annual fest, and has been running for more than thirteen years (it used to be called Fiesta). Our community comes together for a four-day marathon of events, and past editions have drawn more than 600 people.'
 				]
-			},
-			{
-				// Lists the five strands below, with how many events each has.
-				id: 'strands',
-				head: 'FIVE STRANDS',
-				title: 'Five strands',
-				link: { label: 'See every event →', href: '/events' }
 			},
 			{
 				id: 'cmi',
 				head: 'CMI',
 				title: 'Where it happens',
 				body: [
-					'Chennai Mathematical Institute is one of India’s premier research institutes for the mathematical and natural sciences. Every year it admits some of the country’s most gifted students into its programmes in mathematics, physics, computer science and data science.',
-					'Its graduates go on to shape research, academia and industry, particularly tech, quantitative finance and data-driven fields, at institutions and firms around the world. The campus is in Siruseri, on the IT corridor south of Chennai.'
+					'Chennai Mathematical Institute (CMI) is one of India’s premier research institutes for the mathematical and natural sciences. Every year it admits some of the country’s most gifted students into its programmes in mathematics, physics, computer science and data science.',
+					'Our graduates go on to shape research, academia and industry, particularly in tech, quantitative finance and data-driven fields, at institutions and firms around the world.'
 				],
 				link: { label: 'How to get here →', href: '/visit' }
 			},
@@ -117,8 +103,7 @@ export const pages = {
 				head: 'STEMS',
 				title: 'STEMS',
 				body: [
-					'An India-wide contest held under Tessellate. CMI students set challenging problems in mathematics, computer science, physics and statistics, open book, for high school and undergraduate students across the country.',
-					'The top five or so in each category are invited to a three- to four-day camp at CMI, packed with talks by some of the best researchers in the world. Camp alumni have represented India at the IMO, IOI, IPhO and IOAA, and gone on to study at leading places around the world, CMI among them.'
+					'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.'
 				],
 				link: { label: 'STEMS 2027 →', href: '/events', button: true }
 			},
@@ -132,44 +117,28 @@ export const pages = {
 				link: { label: 'Want to help? Get in touch →', href: '/visit' }
 			}
 		] satisfies Section[],
-		// The five strands: a word, the events category it counts, and a line.
-		strands: [
-			{
-				word: 'Contest',
-				category: 'Contests',
-				text: 'Hard problems, against the clock and each other.'
-			},
-			{
-				word: 'Play',
-				category: 'Gaming',
-				text: 'Board games, poker, GeoGuessr and four video games.'
-			},
-			{
-				word: 'Compete',
-				category: 'Sports',
-				text: 'CMI against IMSc on the field, and open tournaments.'
-			},
-			{
-				word: 'Perform',
-				category: 'Stage',
-				text: 'Talks, concerts, short films, dance and music.'
-			},
-			{ word: 'Think', category: 'Signature', text: 'The four events Tessellate is known for.' }
-		] satisfies { word: string; category: Category; text: string }[],
 		// The team, listed under "The team" once the names are confirmed, e.g.
 		// { name: 'Full Name', role: 'Design' }. Empty, no list shows.
-		team: [] as { name: string; role: string }[]
+		team: [] as { name: string; role: string }[],
+		// "Contributions by", a section after the team: the people who made the
+		// fest and this site, e.g. { name: 'Full Name', role: 'Website' } (role
+		// optional). Empty, it says "Names to come."
+		credits: {
+			head: 'CREDITS',
+			title: 'Contributions by',
+			people: [] as { name: string; role?: string }[]
+		}
 	},
 
 	events: {
 		number: '03',
-		lede: 'Nineteen events over 23–26 January, from the Integration Bee to the DJ night.',
+		lede: 'Nineteen events over 23–26 January (with some extra), from the Integration Bee to the DJ night.',
 		// Before the categories: the timetable from schedule.ts, a column a day.
 		// {dates} becomes the fest's dates.
 		schedule: {
 			head: 'SCHEDULE',
 			title: 'Schedule',
-			intro: '{dates}, at CMI. Times are IST. The events not listed here are still being scheduled.'
+			intro: '{dates}, at CMI. Times are IST.'
 		},
 		// One section per category, in this order. The events are in events.ts.
 		categories: [
@@ -211,7 +180,7 @@ export const pages = {
 
 	gallery: {
 		number: '04',
-		lede: 'Moments from past editions. Photos from 2027 will be here after the fest.',
+		lede: 'Moments from past editions of Tessellate.',
 		// Every photo in src/lib/assets/gallery, in file-name order. Each needs
 		// a caption here, under its file name without the extension; the
 		// caption is also its description for screen readers. A photo with no
@@ -271,9 +240,7 @@ export const pages = {
 				id: 'watch',
 				head: 'FOLLOW',
 				title: 'Watch and follow',
-				body: [
-					'STEMS lectures and Integration Bee live streams are on our YouTube channel, and the fest as it happens on Instagram.'
-				],
+				body: ['STEMS lectures and Integration Bee live streams are on our YouTube channel.'],
 				links: [
 					{ label: 'YouTube: @TessellateCMI', href: 'https://www.youtube.com/@TessellateCMI' },
 					{ label: 'Instagram: @tessellate_cmi', href: 'https://www.instagram.com/tessellate_cmi/' }
@@ -309,7 +276,18 @@ export const pages = {
 				body: [
 					'Tessellate happens on the campus of the Chennai Mathematical Institute, in SIPCOT IT Park, Siruseri, on the IT corridor south of Chennai.',
 					'H1, SIPCOT IT Park, Siruseri, Kelambakkam 603103.'
-				]
+				],
+				link: {
+					label: 'How to get to CMI →',
+					href: 'https://www.cmi.ac.in/contact/how-to-get-to-cmi.php',
+					button: true
+				}
+			},
+			{
+				// Its words are `stalls` below.
+				id: 'stalls',
+				head: 'GET INVOLVED',
+				title: 'Stalls and sponsorship'
 			},
 			{
 				id: 'follow',
@@ -323,7 +301,15 @@ export const pages = {
 					{ label: 'YouTube: @TessellateCMI', href: 'https://www.youtube.com/@TessellateCMI' }
 				]
 			}
-		] satisfies Section[]
+		] satisfies Section[],
+		// Stalls and sponsorship: the sentence, ended by who to write to, e.g.
+		// contact: { label: 'name@example.com', href: 'mailto:name@example.com' }.
+		// With no contact the section is left out of the built site (the dev
+		// server shows it with a placeholder, so you can see where it goes).
+		stalls: {
+			text: 'Want to open a stall or interested in sponsoring us? Please reach out to',
+			contact: { label: 'tessellate@cmi.ac.in', href: 'mailto:tessellate@cmi.ac.in' } as Link | null
+		}
 	}
 };
 

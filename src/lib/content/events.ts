@@ -24,7 +24,7 @@ export const events: FestEvent[] = [
 		title: 'STEMS',
 		category: 'Signature',
 		description:
-			'An India-wide, open-book contest in mathematics, computer science, physics and statistics, set by CMI students for school and undergraduate students. The top performers in each category are invited to a camp at CMI.'
+			'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.'
 	},
 	{
 		slug: 'cube-open',
@@ -37,7 +37,7 @@ export const events: FestEvent[] = [
 		title: 'CMI Chess Tournament',
 		category: 'Signature',
 		description:
-			'CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.'
+			'As it says, a chess tournament held at CMI. CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.'
 	},
 	{
 		slug: 'fermithon',
@@ -64,15 +64,14 @@ export const events: FestEvent[] = [
 		category: 'Contests',
 		isNew: true,
 		description:
-			'A forum and gallery for mathematical art from all around the world: graphing calculators, complex origami, fractal programs, topological crochet and, of course, tessellations.'
+			'A forum and gallery for mathematical art from all around the world: graphing calculators, complex origami, fractal programs, topological crochet and, of course, tessellations. Still in progress.'
 	},
 	{
 		slug: 'board-games',
 		title: 'CMIBGC: Board Game Convention',
 		category: 'Gaming',
 		isNew: true,
-		description:
-			'A convention for heavyweight board gaming, with tournaments across institutions. CMI’s board game community has grown to about 100 people over the last year.'
+		description: 'A convention for heavyweight board gaming, with tournaments across institutions.'
 	},
 	{
 		slug: 'poker',
@@ -80,7 +79,7 @@ export const events: FestEvent[] = [
 		category: 'Gaming',
 		isNew: true,
 		description:
-			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament.'
+			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament!'
 	},
 	{
 		slug: 'geoguessr',
@@ -122,7 +121,7 @@ export const events: FestEvent[] = [
 		title: 'Concerts',
 		category: 'Stage',
 		description:
-			'Past editions have had Swarathma, Indus Creed, Vighnesh Ishwar and more on stage. This year’s line-up is yet to be announced.'
+			'Past editions have had Swarathma, Indus Creed, Vighnesh Ishwar and more. This year’s line-up is yet to be announced.'
 	},
 	{
 		slug: 'short-films',

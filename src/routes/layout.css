@@ -249,6 +249,11 @@ main,
 	height: 100svh;
 	padding: 0 var(--gutter) 0 var(--left);
 }
+/* In a short window the opening line's board would stand up in the room,
+   behind the page's name and the wall's cubes: it keeps to the floor below. */
+.opening:not(.home) {
+	min-height: 40rem;
+}
 .opening .lead {
 	position: absolute;
 	left: var(--left);
@@ -341,27 +346,7 @@ main,
 	white-space: nowrap;
 }
 
-/* About: the five strands, and the team. */
-.strands {
-	margin: 1.6rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-.strands li {
-	display: grid;
-	grid-template-columns: 8.5rem minmax(0, 1fr);
-	gap: 1rem;
-	align-items: baseline;
-	padding: 0.8rem 0;
-	border-top: var(--line) solid var(--ink);
-	line-height: 1.45;
-}
-.strands .h3 {
-	font-size: 1.15rem;
-}
-.strands li:last-child {
-	border-bottom: var(--line) solid var(--ink);
-}
+/* About: the team (and the credits). */
 .team {
 	display: grid;
 	grid-template-columns: 1fr 1fr;

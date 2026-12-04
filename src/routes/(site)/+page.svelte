@@ -2,7 +2,6 @@
 	// Home: the hero's room (TESSE | LLATE, the logo on its stand, the 2027),
 	// the gear clock with a block for every day left, then the big four, what's
 	// on, and CMI.
-	import { onMount } from 'svelte';
 	import Section from '#lib/components/Section.svelte';
 	import World from '#lib/components/World.svelte';
 	import { events } from '#lib/content/events.ts';
@@ -21,11 +20,6 @@
 	};
 	const stations = home.sections.flatMap((s) => STATIONS[s.id] ?? []);
 
-	// The days left, counted in the visitor's browser (the page is built ahead of time).
-	let now = $state(Date.now());
-	onMount(() => (now = Date.now()));
-	const days = $derived(String(Math.max(0, Math.ceil((opens - now) / 864e5))));
-
 	const bigFour = events
 		.filter((e) => e.category === 'Signature')
 		.map((e) => ({
@@ -34,8 +28,7 @@
 			line: `${e.description.split('. ')[0].replace(/\.$/, '')}.`
 		}));
 
-	// The intro stands beside the clock and the days note beside the day
-	// blocks (world/home-notes.ts).
+	// The intro stands beside the clock (world/home-notes.ts).
 	let opening: HTMLElement;
 	const arrange = (world: PageWorldHandle) => placeHomeNotes(world, opening);
 </script>
@@ -46,17 +39,10 @@
 
 <header class="opening home" bind:this={opening}>
 	<h1 class="sr page-name">{site.name}</h1>
-	<!-- These two stand next to the clock and the day blocks in the scene. -->
+	<!-- Stands next to the clock in the scene. -->
 	<div class="note clock-note" data-keep>
 		<span class="label">{home.clock.label}</span>
 		<p class="lede">{home.clock.lede}</p>
-		<p class="copy">{home.clock.text}</p>
-	</div>
-	<div class="note blocks-note" data-keep>
-		<h2 class="h2" data-head={home.days.head.replace('{days}', days)}>
-			{home.days.title.replace('{days}', days)}
-		</h2>
-		<div class="head-spot" aria-hidden="true"></div>
 	</div>
 </header>
 
