@@ -50,6 +50,12 @@ export function phoneOptions(hero: boolean): Partial<PageWorldOptions> {
 	return {
 		viewWidth: 84,
 		minPxPerUnit: 0,
+		// The screen's own resolution, up to 3. A phone 390 px across at 3
+		// device pixels to the CSS pixel then draws 84 units at ~14 device px a
+		// unit, the 1920 px screen's own scale, so the ink, the outlines and
+		// the hatching come out as on that screen. Capped at 2 (the default)
+		// it drew at two thirds of that, stretched to fit: heavier and softer.
+		pixelRatio: 3,
 		// The camera's rest point, moved across and up the screen along the floor.
 		shift: hero ? [30, -37] : [22, -24],
 		grow: { stations: 1.3, headings: 1 },

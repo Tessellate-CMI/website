@@ -38,6 +38,8 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 	const approach = { zoom: 1, drawnAt: 0, pivot: new THREE.Vector3() };
 	const eye = center.clone();
 	let viewUpp = 1;
+	/** The outlines' width against the 0.8 CSS px they were tuned at (see setOutline). */
+	let outline = 1;
 
 	/** Size the camera's view for the approach's zoom (and the outlines with it). */
 	const frame = () => {
@@ -51,8 +53,8 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 		camera.top = (view.height / 2 + view.over) * viewUpp;
 		camera.bottom = -camera.top;
 		camera.updateProjectionMatrix();
-		kit.hull.uniforms.uWidth.value = viewUpp * 0.8;
-		kit.logoHull.uniforms.uWidth.value = (viewUpp * 0.8) / LOGO_SCALE;
+		kit.hull.uniforms.uWidth.value = viewUpp * 0.8 * outline;
+		kit.logoHull.uniforms.uWidth.value = (viewUpp * 0.8 * outline) / LOGO_SCALE;
 	};
 
 	/** Point the camera (and the sun's shadow camera) at the page scrolled by `scroll`. */
@@ -128,7 +130,16 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 		toScreen,
 		underPixel,
 		/** Scene units per CSS pixel as drawn (the approach's zoom included). */
-		unitsPerDrawnPixel: () => viewUpp
+		unitsPerDrawnPixel: () => viewUpp,
+		/**
+		 * Outlines `scale` times their tuned 0.8 CSS px. Takes effect at the
+		 * next place().
+		 */
+		setOutline(scale: number) {
+			if (scale === outline) return;
+			outline = scale;
+			approach.drawnAt = 0;
+		}
 	};
 }
 

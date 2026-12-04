@@ -178,6 +178,23 @@ export function createPageWorld(
 		const t = (time - started) / 1000;
 		clock.value = time / 1000;
 
+		// (Should a change of resolution arrive with no event: see onResolution.)
+		if (renderer.getPixelRatio() !== pixelRatio()) renderer.setPixelRatio(pixelRatio());
+		// From the page's own scale, not the menu's approach, so the strokes keep
+		// their width while the view closes in.
+		inkScale.value = inkScaleFor(
+			renderer.getPixelRatio() / view.unitsPerPixel,
+			renderer.getPixelRatio()
+		);
+		// The outlines are tuned at 0.8 CSS px, on a screen of 1 device pixel
+		// to the CSS pixel. On a phone (the ink thinning with the world, or a
+		// screen of 3 device pixels to the CSS pixel drawing the world at about
+		// that screen's scale) they follow the ink instead, 0.8 device px times
+		// inkScale, so they take the same share of a cube as on the 1920 px
+		// screen. Left in CSS px there they came out two to three times heavier.
+		const ratio = renderer.getPixelRatio();
+		camera.setOutline(inkScale.value < 1 || ratio > 2 ? inkScale.value / ratio : 1);
+
 		// The page's trip to the menu scrolls it; the camera follows the scroll.
 		const tripping = menu.travel(t);
 		const scroll = window.scrollY;
@@ -190,12 +207,7 @@ export function createPageWorld(
 			drawnAt = scroll;
 			canvas.style.transform = `translate3d(0, ${scroll}px, 0)`;
 		}
-		// (Should a change of resolution arrive with no event: see onResolution.)
-		if (renderer.getPixelRatio() !== pixelRatio()) renderer.setPixelRatio(pixelRatio());
 		zoom.value = camera.unitsPerDrawnPixel() / renderer.getPixelRatio();
-		// From the page's own scale, not the menu's approach, so the strokes keep
-		// their width while the view closes in.
-		inkScale.value = inkScaleFor(renderer.getPixelRatio() / view.unitsPerPixel);
 
 		if (!menu.isUp()) terrain.reveal(t, camera.center);
 		let moving = terrain.update(t);

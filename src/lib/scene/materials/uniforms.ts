@@ -21,15 +21,28 @@ export const INK_PX_PER_UNIT = 1920 / 140;
  * How heavy the ink is drawn: the world's size on screen against
  * INK_PX_PER_UNIT (see inkScaleFor). At 1 the strokes are as tuned. On a
  * denser screen they widen with it. On a smaller window (the world drawn
- * smaller) they keep their 1920 px width, as the lettering's hatching keeps
- * its 1920 px spacing (textFront): a drawing redrawn smaller, not one scaled
- * down. Thinned with the world (until 2026-12-02) they went under a pixel
- * and faint, and the whole scene read as blurred.
+ * smaller) of an ordinary screen they keep their 1920 px width, as the
+ * lettering's hatching keeps its 1920 px spacing (textFront): a drawing
+ * redrawn smaller, not one scaled down. Thinned with the world (until
+ * 2026-12-02) they went under a pixel and faint, and the whole scene read as
+ * blurred.
+ *
+ * Dense screens (2 device pixels to the CSS pixel and up: phones) are the
+ * exception. A phone draws the world at about two thirds of the 1920 px
+ * scale, and ink kept at full width there covered half as much again of
+ * every face: the whole scene, the clock's gears most of all, came out dark.
+ * There the strokes thin with the world (down to INK_DENSE_FLOOR), which on
+ * such a screen still reads as a fine line, not a blur.
  */
 export const inkScale = { value: 1 };
-/** inkScale for a view of `devicePxPerUnit` device pixels per scene unit. */
-export const inkScaleFor = (devicePxPerUnit: number) =>
-	Math.min(2, Math.max(1, devicePxPerUnit / INK_PX_PER_UNIT));
+/** The thinnest inkScale on a dense screen. */
+const INK_DENSE_FLOOR = 0.5;
+/**
+ * inkScale for a view of `devicePxPerUnit` device pixels per scene unit,
+ * drawn at `pixelRatio` device pixels to the CSS pixel.
+ */
+export const inkScaleFor = (devicePxPerUnit: number, pixelRatio = 1) =>
+	Math.min(2, Math.max(pixelRatio >= 2 ? INK_DENSE_FLOOR : 1, devicePxPerUnit / INK_PX_PER_UNIT));
 /**
  * The toon steps of the three families of flat faces the camera sees (+x,
  * -y, +z), eased in time (see famStep in the shader): each component is one
