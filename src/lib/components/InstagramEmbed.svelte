@@ -1,51 +1,51 @@
 <script lang="ts">
+	// Instagram posts or reels, side by side. Instagram's embed.js is large, so
+	// it is only fetched once the embeds are about to scroll into view; until
+	// then, or if it is blocked, each shows as a plain link to the post.
 	import type { Attachment } from 'svelte/attachments';
 
-	let { permalink }: { permalink: string } = $props();
+	let { posts }: { posts: string[] } = $props();
 
-	let scriptPromise: Promise<void> | undefined;
-
-	function loadEmbedScript() {
-		scriptPromise ??= new Promise((resolve, reject) => {
-			const script = document.createElement('script');
-			script.src = 'https://www.instagram.com/embed.js';
-			script.async = true;
-			script.onload = () => resolve();
-			script.onerror = () => reject(new Error('Instagram embed script failed to load'));
-			document.body.appendChild(script);
+	let script: Promise<void> | undefined;
+	function load() {
+		script ??= new Promise((done, fail) => {
+			const el = document.createElement('script');
+			el.src = 'https://www.instagram.com/embed.js';
+			el.async = true;
+			el.onload = () => done();
+			el.onerror = () => fail(new Error('Instagram embed script failed to load'));
+			document.body.append(el);
 		});
-		return scriptPromise;
+		return script;
 	}
 
-	// Instagram's embed.js is large, so it is only requested once the embed is
-	// about to scroll into view. Until then (or if it is blocked) the plain
-	// link inside the blockquote is shown.
-	const lazyEmbed: Attachment<HTMLElement> = (node) => {
-		const observer = new IntersectionObserver(
+	const lazy: Attachment<HTMLElement> = (node) => {
+		const seen = new IntersectionObserver(
 			(entries) => {
 				if (!entries.some((e) => e.isIntersecting)) return;
-				observer.disconnect();
-				loadEmbedScript()
+				seen.disconnect();
+				// Already on the page from an earlier visit: it only has to look
+				// for the new blockquotes.
+				(window.instgrm ? Promise.resolve() : load())
 					.then(() => window.instgrm?.Embeds.process())
 					.catch(() => {});
 			},
-			{ rootMargin: '400px' }
+			{ rootMargin: '600px' }
 		);
-		observer.observe(node);
-		return () => observer.disconnect();
+		seen.observe(node);
+		return () => seen.disconnect();
 	};
 </script>
 
-<div class="mx-auto w-full max-w-[540px]" {@attach lazyEmbed}>
-	<blockquote
-		class="instagram-media m-0! w-full! min-w-0! rounded-none! border-2 border-line bg-surface p-6"
-		data-instgrm-permalink={permalink}
-		data-instgrm-version="14"
-	>
-		<!-- External link, so resolve() does not apply. -->
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-		<a href={permalink} target="_blank" rel="noopener" class="underline">
-			View this post on Instagram
-		</a>
-	</blockquote>
-</div>
+<ul class="reels" {@attach lazy}>
+	{#each posts as post, n (post)}
+		<li>
+			<blockquote class="instagram-media" data-instgrm-permalink={post} data-instgrm-version="14">
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside the site -->
+				<a class="label ul" href={post} target="_blank" rel="noopener"
+					>Watch reel {n + 1} on Instagram →</a
+				>
+			</blockquote>
+		</li>
+	{/each}
+</ul>
