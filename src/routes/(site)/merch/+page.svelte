@@ -22,7 +22,9 @@
 		['07-planar-on-a-t-shirt', '#2e0208', [-0.522, 0.556, 0.327, 0.762]],
 		['08-old-mcdonald-had-a-form', '#0f4099', [-0.473, 0.371, 0.482, 0.843]]
 	];
-	const prints = import.meta.glob<string>('../../lib/assets/merch/prints/*.webp', {
+	// Root-anchored, so moving this page (as into the (site) group) can't make
+	// the glob silently match nothing.
+	const prints = import.meta.glob<string>('/src/lib/assets/merch/prints/*.webp', {
 		eager: true,
 		query: '?url',
 		import: 'default'
