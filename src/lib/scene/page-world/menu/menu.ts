@@ -291,6 +291,12 @@ export function createMenu(deps: MenuDeps) {
 		riser.position.z = bottom;
 		// The view closes in with the rise (see plan.ts).
 		camera.approach.zoom = 1 + ((home?.zoom ?? 1) - 1) * clamp01(risen);
+		// The cast shadows fade out as the tower rises: round the open menu
+		// the stacks' shadows ran slantwise across the grid and every stepped
+		// skyline cast a sawtooth. Each face keeps its own light or shade.
+		// (Measured from where the tower rests, so a resting tower leaves them.)
+		const rest = !p || p.bunker ? 0 : restRisen();
+		kit.castShade.value = 1 - clamp01((risen - rest) / Math.max(1e-6, 1 - rest));
 		// All the way down (a tower resting out of sight), the rack's top would
 		// lie flush with the floor and its outline still show.
 		riser.visible = !!p?.bunker || lift > 0.01;

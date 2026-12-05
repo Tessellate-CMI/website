@@ -30,6 +30,8 @@ uniform vec3 uPink3;
 uniform sampler2D uHeights;
 uniform float uHeightsSize;
 uniform float uShadows;
+// How much of the cast shadows show (1: all; 0: none, faces shaded by direction only).
+uniform float uCastShade;
 uniform vec2 uBand;
 uniform vec3 uRight;
 uniform vec3 uUp;
@@ -112,10 +114,13 @@ void main() {
 	// Light reaching the surface, as Blender's "Shader to RGB" of a white
 	// diffuse surface under the scene's sun: strength / pi * N.L, zero in shadow.
 	// Shadows: the cube stacks via gridShadow, everything else via the shadow map.
-	float shadowed = uShadows > 0.5 ? getShadowMask() * gridShadow( vWorld, n ) : 1.0;
+	float castLit = uShadows > 0.5 ? getShadowMask() * gridShadow( vWorld, n ) : 1.0;
+	float shadowed = mix( 1.0, castLit, uCastShade );
 	float light = uSunStrength / 3.14159265 * max( dot( n, -uLightDir ), 0.0 ) * shadowed;
 	gFam = n.x > 0.999 ? 0 : ( n.y < -0.999 ? 1 : ( n.z > 0.999 ? 2 : -1 ) );
-	gLit = smoothstep( 0.3, 0.7, shadowed );
+	// (Faded here, not through shadowed, so the flat faces' shadows fade
+	// evenly rather than turning at the step.)
+	gLit = mix( 1.0, smoothstep( 0.3, 0.7, castLit ), uCastShade );
 
 	vec3 col;
 

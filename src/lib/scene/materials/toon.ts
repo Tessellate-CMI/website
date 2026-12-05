@@ -60,6 +60,7 @@ export function toonMaterial(o: ToonOptions = {}): THREE.ShaderMaterial {
 				uPink2: { value: new THREE.Color(pinkRamp[2]) },
 				uPink3: { value: new THREE.Color(pinkRamp[3]) },
 				uShadows: { value: o.shadowless ? 0 : 1 },
+				uCastShade: { value: 1 },
 				uBand: { value: new THREE.Vector2(1, 0) },
 				uRight: { value: new THREE.Vector3(...SCREEN_RIGHT) },
 				uUp: { value: new THREE.Vector3(...SCREEN_UP) },

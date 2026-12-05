@@ -79,10 +79,16 @@ export function createKit(world: THREE.Group) {
 	const noHeights = {
 		value: track(new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat))
 	};
+	/**
+	 * How much of the cast shadows show, across the whole world (the menu
+	 * fades them out: see menu.ts).
+	 */
+	const castShade = { value: 1 };
 	for (const material of Object.values(materials))
 		if (material instanceof THREE.ShaderMaterial) {
 			material.uniforms.uHeights = noHeights;
 			material.uniforms.uHeightsSize = { value: 1 };
+			material.uniforms.uCastShade = castShade;
 		}
 
 	/** A mesh of `geometry`, inked and outlined, added to `parent`. */
@@ -138,6 +144,7 @@ export function createKit(world: THREE.Group) {
 		track,
 		disposables,
 		materials,
+		castShade,
 		lines,
 		hull,
 		logoHull,
