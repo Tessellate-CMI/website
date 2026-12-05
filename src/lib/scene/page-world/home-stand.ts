@@ -12,6 +12,7 @@ import {
 	HALO_HEIGHT,
 	HALO_RADIUS,
 	LOGO_HOVER,
+	LOGO_REST,
 	LOGO_SCALE,
 	MANTLE_TOP,
 	PIPE_GAP,
@@ -24,7 +25,7 @@ import {
 	YEAR_SIZE,
 	YEAR_WIDTH
 } from './constants.ts';
-import type { Kit } from './kit.ts';
+import { turnLogo, type Kit } from './kit.ts';
 import { heroShiftOf, portraitOf } from './portrait.ts';
 import type { Room } from './room.ts';
 import type { Terrain } from './terrain.ts';
@@ -134,6 +135,7 @@ export function createHomeStand(
 	showcase.push(halo, logo);
 	logo.position.set(STAND_CENTER, -STAND_CENTER, LOGO_HOVER);
 	logo.scale.setScalar(LOGO_SCALE);
+	turnLogo(logo, LOGO_REST);
 	group.add(logo);
 	logo.add(kit.logoMesh());
 

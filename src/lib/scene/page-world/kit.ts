@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { edgesGeometry } from '../edges.ts';
 import { hullGeometry, logoGeometry } from '../geometry.ts';
-import { palette, pinkRamp } from '../iso.ts';
+import { palette, pinkRamp, SCREEN_RIGHT, SIN_E } from '../iso.ts';
 import { hullMaterial, lineMaterial, toonMaterial } from '../materials.ts';
 import { TEXT_ZOOM } from './constants.ts';
 import type { V3 } from './types.ts';
@@ -23,6 +23,24 @@ export type SolidOptions = {
 };
 
 export type Kit = ReturnType<typeof createKit>;
+
+/**
+ * The logo's three T's lock together only when it is seen along a cube's
+ * diagonal, from the true isometric angle (35.26 degrees above); the camera
+ * looks down at 41, the Blender file's angle. So the logo's spin axis leans
+ * its top away from the camera by the difference, and the logo is seen from
+ * the isometric angle however it turns.
+ */
+const LOGO_LEAN = new THREE.Quaternion().setFromAxisAngle(
+	new THREE.Vector3(...SCREEN_RIGHT),
+	Math.atan(Math.SQRT1_2) - Math.asin(SIN_E)
+);
+const UP = new THREE.Vector3(0, 0, 1);
+
+/** Turn a holder of the logo `turn` about its leaning axis (-45 degrees faces the camera). */
+export function turnLogo(holder: THREE.Object3D, turn: number) {
+	holder.quaternion.setFromAxisAngle(UP, turn).premultiply(LOGO_LEAN);
+}
 
 export function createKit(world: THREE.Group) {
 	const disposables: Disposable[] = [];
@@ -106,7 +124,7 @@ export function createKit(world: THREE.Group) {
 		return solid(g, material, parent, { edges: 40 });
 	};
 
-	/** The fest's logo, unit sized, inked and outlined. */
+	/** The fest's logo, unit sized, inked and outlined. Turn its holder with turnLogo. */
 	const logoMesh = () => {
 		const geometry = track(logoGeometry());
 		const mesh = new THREE.Mesh(geometry, materials.logo);

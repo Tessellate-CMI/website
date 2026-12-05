@@ -29,6 +29,7 @@ import {
 	SUN_REST
 } from './constants.ts';
 import type { HomeStand } from './home-stand.ts';
+import { turnLogo } from './kit.ts';
 import { follow, turnBy } from './motion.ts';
 import type { View } from './view.ts';
 
@@ -89,7 +90,7 @@ export function createLogoMotion(
 		aim.x += turnBy(want - aim.x) * (1 - Math.exp(-dt / LOGO_AIM));
 		if (reducedMotion) turn.x = want;
 		else follow(turn, turn.x + turnBy(aim.x - turn.x), LOGO_EASE, LOGO_SPEED, dt);
-		logo.rotation.z = turn.x;
+		turnLogo(logo, turn.x);
 		if (reducedMotion) return;
 		setSun(SUN_REST + turn.x - LOGO_REST);
 		// A gentle bob over the stand.

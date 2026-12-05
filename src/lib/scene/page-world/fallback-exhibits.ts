@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { CAMPUS, sectorPoints, type Rect, type Sector } from '../campus.ts';
 import { gearGeometry, radiusOf } from '../clockwork.ts';
-import type { Kit } from './kit.ts';
+import { turnLogo, type Kit } from './kit.ts';
 import type { StationKind } from './types.ts';
 
 /** Something that turns all the time (the About page's gears). */
@@ -99,7 +99,7 @@ export function buildFallbackExhibit(
 			const holder = new THREE.Group();
 			holder.add(kit.logoMesh());
 			holder.scale.setScalar(5);
-			holder.rotation.z = -Math.PI / 4;
+			turnLogo(holder, -Math.PI / 4);
 			holder.position.z = 6;
 			g.add(holder);
 			kit.cylinder(9, 2, [0, 0, 0], m.aqua, g);
