@@ -47,7 +47,9 @@
 			}
 			h1 {
 				margin: 0 0 0.3rem;
-				font: 900 1.6rem 'FUNGIS', sans-serif;
+				font:
+					900 1.6rem 'FUNGIS',
+					sans-serif;
 				letter-spacing: 0.02em;
 			}
 			.intro {
@@ -68,7 +70,9 @@
 				line-height: 1.35;
 			}
 			figcaption b {
-				font: 900 1rem 'FUNGIS', sans-serif;
+				font:
+					900 1rem 'FUNGIS',
+					sans-serif;
 				margin-right: 0.4em;
 			}
 			.frame {
@@ -95,7 +99,9 @@
 				inset: 0;
 				display: grid;
 				place-items: center;
-				font: 900 64px 'FUNGIS', sans-serif;
+				font:
+					900 64px 'FUNGIS',
+					sans-serif;
 				letter-spacing: 0.04em;
 				color: var(--ink);
 				opacity: 0.12;
@@ -186,8 +192,18 @@
 
 			/* D: a ring of tessellation round a clear middle. */
 			.d .wallpaper {
-				-webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 150px, #000 230px, transparent 380px);
-				mask-image: radial-gradient(circle at 50% 50%, transparent 0 150px, #000 230px, transparent 380px);
+				-webkit-mask-image: radial-gradient(
+					circle at 50% 50%,
+					transparent 0 150px,
+					#000 230px,
+					transparent 380px
+				);
+				mask-image: radial-gradient(
+					circle at 50% 50%,
+					transparent 0 150px,
+					#000 230px,
+					transparent 380px
+				);
 				opacity: 0.9;
 			}
 			.d .logo {
@@ -207,8 +223,16 @@
 			.e .ribbon .wallpaper {
 				inset: 0 -200px 0 0;
 				animation: slide-x 14s linear infinite;
-				-webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * 100%), transparent calc(var(--p, 0) * 100% + 40px));
-				mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * 100%), transparent calc(var(--p, 0) * 100% + 40px));
+				-webkit-mask-image: linear-gradient(
+					90deg,
+					#000 calc(var(--p, 0) * 100%),
+					transparent calc(var(--p, 0) * 100% + 40px)
+				);
+				mask-image: linear-gradient(
+					90deg,
+					#000 calc(var(--p, 0) * 100%),
+					transparent calc(var(--p, 0) * 100% + 40px)
+				);
 			}
 			@keyframes slide-x {
 				from {
@@ -268,45 +292,96 @@
 
 		<div class="boards">
 			<figure>
-				<div class="frame"><div class="screen a"><div class="page">ABOUT</div>
-					<div class="loader"><div class="stack"><div class="logo"></div><div class="line"><i></i></div></div></div>
-				</div></div>
-				<figcaption><b>A</b>Just the logo on the room's aqua, a hairline filling under it.</figcaption>
+				<div class="frame">
+					<div class="screen a">
+						<div class="page">ABOUT</div>
+						<div class="loader">
+							<div class="stack">
+								<div class="logo"></div>
+								<div class="line"><i></i></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<figcaption>
+					<b>A</b>Just the logo on the room's aqua, a hairline filling under it.
+				</figcaption>
 			</figure>
 
 			<figure>
-				<div class="frame"><div class="screen b"><div class="page">ABOUT</div>
-					<div class="loader"><div class="logo"></div></div>
-				</div></div>
-				<figcaption><b>B</b>The logo puts itself together: a strand drops in for each third of the load. No bar.</figcaption>
+				<div class="frame">
+					<div class="screen b">
+						<div class="page">ABOUT</div>
+						<div class="loader"><div class="logo"></div></div>
+					</div>
+				</div>
+				<figcaption>
+					<b>B</b>The logo puts itself together: a strand drops in for each third of the load. No
+					bar.
+				</figcaption>
 			</figure>
 
 			<figure>
-				<div class="frame"><div class="screen c"><div class="page">ABOUT</div>
-					<div class="loader"><div class="wallpaper"></div><div class="stack"><div class="logo"></div><div class="line"><i></i></div></div></div>
-				</div></div>
-				<figcaption><b>C</b>The tessellation as a faint watermark drifting behind the logo.</figcaption>
+				<div class="frame">
+					<div class="screen c">
+						<div class="page">ABOUT</div>
+						<div class="loader">
+							<div class="wallpaper"></div>
+							<div class="stack">
+								<div class="logo"></div>
+								<div class="line"><i></i></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<figcaption>
+					<b>C</b>The tessellation as a faint watermark drifting behind the logo.
+				</figcaption>
 			</figure>
 
 			<figure>
-				<div class="frame"><div class="screen d"><div class="page">ABOUT</div>
-					<div class="loader"><div class="wallpaper"></div><div class="logo"></div></div>
-				</div></div>
-				<figcaption><b>D</b>A soft ring of tessellation round a clear middle, the logo in it.</figcaption>
+				<div class="frame">
+					<div class="screen d">
+						<div class="page">ABOUT</div>
+						<div class="loader">
+							<div class="wallpaper"></div>
+							<div class="logo"></div>
+						</div>
+					</div>
+				</div>
+				<figcaption>
+					<b>D</b>A soft ring of tessellation round a clear middle, the logo in it.
+				</figcaption>
 			</figure>
 
 			<figure>
-				<div class="frame"><div class="screen e"><div class="page">ABOUT</div>
-					<div class="loader"><div class="ribbon"><div class="wallpaper"></div></div></div>
-				</div></div>
-				<figcaption><b>E</b>One ribbon across the middle that tiles itself in from the left as it loads.</figcaption>
+				<div class="frame">
+					<div class="screen e">
+						<div class="page">ABOUT</div>
+						<div class="loader">
+							<div class="ribbon"><div class="wallpaper"></div></div>
+						</div>
+					</div>
+				</div>
+				<figcaption>
+					<b>E</b>One ribbon across the middle that tiles itself in from the left as it loads.
+				</figcaption>
 			</figure>
 
 			<figure>
-				<div class="frame"><div class="screen f"><div class="page">ABOUT</div>
-					<div class="loader"><div class="line top"><i></i></div><div class="logo"></div></div>
-				</div></div>
-				<figcaption><b>F</b>Barely there: a pink line along the top edge, a small logo in the corner, the room left empty.</figcaption>
+				<div class="frame">
+					<div class="screen f">
+						<div class="page">ABOUT</div>
+						<div class="loader">
+							<div class="line top"><i></i></div>
+							<div class="logo"></div>
+						</div>
+					</div>
+				</div>
+				<figcaption>
+					<b>F</b>Barely there: a pink line along the top edge, a small logo in the corner, the room
+					left empty.
+				</figcaption>
 			</figure>
 		</div>
 
