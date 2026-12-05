@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { trackLoad } from './loading.ts';
 import { assemble, pipe, type V3 } from './factory.ts';
 import { edgesGeometry } from './edges.ts';
 import { hullGeometry, textGeometry } from './geometry.ts';
@@ -408,7 +409,7 @@ export function createClockwork(
 
 	// The gears' shapes come from the owner's node group, in clock.glb. Until
 	// it loads, everything else stands and counts.
-	const ready = new GLTFLoader().loadAsync(MODEL_URL).then(
+	const ready = trackLoad(new GLTFLoader().loadAsync(MODEL_URL)).then(
 		(gltf) => {
 			const made = new Map<
 				number,

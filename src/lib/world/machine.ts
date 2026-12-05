@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CubeField } from '#lib/scene/cubes.ts';
 import { edgesGeometry } from '#lib/scene/edges.ts';
+import { trackLoad } from '#lib/scene/loading.ts';
 import { trueLimits } from '#lib/scene/true-limits.ts';
 import { hullGeometry } from '#lib/scene/geometry.ts';
 import { CELL, SCREEN_RIGHT, SCREEN_UP, VIEW_DIR, palette, pinkRamp } from '#lib/scene/iso.ts';
@@ -286,7 +287,7 @@ export function createMachine(canvas: HTMLCanvasElement): Machine {
 		pink: m.pink,
 		pipe: m.pipe
 	};
-	new GLTFLoader().loadAsync(MODEL_URL).then(
+	trackLoad(new GLTFLoader().loadAsync(MODEL_URL)).then(
 		(gltf) => {
 			const model = gltf.scene;
 			const meshes: THREE.Mesh[] = [];

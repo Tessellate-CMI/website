@@ -7,6 +7,7 @@
 	import { onMount } from 'svelte';
 	import type { PageWorldHandle } from '#lib/scene/page-world.ts';
 	import { PHONE_QUERY, TWO_ROW_QUERY } from '#lib/world/phone.ts';
+	import { trackWorld } from '#lib/scene/loading.ts';
 	import { attachWorld, detachWorld } from '#lib/world/session.ts';
 	import { buildWorld, type WorldSpec } from '#lib/world/setup.ts';
 
@@ -50,7 +51,9 @@
 					return null;
 				}
 			);
-			attachWorld(built);
+			// The loading screen stands while it is built (and on the first page
+			// opened, until the models it set loading have come too).
+			attachWorld(trackWorld(built));
 		}
 		function stop() {
 			delete root.dataset.world;

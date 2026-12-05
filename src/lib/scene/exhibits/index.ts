@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { trackLoad } from '../loading.ts';
 import type { Actor, ActorMaker } from './actor.ts';
 import * as events from './event-actors.ts';
 import * as home from './home-actors.ts';
@@ -62,7 +63,7 @@ export function loadExhibit(url: string, kit: ExhibitKit, o: ExhibitOptions): Ex
 	/** Whether it rises out of its base (false: it makes its own entrance). */
 	let rises = true;
 
-	const ready = loader.loadAsync(url).then((gltf) => {
+	const ready = trackLoad(loader.loadAsync(url)).then((gltf) => {
 		const scene = gltf.scene;
 		mergeParts(scene);
 		const parts = modelParts(scene);

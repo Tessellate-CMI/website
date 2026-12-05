@@ -1,15 +1,16 @@
 <script lang="ts">
 	// The frame around every page of the fest site: its stylesheet, the
-	// Register button, the footer and the menu trigger. The (site) pages get it
-	// from their layout, the error page wraps itself in it. Pages outside the
-	// world (STEMS) have neither, so none of this, not even the stylesheet,
-	// reaches them.
+	// Register button, the footer, the menu trigger and the first page's
+	// loading screen. The (site) pages get it from their layout, the error
+	// page wraps itself in it. Pages outside the world (STEMS) have neither,
+	// so none of this, not even the stylesheet, reaches them.
 	import '../../routes/layout.css';
 	import type { Snippet } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { asset } from '$app/paths';
 	import { page } from '$app/state';
 	import Footer from '#lib/components/Footer.svelte';
+	import Loader from '#lib/components/Loader.svelte';
 	import Trigger from '#lib/components/Trigger.svelte';
 	import { site } from '#lib/content/site.ts';
 	import { followLink } from '#lib/world/session.ts';
@@ -53,3 +54,4 @@
 </main>
 <Footer />
 <Trigger />
+<Loader />

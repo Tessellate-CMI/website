@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Loading screen: lighter directions</title>
+		<!--
+			Six lighter takes on the loading screen, each a whole screen (1400 × 875)
+			shown small, on a fake load that loops: up, filling, gone, the page.
+			Click one to see it full size. Pictures: src/lib/assets/loader, made by
+			tools/loader/pattern.mjs. Run `pnpm mockups`, then open
+			http://localhost:5190/docs/mockups/loader/index.html.
+		-->
+		<style>
+			@font-face {
+				font-family: 'FUNGIS';
+				src: url('/src/lib/assets/fonts/fungis-heavy.woff2') format('woff2');
+				font-weight: 900;
+			}
+			@font-face {
+				font-family: 'Neue Konstant Grotesk';
+				src: url('/src/lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
+			}
+			:root {
+				--ink: #1a1a1a;
+				--paper: #ffffff;
+				--pink: #ff8694;
+				--aqua: #c1efed;
+				--line: 1.5px;
+				--ease: cubic-bezier(0.16, 1, 0.3, 1);
+				--pattern: url('/src/lib/assets/loader/pattern.svg');
+				/* One voxel; the tile is 22.52 × 39 of them. */
+				--v: 8px;
+				--tile-w: calc(var(--v) * 22.52);
+				--tile-h: calc(var(--v) * 39);
+				--scale: 0.4;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				padding: 2rem;
+				background: #e9f7f6;
+				color: var(--ink);
+				font-family: 'Neue Konstant Grotesk', system-ui, sans-serif;
+			}
+			h1 {
+				margin: 0 0 0.3rem;
+				font: 900 1.6rem 'FUNGIS', sans-serif;
+				letter-spacing: 0.02em;
+			}
+			.intro {
+				margin: 0 0 1.6rem;
+				max-width: 60ch;
+				line-height: 1.45;
+			}
+			.boards {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, calc(1400px * var(--scale)));
+				gap: 2rem 1.6rem;
+			}
+			figure {
+				margin: 0;
+			}
+			figcaption {
+				margin-top: 0.6rem;
+				line-height: 1.35;
+			}
+			figcaption b {
+				font: 900 1rem 'FUNGIS', sans-serif;
+				margin-right: 0.4em;
+			}
+			.frame {
+				width: calc(1400px * var(--scale));
+				height: calc(875px * var(--scale));
+				overflow: hidden;
+				border: var(--line) solid var(--ink);
+				cursor: zoom-in;
+				background: var(--aqua);
+			}
+			/* A whole screen, drawn at its real size and shrunk to fit. */
+			.screen {
+				position: relative;
+				width: 1400px;
+				height: 875px;
+				transform: scale(var(--scale));
+				transform-origin: 0 0;
+				overflow: hidden;
+				background: var(--aqua);
+			}
+			/* The page underneath, once the screen has gone: a stand-in. */
+			.page {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				font: 900 64px 'FUNGIS', sans-serif;
+				letter-spacing: 0.04em;
+				color: var(--ink);
+				opacity: 0.12;
+			}
+			.loader {
+				position: absolute;
+				inset: 0;
+				display: grid;
+				place-items: center;
+				background: var(--aqua);
+				transition: opacity 0.6s var(--ease);
+			}
+			.loader.gone {
+				opacity: 0;
+			}
+			.logo svg {
+				display: block;
+				width: 100%;
+				height: auto;
+			}
+			.line {
+				height: var(--line);
+				background: rgb(26 26 26 / 0.18);
+			}
+			.line i {
+				display: block;
+				height: 100%;
+				background: var(--ink);
+				transform: scaleX(var(--p, 0));
+				transform-origin: left;
+				transition: transform 0.4s var(--ease);
+			}
+			.wallpaper {
+				position: absolute;
+				inset: -400px;
+				background: var(--pattern) 0 0 / var(--tile-w) var(--tile-h) repeat;
+				animation: drift 26s linear infinite;
+			}
+			@keyframes drift {
+				to {
+					transform: translate(calc(var(--v) * 33.78), calc(var(--v) * -19.5));
+				}
+			}
+
+			/* A: just the logo, and a hairline under it. */
+			.a .stack {
+				display: grid;
+				justify-items: center;
+				gap: 28px;
+			}
+			.a .logo {
+				width: 150px;
+			}
+			.a .line {
+				width: 120px;
+			}
+
+			/* B: the logo puts itself together, a strand for each third of the load. */
+			.b .logo {
+				width: 220px;
+			}
+			.b .logo path {
+				transition:
+					opacity 0.45s var(--ease),
+					transform 0.6s var(--ease);
+			}
+			.b .logo [data-strand]:not(.on) {
+				opacity: 0;
+				transform: translateY(-2.5px);
+			}
+
+			/* C: the wallpaper as a whisper behind the logo. */
+			.c .wallpaper {
+				opacity: 0.13;
+			}
+			.c .stack {
+				position: relative;
+				display: grid;
+				justify-items: center;
+				gap: 28px;
+			}
+			.c .logo {
+				width: 170px;
+			}
+			.c .line {
+				width: 140px;
+			}
+
+			/* D: a ring of tessellation round a clear middle. */
+			.d .wallpaper {
+				-webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 150px, #000 230px, transparent 380px);
+				mask-image: radial-gradient(circle at 50% 50%, transparent 0 150px, #000 230px, transparent 380px);
+				opacity: 0.9;
+			}
+			.d .logo {
+				position: relative;
+				width: 170px;
+			}
+
+			/* E: one ribbon of the pattern, tiled in from the left as it loads. */
+			.e .ribbon {
+				position: relative;
+				width: 100%;
+				height: 150px;
+				border-block: var(--line) solid var(--ink);
+				overflow: hidden;
+				background: var(--aqua);
+			}
+			.e .ribbon .wallpaper {
+				inset: 0 -200px 0 0;
+				animation: slide-x 14s linear infinite;
+				-webkit-mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * 100%), transparent calc(var(--p, 0) * 100% + 40px));
+				mask-image: linear-gradient(90deg, #000 calc(var(--p, 0) * 100%), transparent calc(var(--p, 0) * 100% + 40px));
+			}
+			@keyframes slide-x {
+				from {
+					transform: translateX(calc(var(--tile-w) * -1));
+				}
+				to {
+					transform: translateX(0);
+				}
+			}
+
+			/* F: hardly there: a hairline across the top, a small logo in the corner. */
+			.f .loader {
+				place-items: end;
+				background: transparent;
+			}
+			.f .top {
+				position: absolute;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 3px;
+			}
+			.f .top i {
+				background: var(--pink);
+			}
+			.f .logo {
+				width: 70px;
+				margin: 0 44px 40px 0;
+			}
+
+			/* Full size. */
+			.big {
+				position: fixed;
+				inset: 0;
+				z-index: 10;
+				display: grid;
+				place-items: center;
+				background: rgb(26 26 26 / 0.55);
+				cursor: zoom-out;
+			}
+			.big .frame {
+				--scale: var(--fit);
+				cursor: zoom-out;
+			}
+			.big .frame,
+			.big .screen {
+				pointer-events: none;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Loading screen: lighter</h1>
+		<p class="intro">
+			Each box is a whole screen, shown small, on a pretend load that loops: the screen comes up,
+			fills, goes, and the page shows (the faint word). Click one to see it full size.
+		</p>
+
+		<div class="boards">
+			<figure>
+				<div class="frame"><div class="screen a"><div class="page">ABOUT</div>
+					<div class="loader"><div class="stack"><div class="logo"></div><div class="line"><i></i></div></div></div>
+				</div></div>
+				<figcaption><b>A</b>Just the logo on the room's aqua, a hairline filling under it.</figcaption>
+			</figure>
+
+			<figure>
+				<div class="frame"><div class="screen b"><div class="page">ABOUT</div>
+					<div class="loader"><div class="logo"></div></div>
+				</div></div>
+				<figcaption><b>B</b>The logo puts itself together: a strand drops in for each third of the load. No bar.</figcaption>
+			</figure>
+
+			<figure>
+				<div class="frame"><div class="screen c"><div class="page">ABOUT</div>
+					<div class="loader"><div class="wallpaper"></div><div class="stack"><div class="logo"></div><div class="line"><i></i></div></div></div>
+				</div></div>
+				<figcaption><b>C</b>The tessellation as a faint watermark drifting behind the logo.</figcaption>
+			</figure>
+
+			<figure>
+				<div class="frame"><div class="screen d"><div class="page">ABOUT</div>
+					<div class="loader"><div class="wallpaper"></div><div class="logo"></div></div>
+				</div></div>
+				<figcaption><b>D</b>A soft ring of tessellation round a clear middle, the logo in it.</figcaption>
+			</figure>
+
+			<figure>
+				<div class="frame"><div class="screen e"><div class="page">ABOUT</div>
+					<div class="loader"><div class="ribbon"><div class="wallpaper"></div></div></div>
+				</div></div>
+				<figcaption><b>E</b>One ribbon across the middle that tiles itself in from the left as it loads.</figcaption>
+			</figure>
+
+			<figure>
+				<div class="frame"><div class="screen f"><div class="page">ABOUT</div>
+					<div class="loader"><div class="line top"><i></i></div><div class="logo"></div></div>
+				</div></div>
+				<figcaption><b>F</b>Barely there: a pink line along the top edge, a small logo in the corner, the room left empty.</figcaption>
+			</figure>
+		</div>
+
+		<script type="module">
+			// The logo, inline, so its strands can be shown one by one (B).
+			const svg = await fetch('/src/lib/assets/loader/logo.svg').then((r) => r.text());
+			for (const el of document.querySelectorAll('.logo')) {
+				el.innerHTML = svg;
+				for (const p of el.querySelectorAll('path')) {
+					const m = p.getAttribute('class').match(/^(?:s(\d)\d|k k(\d))$/);
+					if (m) p.dataset.strand = m[1] ?? m[2];
+				}
+			}
+
+			// A pretend load: up for 3.6 s, filling in steps; then gone; then the page for 1.4 s.
+			const STEPS = [
+				[0, 0],
+				[500, 0.33],
+				[1400, 0.5],
+				[2200, 0.86],
+				[3200, 1]
+			];
+			const CYCLE = 5600;
+			const screens = [...document.querySelectorAll('.screen')];
+			const start = performance.now();
+			// ?at=2400 holds the pretend load at that moment.
+			const at = new URLSearchParams(location.search).get('at');
+			const tick = (now) => {
+				const t = at ? Number(at) : (now - start) % CYCLE;
+				let p = 0;
+				for (const [at, v] of STEPS) if (t >= at) p = v;
+				const gone = t > 3600;
+				for (const s of screens) {
+					const loader = s.querySelector('.loader');
+					loader.classList.toggle('gone', gone);
+					s.style.setProperty('--p', gone && t > 5000 ? 0 : p);
+					// B: a strand for each third (pink, then white, then aqua).
+					const strands = gone && t > 5000 ? 0 : Math.floor(p * 3 + 0.001);
+					for (const path of s.querySelectorAll('[data-strand]'))
+						path.classList.toggle('on', Number(path.dataset.strand) < strands);
+				}
+				requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+
+			// Click a screen to see it full size; click again to go back.
+			for (const fig of document.querySelectorAll('figure')) {
+				const frame = fig.querySelector('.frame');
+				frame.addEventListener('click', () => {
+					const big = document.createElement('div');
+					big.className = 'big';
+					const fit = Math.min((innerWidth - 40) / 1400, (innerHeight - 40) / 875);
+					big.style.setProperty('--fit', fit);
+					big.append(frame);
+					document.body.append(big);
+					big.addEventListener('click', () => {
+						fig.prepend(frame);
+						big.remove();
+					});
+				});
+			}
+		</script>
+	</body>
+</html>

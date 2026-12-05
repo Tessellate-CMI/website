@@ -13,6 +13,7 @@
 
 import type { Box, Layout, PageWorldHandle, PageWorldOptions } from '#lib/scene/page-world.ts';
 import { navLinks } from '#lib/content/site.ts';
+import { afterPaint, trackLoad } from '#lib/scene/loading.ts';
 import { isPhone, MIN_PX_PER_UNIT, phoneOptions } from './phone.ts';
 import { menuOrigin } from './session.ts';
 
@@ -46,9 +47,12 @@ export async function buildWorld(
 	spec: WorldSpec,
 	alive: () => boolean
 ): Promise<PageWorldHandle | null> {
-	await document.fonts.ready;
+	await trackLoad(document.fonts.ready);
 	if (!alive()) return null;
-	const { createPageWorld } = await import('#lib/scene/page-world.ts');
+	// three.js and the scene: the biggest share of the wait (the loading screen).
+	const { createPageWorld } = await trackLoad(import('#lib/scene/page-world.ts'), 4);
+	// Building it holds the page up for a moment: let the loading screen show first.
+	await afterPaint();
 	if (!alive()) return null;
 
 	const heads = $$('[data-head]');
