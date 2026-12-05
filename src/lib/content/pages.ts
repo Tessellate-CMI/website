@@ -23,7 +23,8 @@
 //
 // Wording is from the 2027 pitch deck. Nothing that is not in the deck (prices,
 // names, an email address) is shown until it is confirmed: add it here when it
-// is. The team on the About page was given by the organisers in December 2026. The dates (23 to 26 January 2027) and the timetable were confirmed by the
+// is. The team on the About page was given by the organisers in December 2026.
+// The dates (23 to 26 January 2027) and the timetable were confirmed by the
 // organisers in December 2026; they are in schedule.ts.
 
 import type { FestEvent } from './events';

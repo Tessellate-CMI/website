@@ -32,12 +32,14 @@
 					{#each group.people as person (person.name)}
 						<li>
 							{#if person.site}
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside the site -->
 								<a class="h3 ul" href={person.site} rel="noopener">{person.name}</a>
 							{:else}
 								<span class="h3">{person.name}</span>
 							{/if}
 							{#if person.role}<span class="label muted">{person.role} head</span>{/if}
 							{#if person.site}
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside the site -->
 								<a class="email ul" href={person.site} rel="noopener"
 									>{new URL(person.site).host} ↗</a
 								>
