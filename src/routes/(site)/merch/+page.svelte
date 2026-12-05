@@ -48,7 +48,7 @@
 <Opening name="Merch" number={page.number} lede={page.lede} />
 
 {#each page.tees as tee, n (tee.title)}
-	<section class="s">
+	<section class="s" class:first={n === 0}>
 		<div class="text" data-keep>
 			<span class="label">Tee {pad(n + 1)}</span>
 			<h2 class="h2">
@@ -63,3 +63,14 @@
 {/each}
 
 <World title="MERCH" {stations} />
+
+<style>
+	/* Two columns: the first tee's rack rises up the screen from its spot, and
+	   on wide screens (where the tee is drawn biggest) it reached up into the
+	   opening's text above it. */
+	@media (min-width: 801px) {
+		.first {
+			padding-top: calc(clamp(3rem, 9vh, 6rem) + max(0px, 9vw - 70px));
+		}
+	}
+</style>
