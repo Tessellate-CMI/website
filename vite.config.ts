@@ -23,7 +23,10 @@ export default defineConfig({
 				}
 			},
 			adapter: adapter({ fallback: '404.html' }),
-			paths: { base }
+			// Absolute paths: the default (relative) works the base out from the
+			// page's address, so opened as tessellate.cmi.ac.in// every link
+			// became //events, another host.
+			paths: { base, relative: false }
 		})
 	]
 });
