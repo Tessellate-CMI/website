@@ -311,6 +311,17 @@ main,
 	min-height: 24rem;
 	align-self: stretch;
 }
+/* About's team list runs long: its exhibit stands up beside the heading, not
+   halfway down the list. */
+#team .spot {
+	align-self: start;
+}
+/* (In a narrower window the heading reaches over to it: a little lower, clear of it.) */
+@media (min-width: 801px) and (max-width: 1200px) {
+	#team .spot {
+		margin-top: 7rem;
+	}
+}
 .text {
 	max-width: 34rem;
 }

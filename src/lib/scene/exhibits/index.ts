@@ -9,6 +9,7 @@ import { trackLoad } from '../loading.ts';
 import type { Actor, ActorMaker } from './actor.ts';
 import * as events from './event-actors.ts';
 import * as home from './home-actors.ts';
+import * as pages from './page-actors.ts';
 import { mergeParts, modelParts, numbered, pivotBottom } from './model-parts.ts';
 import { teeOnRail, teePrint } from './tee-actors.ts';
 import { home as settle, span } from './timing.ts';
@@ -41,7 +42,11 @@ const ACTOR_MAKERS: ActorMaker[] = [
 	events.tugOfWar,
 	events.volleyball,
 	events.shuttlecock,
-	events.spinningRecord
+	events.spinningRecord,
+	pages.towerCrane,
+	pages.camcorder,
+	pages.videoProgress,
+	pages.risingHearts
 ];
 
 /** The pose a still exhibit keeps (reduced motion): everything doing its thing, mid-way. */

@@ -31,7 +31,10 @@ const MODELS: Partial<Record<StationKind, string>> = {
 	sports: modelUrl('sports'),
 	stage: modelUrl('stage'),
 	// CMI's three buildings, traced from the satellite view.
-	campus: modelUrl('campus')
+	campus: modelUrl('campus'),
+	// About: the team finishing a tessellation. Gallery: the live streams.
+	team: modelUrl('team'),
+	stream: modelUrl('stream')
 };
 const MODEL_FOOT = 40;
 const TEE_URL = modelUrl('tee');

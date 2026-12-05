@@ -22,7 +22,9 @@ export type StationKind =
 	| 'campus'
 	| 'stems'
 	| 'gears'
+	// About's team and the Gallery's streams.
 	| 'team'
+	| 'stream'
 	// The Events page, one for each category (tools/models/build.py).
 	| 'contests'
 	| 'gaming'

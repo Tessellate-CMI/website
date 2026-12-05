@@ -20,7 +20,7 @@
 		body: [page.reels.intro],
 		link: page.reels.link
 	};
-	const STATIONS: Record<string, StationKind> = { watch: 'team' };
+	const STATIONS: Record<string, StationKind> = { watch: 'stream' };
 	const stations = page.sections.flatMap((s) => STATIONS[s.id] ?? []);
 </script>
 

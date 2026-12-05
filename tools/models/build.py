@@ -821,6 +821,162 @@ def turntable(at, k=1.0):
         cylinder(f'deck-knob-{n}', 0.45 * k, 0.5 * k, (x0 + dx * k, y0 - 2.8 * k, z0 + h + 0.2 * k), 'pink', verts=20)
 
 
+# About, the team: a tower crane building a stack of the world's cubes.
+CRANE = {'mast': (-8, 7), 'jib': 22.0, 'reach': 14.0, 'cube': 4.0, 'stack': 3, 'hook': 1.2, 'hang': 0.7}
+
+
+def tower_crane(pile_turn=math.radians(-112), stack_turn=math.radians(-28)):
+    """A tower crane: a lattice mast and a slewing jib ('tower-jib', its origin
+    on the mast's axis at the jib's height, its arm along its +x), with its
+    cable ('tower-cable', one unit long down from its origin, which the scene
+    stretches) and hook block ('tower-hook', its origin at its top) hanging
+    from the trolley at `reach`. Under the trolley's two stops: a stack of
+    cubes ('stack') and the cube it is to carry ('cargo', its origin at its
+    middle), sitting on the floor where the next one comes up."""
+    c = CRANE
+    mx, my = c['mast']
+    J, R, S, w = c['jib'], c['reach'], c['cube'], 1.1
+    box('tower-footing', (4.6, 4.6, 1.2), (mx, my, 0.6), 'white', 0.1)
+    bars = []
+    corners = [(-w, -w), (w, -w), (w, w), (-w, w)]
+    for n, (dx, dy) in enumerate(corners):
+        bars.append(tube(f'mast-leg-{n}', [(mx + dx, my + dy, 1.2), (mx + dx, my + dy, J - 0.8)], 0.22, 'white'))
+    step = 2.4
+    levels = int((J - 2) // step)
+    for f in range(4):
+        (ax, ay), (bx, by) = corners[f], corners[(f + 1) % 4]
+        pts = []
+        for i in range(levels + 1):
+            z = 1.2 + i * step
+            x, y = (ax, ay) if i % 2 == 0 else (bx, by)
+            pts.append((mx + x, my + y, min(z, J - 0.8)))
+        bars.append(tube(f'mast-brace-{f}', pts, 0.12, 'white'))
+    join('tower-mast', bars)
+    cylinder('tower-ring', 1.8, 0.6, (mx, my, J - 0.5), 'ink', verts=32)
+    # The jib, built round its own origin.
+    back = 7.5
+    parts = [box('jib-beam', (R + 2.5 + back, 1.5, 1.3), ((R + 2.5 - back) / 2, 0, 0.65), 'pink', 0.1)]
+    parts.append(tube('jib-peak', [(0, 0, 1.3), (0, 0, 5.6)], 0.3, 'white'))
+    parts.append(tube('jib-tie', [(R + 2.3, 0, 1.3), (0, 0, 5.6), (-back + 0.4, 0, 1.3)], 0.13, 'white'))
+    parts.append(box('jib-cab', (2.4, 2.2, 2.4), (0.6, -1.9, -0.4), 'white', 0.15))
+    parts.append(box('jib-cab-window', (1.6, 0.3, 1.0), (0.8, -3.0, 0.0), 'aqua'))
+    parts.append(box('jib-weight', (2.6, 2.4, 2.8), (-back + 1.6, 0, -0.9), 'aqua', 0.15))
+    parts.append(box('jib-trolley', (1.8, 1.9, 0.6), (R, 0, -0.2), 'white', 0.08))
+    jib = origin_to_zero(join('tower-jib', parts))
+    jib.rotation_euler = (0, 0, pile_turn)
+    jib.location = (mx, my, J)
+    cable = tube('tower-cable', [(-0.35, 0, 0), (-0.35, 0, -1)], 0.07, 'ink')
+    cable2 = tube('tower-cable-b', [(0.35, 0, 0), (0.35, 0, -1)], 0.07, 'ink')
+    cable = join('tower-cable', [cable, cable2])
+    cable.parent = jib
+    cable.location = (R, 0, -c['hang'])
+    hb = c['hook']
+    block = box('tower-hook-block', (1.6, 1.0, hb * 0.7), (0, 0, -hb * 0.35), 'pink', 0.1)
+    hook = tube('tower-hook-hook', [(0, 0, -hb * 0.7), (0, 0, -hb)], 0.16, 'ink')
+    hook = origin_to_zero(join('tower-hook', [block, hook]))
+    hook.parent = jib
+    hook.location = (R, 0, -c['hang'] - 2.5)
+    at = lambda turn: (mx + R * math.cos(turn), my + R * math.sin(turn))
+    sx, sy = at(stack_turn)
+    stack = [box(f'stack-{n}', (S * 0.98, S * 0.98, S * 0.98), (sx, sy, S / 2 + n * S), 'pink', 0.06) for n in range(c['stack'])]
+    origin_to_zero(join('stack', stack))
+    px, py = at(pile_turn)
+    box('cargo', (S * 0.98, S * 0.98, S * 0.98), (px, py, S / 2), 'pink', 0.06)
+
+
+# Gallery, watch and follow: the live streams and the Instagram.
+def monitor(at, k=1.0):
+    """A screen on a stand playing a video: a play button, and a progress bar
+    ('progress', its origin at its start) that the scene fills."""
+    x0, y0, z0 = at
+    w, h, bottom = 15 * k, 9.5 * k, 4.6 * k
+    box('monitor-foot', (7 * k, 4.4 * k, 0.7 * k), (x0, y0 + 0.6 * k, z0 + 0.35 * k), 'white', 0.15)
+    box('monitor-neck', (1.6 * k, 1.0 * k, bottom), (x0, y0 + 0.9 * k, z0 + bottom / 2), 'white')
+    box('monitor', (w, 1.2 * k, h), (x0, y0, z0 + bottom + h / 2), 'white', 0.25)
+    box('monitor-screen', (w - 1.4 * k, 0.3, h - 1.4 * k), (x0, y0 - 0.6 * k, z0 + bottom + h / 2), 'aqua')
+    # The play button, a triangle pointing along +x.
+    s = 1.9 * k
+    tri = [(-s * 0.75, -s), (s, 0), (-s * 0.75, s)]
+    cz = z0 + bottom + h * 0.56
+    verts = [(x0 + x, y0 - 0.75 * k, cz + z) for x, z in tri] + [(x0 + x, y0 - 1.05 * k, cz + z) for x, z in tri]
+    mesh('play', verts, [[0, 1, 2], [5, 4, 3], [0, 3, 4, 1], [1, 4, 5, 2], [2, 5, 3, 0]], 'pink', smooth_deg=5)
+    # The progress bar along the bottom of the picture.
+    track_w = w - 3.4 * k
+    bz = z0 + bottom + 1.6 * k
+    box('monitor-track', (track_w, 0.3, 0.45 * k), (x0, y0 - 0.8 * k, bz), 'white')
+    bar = box('progress', (track_w, 0.3, 0.6 * k), (0, 0, 0), 'pink')
+    bar.data.transform(Matrix.Translation((track_w / 2, 0, 0)))
+    bar.location = (x0 - track_w / 2, y0 - 0.95 * k, bz)
+
+
+def camcorder(at, k=1.0, turn=0.0):
+    """A camcorder on a tripod. 'camcorder' (its origin on the tripod's head, its
+    lens along its +x) is turned `turn` (0 points it down the screen); its
+    'rec-light' blinks."""
+    x0, y0, z0 = at
+    head = 9.5 * k
+    for n in range(3):
+        a = math.pi / 6 + n * math.tau / 3 + turn
+        tube(f'tripod-leg-{n}', [(x0, y0, z0 + head - 0.6 * k), (x0 + math.cos(a) * 4.6 * k, y0 + math.sin(a) * 4.6 * k, z0)], 0.4 * k, 'white')
+    cylinder('tripod-head', 1.0 * k, 0.9 * k, (x0, y0, z0 + head - 0.3 * k), 'ink', verts=24)
+    body = box('camcorder-body', (6.4 * k, 3.0 * k, 3.6 * k), (0, 0, 1.9 * k), 'pink', 0.3)
+    lens = cylinder('camcorder-lens', 1.35 * k, 2.6 * k, (4.3 * k, 0, 2.0 * k), 'white', axis='x', verts=32)
+    glass = cylinder('camcorder-glass', 1.0 * k, 0.4, (5.65 * k, 0, 2.0 * k), 'ink', axis='x', verts=32)
+    grip = box('camcorder-handle', (4.2 * k, 0.8 * k, 0.6 * k), (-0.3 * k, 0, 4.4 * k), 'white')
+    posts = [box(f'camcorder-post-{n}', (0.6 * k, 0.8 * k, 0.9 * k), (dx * k, 0, 3.95 * k), 'white') for n, dx in enumerate((-2.1, 1.5))]
+    screen = box('camcorder-screen', (3.0 * k, 0.35, 2.2 * k), (-0.6 * k, -1.75 * k, 2.0 * k), 'aqua')
+    cam = origin_to_zero(join('camcorder', [body, lens, glass, grip, screen] + posts))
+    cam.rotation_euler = (0, 0, turn)
+    cam.location = (x0, y0, z0 + head)
+    light = sphere('rec-light', 0.45 * k, (0, 0, 0), 'pink')
+    light.parent = cam
+    light.location = (2.0 * k, 0, 3.75 * k)
+
+
+def origin_to_zero(o):
+    """Move o's origin to the scene's origin, its mesh staying put (a joined
+    object keeps the first part's origin)."""
+    o.data.transform(Matrix.Translation(o.location))
+    o.location = (0, 0, 0)
+    return o
+
+
+def heart_outline(s, steps=40):
+    """A heart in the x-z plane, `s` across, its point at the origin."""
+    pts = []
+    for i in range(steps):
+        t = math.pi + i * math.tau / steps
+        x = 16 * math.sin(t) ** 3
+        z = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+        pts.append((x * s / 34, (z + 17) * s / 34))
+    return pts
+
+
+def phone_and_hearts(at, k=1.0, hearts=3):
+    """A phone propped up on a stand, a heart on its screen; hearts ('heart-0'
+    up, their origin at their point) float up off it."""
+    x0, y0, z0 = at
+    w, h, lift = 5.6 * k, 10.4 * k, 1.0 * k
+    tilt = -0.28
+    # The stand: a plate, a lip the phone's foot rests against, and a prop behind.
+    box('phone-stand', (6.6 * k, 5.6 * k, lift), (x0, y0 + 0.6 * k, z0 + lift / 2), 'white', 0.2)
+    box('phone-lip', (6.6 * k, 0.7 * k, 1.0 * k), (x0, y0 - 1.0 * k, z0 + lift + 0.5 * k), 'white', 0.1)
+    top = (0.45 * k + h * 0.55 * math.sin(-tilt), h * 0.55 * math.cos(-tilt))
+    for n, dx in enumerate((-1.8, 1.8)):
+        tube(f'phone-prop-{n}', [(x0 + dx * k, y0 + 3.0 * k, z0 + lift), (x0 + dx * k, y0 - 0.4 * k + top[0] + 0.5 * k, z0 + lift + top[1])], 0.3 * k, 'white')
+    phone = box('phone', (w, 0.9 * k, h), (0, 0, h / 2), 'white', 0.35)
+    screen = box('phone-screen', (w - 0.9 * k, 0.3, h - 1.8 * k), (0, -0.45 * k, h / 2), 'aqua')
+    heart = outline('phone-heart', heart_outline(2.8 * k), 0.35, 'pink', bevel=0)
+    heart.location = (0, -0.65 * k, h * 0.38)
+    apply_all(heart)
+    held = origin_to_zero(join('phone', [phone, screen, heart]))
+    held.rotation_euler = (tilt, 0, 0)
+    held.location = (x0, y0 - 0.2 * k, z0 + lift)
+    for n in range(hearts):
+        hrt = outline(f'heart-{n}', heart_outline(2.2 * k), 0.7 * k, ('pink', 'white', 'pink')[n % 3], bevel=0.12 * k)
+        hrt.location = (x0, y0 - 0.6 * k, z0 + h + 1.5 * k)
+
+
 # --------------------------------------------------------------------- scenes
 def scene_bigfour():
     reset()
@@ -932,6 +1088,24 @@ def scene_stage():
     reel((-11, -9, 0), r=6.0)
     turntable((10, -9, 0), k=1.2)
     export('stage')
+
+
+def scene_team():
+    """About, the team: a tower crane lifting a cube from the floor onto a
+    stack of them, the stack sinking a step to make room for the next."""
+    reset()
+    tower_crane()
+    export('team')
+
+
+def scene_stream():
+    """Gallery, watch and follow: the streams' camcorder looking out from the
+    left, a screen playing at the back, and a phone in front sending up hearts."""
+    reset()
+    monitor((-5, 9, 0), k=1.1)
+    phone_and_hearts((10, -7, 0), k=1.1)
+    camcorder((-11, -5, 0), k=1.1)
+    export('stream')
 
 
 # ------------------------------------------------------------- the trigger
@@ -1138,6 +1312,7 @@ SCENES = {
     'bigfour': scene_bigfour, 'stems': scene_stems, 'whatson': scene_whatson, 'strands': scene_strands,
     'tee': scene_tee, 'contests': scene_contests, 'gaming': scene_gaming, 'sports': scene_sports, 'stage': scene_stage,
     'trigger': scene_trigger, 'clock': scene_clock, 'campus': scene_campus,
+    'team': scene_team, 'stream': scene_stream,
 }
 os.makedirs(OUT, exist_ok=True)
 # SCENES=contests,gaming builds only those; by default, all of them.

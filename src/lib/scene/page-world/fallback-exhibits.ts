@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { CAMPUS, sectorPoints, type Rect, type Sector } from '../campus.ts';
 import { gearGeometry, radiusOf } from '../clockwork.ts';
-import { turnLogo, type Kit } from './kit.ts';
+import type { Kit } from './kit.ts';
 import type { StationKind } from './types.ts';
 
 /** Something that turns all the time (the About page's gears). */
@@ -73,6 +73,16 @@ export function buildFallbackExhibit(
 			things.speaker(at(g, -8, 8));
 			things.reel(at(g, 8, -8));
 			return;
+		// About: the team (the model is meeples laying a tessellation).
+		case 'team':
+			things.dice(at(g, -8, 8));
+			things.rubik(at(g, 8, -8));
+			return;
+		// Gallery: the streams (the model is a camcorder, a screen and a phone).
+		case 'stream':
+			things.reel(at(g, -8, 8));
+			things.speaker(at(g, 8, -8));
+			return;
 		case 'campus':
 			buildCampus(kit, g);
 			return;
@@ -91,17 +101,6 @@ export function buildFallbackExhibit(
 			holderB.position.x = radiusOf(a) + radiusOf(b);
 			g.add(holderA, holderB);
 			spinners.push({ mesh: big, rate: 1 / a }, { mesh: small, rate: -1 / b, phase: Math.PI / b });
-			return;
-		}
-		// About: the people behind the fest, under its logo.
-		case 'team': {
-			const holder = new THREE.Group();
-			holder.add(kit.logoMesh());
-			holder.scale.setScalar(5);
-			turnLogo(holder, -Math.PI / 4);
-			holder.position.z = 6;
-			g.add(holder);
-			kit.cylinder(9, 2, [0, 0, 0], m.aqua, g);
 			return;
 		}
 		default: {
