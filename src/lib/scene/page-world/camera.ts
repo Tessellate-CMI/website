@@ -15,6 +15,7 @@ import {
 } from './constants.ts';
 import type { Kit } from './kit.ts';
 import { corners } from './screen-shapes.ts';
+import type { Box } from './types.ts';
 import type { View } from './view.ts';
 
 export type CameraRig = ReturnType<typeof createCamera>;
@@ -149,13 +150,17 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
  * shows less of the world, and slides across and up the screen so the
  * opening's lettering (the page's name on the wall; on the home page TESSE,
  * LLATE, the 2027 and the logo in its halo) stays whole, EDGE px in from the
- * screen's edges. Where even that cannot fit it, the view widens just enough.
+ * screen's edges, and clear above the board of the page's opening line
+ * (`below`; it stood over the name's far end on half a laptop screen).
+ * Where even that cannot fit it, the view widens just enough.
  */
 export function fitOpening(
 	view: View,
 	fullWidth: number,
 	minPxPerUnit: number,
-	lettering: THREE.Object3D[]
+	lettering: THREE.Object3D[],
+	/** The opening line's board (page pixels), which the lettering keeps clear above. */
+	below?: Box | null
 ): number {
 	const EDGE = 24;
 	const { width, height } = view;
@@ -179,7 +184,7 @@ export function fitOpening(
 	const [lx, hx] = extent(SCREEN_RIGHT_V);
 	const [ly, hy] = extent(SCREEN_UP_V);
 	if (!(hx > lx)) return width / minPxPerUnit;
-	const across = Math.min(
+	let across = Math.min(
 		fullWidth,
 		Math.max(
 			width / minPxPerUnit,
@@ -187,15 +192,63 @@ export function fitOpening(
 			((hy - ly) / Math.max(0.5, 1 - (2 * EDGE) / height)) * aspect
 		)
 	);
-	const tall = Math.max(across / aspect, MIN_VIEW_HEIGHT);
-	/** How far to slide so [lo, hi] shows in a view `size` wide, `margin` in from its ends. */
-	const slide = (lo: number, hi: number, size: number, margin: number) => {
+	/**
+	 * How far to slide so [lo, hi] shows in a view `size` wide, `margin` in
+	 * from its ends, sliding no further than `cap`; null if it cannot.
+	 */
+	const slide = (lo: number, hi: number, size: number, margin: number, cap = Infinity) => {
 		const least = hi + margin - size / 2;
-		const most = lo - margin + size / 2;
-		return least > most ? (lo + hi) / 2 : Math.max(least, Math.min(0, most));
+		const most = Math.min(lo - margin + size / 2, cap);
+		return least > most ? null : Math.max(least, Math.min(0, most));
 	};
-	const sx = slide(lx, hx, across, (EDGE * across) / width);
-	const sy = slide(ly, hy, tall, (EDGE * tall) / height);
+	// Points round the lettering's outlines (the boxes' edges), for keeping
+	// it clear of the opening line's board, which stays put on the screen.
+	const outline: THREE.Vector3[] = [];
+	if (below)
+		for (const b of boxes) {
+			const c = corners(b);
+			for (let m = 0; m < 8; m++)
+				for (let n = m + 1; n < 8; n++) {
+					// Only the box's edges: corners one coordinate apart.
+					const d = c[m].clone().sub(c[n]);
+					if ([d.x, d.y, d.z].filter((e) => Math.abs(e) > 1e-6).length !== 1) continue;
+					for (let s = 0; s <= 8; s++)
+						outline.push(
+							c[m]
+								.clone()
+								.lerp(c[n], s / 8)
+								.sub(view.rest)
+						);
+				}
+		}
+	/** The view's slide across and up the screen, `size` units across; null if the lettering will not fit. */
+	const fit = (size: number, board = below) => {
+		const tall = Math.max(size / aspect, MIN_VIEW_HEIGHT);
+		const perPx = size / width;
+		const sx = slide(lx, hx, size, EDGE * perPx) ?? (lx + hx) / 2;
+		// Clear above the opening line's board, where it lies under the lettering.
+		let cap = Infinity;
+		if (board) {
+			const boardUp = (height / 2 - board.y0 + EDGE) * perPx;
+			for (const p of outline) {
+				const x = width / 2 + (p.dot(SCREEN_RIGHT_V) - sx) / perPx;
+				if (x < board.x0 || x > board.x1) continue;
+				cap = Math.min(cap, p.dot(SCREEN_UP_V) - boardUp);
+			}
+		}
+		const sy = slide(ly, hy, tall, EDGE * perPx, cap);
+		return sy === null ? null : { sx, sy };
+	};
+	// A board standing high in the window can leave too little room above it:
+	// the view widens, a step at a time, until the lettering fits there.
+	let found = fit(across);
+	while (!found && across < fullWidth) {
+		across = Math.min(fullWidth, across * 1.04);
+		found = fit(across);
+	}
+	// (Even the whole view leaves no room: the lettering shows as before, the
+	// board over it.)
+	const { sx, sy } = found ?? fit(across, null) ?? { sx: (lx + hx) / 2, sy: (ly + hy) / 2 };
 	// Up the screen along the floor, so the camera's height stays.
 	view.center.addScaledVector(SCREEN_RIGHT_V, sx);
 	view.center.x -= (Math.SQRT1_2 * sy) / SIN_E;

@@ -61,6 +61,18 @@ export async function buildWorld(
 		countdownTo: spec.countdownTo,
 		viewWidth: 140,
 		minPxPerUnit: MIN_PX_PER_UNIT,
+		// Its board reaches 18 px past the text (as `box` below).
+		openingLine: () => {
+			const lead = document.querySelector('.opening:not(.home) .lead');
+			if (!lead) return null;
+			const r = lead.getBoundingClientRect();
+			return {
+				x0: r.left - 18,
+				y0: r.top + scrollY - 18,
+				x1: r.right + 18,
+				y1: r.bottom + scrollY + 18
+			};
+		},
 		...phoneOptions(!!spec.hero),
 		reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
 		headings: heads.map((h) => h.dataset.head ?? ''),

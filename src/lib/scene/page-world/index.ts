@@ -155,7 +155,13 @@ export function createPageWorld(
 		const lettering = options.hero
 			? [...room.wallWords, ...room.wordYear.values(), ...stand.showcase]
 			: [room.titleWord];
-		const across = fitOpening(view, fullWidth, options.minPxPerUnit ?? 0, lettering);
+		const across = fitOpening(
+			view,
+			fullWidth,
+			options.minPxPerUnit ?? 0,
+			lettering,
+			options.hero ? null : options.openingLine?.()
+		);
 		view.viewHeight = Math.max(across / aspect, MIN_VIEW_HEIGHT);
 		view.unitsPerPixel = (view.viewHeight * aspect) / view.width;
 		renderer.setPixelRatio(pixelRatio());

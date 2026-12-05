@@ -60,6 +60,11 @@ export type PageWorldOptions = {
 	 * unset: always `viewWidth` across (phones, which choose their own view).
 	 */
 	minPxPerUnit?: number;
+	/**
+	 * The board of the page's opening line, in page pixels: a narrow window
+	 * keeps the page's name on the wall clear above it (see fitOpening).
+	 */
+	openingLine?: () => Box | null;
 	// --- Phones (world/phone.ts passes these under 600 px wide) ---
 	/** Move the camera's rest point across and up the screen, in scene units. */
 	shift?: [number, number];
