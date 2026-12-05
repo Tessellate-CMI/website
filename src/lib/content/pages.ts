@@ -156,7 +156,9 @@ export const pages = {
 						role: 'Merchandising',
 						email: 'mandarpa.ug2024@cmi.ac.in'
 					},
-					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr' }
+					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr' },
+					{ name: 'Arjun Maneesh Agrawal', role: 'Quiz', email: 'arjuna.ug2024@cmi.ac.in' },
+					{ name: 'John Tom Elavathingal', role: 'Quiz', email: 'john@cmi.ac.in' }
 				]
 			}
 		] as {
