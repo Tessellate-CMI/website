@@ -244,7 +244,7 @@ export const pages = {
 				'15-cryptid-board-game': 'Cryptid with the board game club',
 				'16-poker-night-it-is': 'Poker night it is!',
 				'17-tetris-tournament': 'Tetris tournament',
-				'18-putting-up-the-net': 'Apes together strong: putting up the net',
+				'18-putting-up-the-net': 'Putting up the net',
 				'19-stems-lectures': 'Lectures at STEMS',
 				'20-until-next-time': 'Until next time!',
 				'21-tessellate-is-a-wrap': 'Tessellate is a wrap!'
