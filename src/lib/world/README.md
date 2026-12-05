@@ -14,6 +14,7 @@ fits together is in [`docs/how-it-works.md`](../../../docs/how-it-works.md).
 | `rig.ts`        | What both machines share: renderer, sun, materials, cubes, framing               |
 | `flap-tiles.ts` | MENU and the page number on split-flap tiles, as the tower's names               |
 | `menu-links.ts` | The invisible links laid over the tower's names, and the menu's keyboard         |
+| `tuck.ts`       | Sliding the gear machine part way off the edge when not in use (wide screens)    |
 | `home-notes.ts` | Placing the home page's two notes beside the clock and the day blocks            |
 
 The Svelte side: `components/World.svelte` (creates the canvas, calls `buildWorld`) and

@@ -4,7 +4,8 @@
 // base, with a white plate on the wall. On the plate, the lift's display
 // shows the open page's number on the tower's aqua number tile, and under it
 // the call button, round and pink. The base's front says MENU on split-flap
-// tiles. While the menu is in use the button is pressed in and lit (white).
+// tiles. Pressed, the button goes in and lights (white) for a moment, and
+// springs back.
 
 import * as THREE from 'three';
 import { CELL, palette } from '#lib/scene/iso.ts';
@@ -109,6 +110,8 @@ export function createLiftPanel(canvas: HTMLCanvasElement): Actor {
 			rig.render(pressed ? 'pressed' : 'up');
 		},
 		hub: () => rig.toCanvas(at(BUTTON.u, CELL + PLATE.th + BUTTON.out, BUTTON.z)),
+		// It stands in the corner, never slid away.
+		shownFrom: () => 0,
 		setHere: showPage,
 		dispose: rig.dispose
 	};

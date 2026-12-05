@@ -183,8 +183,10 @@ Two halves talk to each other:
   so it stays on screen while pages change. It draws its own little machine
   (`world/machine.ts`, on a canvas of its own; on phones the lift's call panel,
   `world/lift-panel.ts`, both built on `world/rig.ts`), handles clicks and the keyboard, and
-  lays invisible links over the tower's names (`world/menu-links.ts`). It is always in full
-  view, and says MENU on split-flap tiles (`world/flap-tiles.ts`).
+  lays invisible links over the tower's names (`world/menu-links.ts`). It says MENU on
+  split-flap tiles (`world/flap-tiles.ts`). Out of use the gear machine slides part way off
+  the left edge, MENU still in view (`world/tuck.ts`); the phone panel stays in its corner,
+  and its tower rises where the page is, with no trip.
 - **The tower** belongs to each page's world (`scene/page-world/menu/`, exposed as
   `world.menu`). `world/session.ts` hands each new world to the trigger.
 

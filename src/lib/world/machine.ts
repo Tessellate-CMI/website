@@ -77,9 +77,11 @@ export function createMachine(canvas: HTMLCanvasElement): Actor {
 	}
 
 	// --- MENU, on flap tiles standing out of the base's front, centred along it.
+	let signFrom = 0;
 	{
 		const { holder, length } = flapWord(rig, 'MENU', SIGN.h, SIGN_W, SIGN.gap);
-		placeOnWall(holder, [(BASE * CELL - length) / 2, -CELL / 2], 2 * CELL + TILES.out);
+		signFrom = (BASE * CELL - length) / 2;
+		placeOnWall(holder, [signFrom, -CELL / 2], 2 * CELL + TILES.out);
 		scene.add(holder);
 	}
 
@@ -194,6 +196,8 @@ export function createMachine(canvas: HTMLCanvasElement): Actor {
 			rig.render(turn.toFixed(4));
 		},
 		hub: () => rig.toCanvas(at(SMALL_AT[0], PLANE + GEAR_TH / 2, SMALL_AT[1])),
+		// The sign's tiles' back left edge, the leftmost of them on screen.
+		shownFrom: () => rig.toCanvas(at(signFrom, 2 * CELL, 0)).x,
 		setHere() {
 			// It shows no page.
 		},

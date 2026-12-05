@@ -310,11 +310,16 @@ export type Actor = {
 	resize(ppu: number, dpr: number): { w: number; h: number };
 	/**
 	 * Draw it: the crank turned `turn` radians from rest (positive:
-	 * anticlockwise as seen); `pressed` while the menu is in use.
+	 * anticlockwise as seen); `pressed` for a moment as it is pressed.
 	 */
 	draw(pose: { turn: number; pressed: boolean }): void;
 	/** Where the drive leaves it for the world's tower, in the canvas's CSS pixels. */
 	hub(): { x: number; y: number };
+	/**
+	 * How far from its left edge (CSS pixels) it may be slid off the screen
+	 * out of use and still say MENU: where its sign starts. 0: never slid.
+	 */
+	shownFrom(): number;
 	/** The page now open (its index), for a machine that shows it. */
 	setHere(i: number): void;
 	dispose(): void;

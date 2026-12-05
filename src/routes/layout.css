@@ -647,14 +647,21 @@ main,
 }
 
 /* ---------------------------------------------------------------- the trigger */
-/* On the left edge, halfway down the screen, always in full view;
-   world/trigger.ts sizes it. Phones: the lift's call panel, in the
-   bottom-right corner (below). */
+/* On the left edge, halfway down the screen; world/trigger.ts sizes it.
+   Slid part way off the edge while not in use (as far as leaves MENU in
+   view), out when .trigger-out is set. Phones: the lift's call panel, in
+   the bottom-right corner (below), never slid. */
 #actor,
 #trigger {
 	position: fixed;
 	left: 6px;
 	top: calc(50% - var(--actor-h, 11rem) / 2);
+	transform: translateX(calc(-1 * var(--tuck, 0px)));
+	transition: transform 0.38s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+html.trigger-out #actor,
+html.trigger-out #trigger {
+	transform: none;
 }
 #actor {
 	z-index: 85;
@@ -817,6 +824,7 @@ html:not(.js) .s {
 		top: auto;
 		right: 4px;
 		bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+		transform: none;
 	}
 	/* Nothing may run past the screen's edge, or the browser zooms the page out. */
 	.foot .cols {

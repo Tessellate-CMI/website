@@ -100,12 +100,16 @@ export function planMenuHome(
 	view: View,
 	terrain: Terrain,
 	/** The page's blocks of text, in page pixels. */
-	keep: Box[]
+	keep: Box[],
+	/** Phones: the page's scroll to raise the covering tower at, if not its own place. */
+	riseAt: number | null = null
 ): MenuHome | null {
 	if (!options.menu) return null;
 	const labels = options.menu.labels.map((l) => l.toUpperCase());
 	const widest = Math.max(...labels.map(nameWidth));
 	let at = options.menu.at ?? 0;
+	if (options.menuFit && riseAt !== null)
+		return coveringTheScreen(view, labels.length, widest, riseAt / view.height);
 	// Phones (and the home page's portrait, and every page beside it at those
 	// widths): the bunker is built for the wide layout, so the tower stands
 	// half a screen down instead.

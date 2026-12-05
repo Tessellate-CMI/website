@@ -164,10 +164,25 @@ export function createMenu(deps: MenuDeps) {
 	};
 	kit.track({ dispose: clearRig });
 
+	/**
+	 * Phones: the lift comes to the page, not the page to the lift. The
+	 * covering tower is planned at the scroll the menu was last called at,
+	 * so it rises over the screen as it is, with no trip.
+	 */
+	let riseAt: number | null = null;
+
 	/** Work out where the menu lives. Run at each layout pass, before the floor is built. */
 	const place = () => {
-		home = planMenuHome(options, view, terrain, deps.text.keep);
+		home = planMenuHome(options, view, terrain, deps.text.keep, riseAt);
 		if (home?.pivot) camera.approach.pivot.copy(home.pivot);
+	};
+
+	/** Phones: plan and build the covering tower where the page is now, if it is not there. */
+	const comeHere = () => {
+		if (!options.menuFit || !home || Math.abs(window.scrollY - home.scroll) <= 1) return;
+		riseAt = Math.round(window.scrollY);
+		place();
+		build();
 	};
 
 	/** The camera as it will stand at the menu's place, for measuring what is in front. */
@@ -517,6 +532,7 @@ export function createMenu(deps: MenuDeps) {
 	const api: GridMenu = {
 		approach(quick = reduced) {
 			holdingLogo = true;
+			comeHere();
 			// Resolves when the trip is most of the way: the trigger is worked as
 			// the page slows, not after it has stopped.
 			const near = new Promise<void>((resolve) => (handOff = resolve));
@@ -526,6 +542,7 @@ export function createMenu(deps: MenuDeps) {
 		},
 		async open(quick = reduced) {
 			holdingLogo = true;
+			comeHere();
 			if (Math.abs(window.scrollY - (home?.scroll ?? 0)) > 1 && !trip) await api.approach(quick);
 			const p = plan();
 			if (!p) return { labels: [] };
