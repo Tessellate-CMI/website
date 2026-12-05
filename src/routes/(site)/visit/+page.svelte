@@ -24,7 +24,8 @@
 <Opening name="Visit" number={page.number} lede={page.lede} />
 
 {#each sections as section (section.id)}
-	<Section {section} station={!!STATIONS[section.id]}>
+	<!-- Follow, with no exhibit, stands on the right, where the floor is empty. -->
+	<Section {section} station={!!STATIONS[section.id]} right={section.id === 'follow'}>
 		{#if section.id === 'stalls'}
 			<div class="copy">
 				<p>
