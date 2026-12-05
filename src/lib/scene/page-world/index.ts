@@ -155,16 +155,9 @@ export function createPageWorld(
 		menu.build();
 	};
 
-	/** The canvas stays on the screen instead of scrolling with the page (iPhones). */
-	let fixedCanvas = false;
 	/** Fit everything to the canvas's size. */
 	const resize = () => {
 		({ width: view.width, height: view.height, over: view.over } = worldView(canvas));
-		fixedCanvas = getComputedStyle(canvas).position === 'fixed';
-		if (fixedCanvas) {
-			canvas.style.transform = '';
-			drawnAt = NaN;
-		}
 		const aspect = view.width / view.height;
 		// The opening's lettering: what a narrow window slides to keep in view.
 		const lettering = options.hero
@@ -226,8 +219,7 @@ export function createPageWorld(
 		// text instead of standing still behind it (a fixed canvas lagged a frame
 		// or two behind the browser's own scrolling, and the text slid off its
 		// boards). Each drawing puts it back where this camera sees it.
-		// (Not on iPhones, where the canvas stays on the screen: layout.css.)
-		if (scroll !== drawnAt && !fixedCanvas) {
+		if (scroll !== drawnAt) {
 			drawnAt = scroll;
 			canvas.style.transform = `translate3d(0, ${scroll}px, 0)`;
 		}

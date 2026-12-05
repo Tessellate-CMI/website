@@ -238,19 +238,6 @@ body {
 	height: calc(100vh + 2 * var(--over));
 	will-change: transform;
 }
-/* iPhones and iPads (every browser there is Safari underneath) show a new
-   drawing of the canvas before the move that goes with it, now and then by
-   five frames: the world jumped 30–60 px off its text for a frame, a dozen
-   times a scroll (recording, 2026-12-05). There the canvas stays on the screen
-   and only the drawing follows the scroll: the text may trail its board by a
-   few pixels in a quick flick, but nothing jumps. Nothing scrolls past its
-   edges, so it needs no reach. (The script reads this from the stylesheet.) */
-@supports (-webkit-touch-callout: none) {
-	#world {
-		--over: 0px;
-		position: fixed;
-	}
-}
 main,
 .foot {
 	position: relative;
