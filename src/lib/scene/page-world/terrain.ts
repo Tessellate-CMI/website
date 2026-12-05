@@ -32,6 +32,12 @@ import type { View } from './view.ts';
 
 export type Terrain = ReturnType<typeof createTerrain>;
 
+/** Seconds a cube takes to grow in once it comes into view, after a wait of up to GROW_WAIT. */
+export const GROW_TIME = 0.55;
+export const GROW_WAIT = 0.22;
+/** Seconds at most until a cube is nine tenths grown (easeOutBack passes 0.9 at 30%); after that it only settles. */
+export const GROW_SHOWS = GROW_WAIT + 0.3 * GROW_TIME;
+
 /** A cell's key in the maps below. */
 export const cellIndex = (i: number, j: number) => i * 4096 + j;
 
@@ -388,10 +394,11 @@ export function createTerrain(
 	/**
 	 * Grow in the cubes that have come into view (above `viewHeight` / 2 below
 	 * the camera's centre): all of them in a wave from the corner the first
-	 * time, after that each at its own moment.
+	 * time, after that each at its own moment. `ahead`: scene units below the
+	 * screen's foot to start them from instead (a quick scroll on a phone).
 	 */
-	const reveal = (now: number, cameraCenter: THREE.Vector3) => {
-		const bottom = -view.viewHeight / 2 + (firstReveal ? -CELL : CELL * 0.6);
+	const reveal = (now: number, cameraCenter: THREE.Vector3, ahead = 0) => {
+		const bottom = -view.viewHeight / 2 + (firstReveal ? -CELL : CELL * 0.6 - ahead);
 		pools().forEach((pool, n) => {
 			const set = pending[n];
 			if (!set) return;
@@ -403,8 +410,8 @@ export function createTerrain(
 				else {
 					const delay = firstReveal
 						? 0.1 + Math.hypot(c.x, c.y, c.z) * 0.004
-						: hash(c.x, c.y + c.z, 4) * 0.22;
-					pool.animate(i, 1, now + delay, 0.55);
+						: hash(c.x, c.y + c.z, 4) * GROW_WAIT;
+					pool.animate(i, 1, now + delay, GROW_TIME);
 				}
 			}
 		});

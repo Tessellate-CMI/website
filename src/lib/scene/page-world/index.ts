@@ -37,7 +37,7 @@ import { createLogoMotion, setSun } from './logo-motion.ts';
 import { createMenu } from './menu/menu.ts';
 import { createRoom } from './room.ts';
 import { createStations } from './stations.ts';
-import { createTerrain } from './terrain.ts';
+import { GROW_SHOWS, createTerrain } from './terrain.ts';
 import type { Box, Layout, PageWorldHandle, PageWorldOptions } from './types.ts';
 import { View } from './view.ts';
 
@@ -85,6 +85,14 @@ export function createPageWorld(
 	/** The next frame asked for (0: none), and when the page was last scrolled or touched. */
 	let frame = 0;
 	let lastTouch = 0;
+	/**
+	 * On a touch screen, how fast the page is scrolling down (CSS px a second,
+	 * rising at once and settling over about a quarter second), and the scroll
+	 * it was last drawn at.
+	 */
+	const touchScroll = matchMedia('(pointer: coarse)').matches;
+	let scrollSpeed = 0;
+	let lastScroll = NaN;
 
 	// --- The world's parts (their order is the order they are added in) ---
 	const started = performance.now();
@@ -225,7 +233,20 @@ export function createPageWorld(
 		}
 		zoom.value = camera.unitsPerDrawnPixel() / renderer.getPixelRatio();
 
-		if (!menu.isUp()) terrain.reveal(t, camera.center);
+		// A flick on a phone carries the floor up the screen faster than its
+		// cubes can grow in: they grew in a band of holes a third of the screen tall
+		// (iPhone recording, 2026-12-05). The quicker the scroll, the further
+		// below the screen they start, so no more than the foot of the screen
+		// (an eighth of it) shows them growing, as a slow scroll or a desktop does.
+		if (touchScroll) {
+			const down = Number.isNaN(lastScroll) || dt === 0 ? 0 : Math.max(0, scroll - lastScroll) / dt;
+			scrollSpeed = Math.max(down, scrollSpeed * Math.exp(-dt / 0.25));
+		}
+		lastScroll = scroll;
+		const ahead =
+			Math.min(view.height, Math.max(0, scrollSpeed * GROW_SHOWS - view.height / 8)) *
+			view.unitsPerPixel;
+		if (!menu.isUp()) terrain.reveal(t, camera.center, ahead);
 		let moving = terrain.update(t);
 		moving = menu.update(t, tripping) || moving;
 		logoMotion?.update(dt, t, menu.holdsLogo());
