@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { textGeometry } from '../../geometry.ts';
 import { CELL, COS_E, SIN_E, Z_ON_SCREEN } from '../../iso.ts';
-import { HERO_WIDTH, SCREEN_RIGHT_V, SCREEN_UP_V, STAND } from '../constants.ts';
+import { GALLERY_OUT, HERO_WIDTH, SCREEN_RIGHT_V, SCREEN_UP_V, STAND } from '../constants.ts';
 import { portraitOf } from '../portrait.ts';
 import type { Terrain } from '../terrain.ts';
 import type { Box, PageWorldOptions } from '../types.ts';
@@ -46,6 +46,8 @@ export type MenuHome = {
 	/** How far the view closes in on the tower as it rises (1: not at all), about `pivot`. */
 	zoom: number;
 	pivot?: THREE.Vector3;
+	/** The tower is taller than the screen: scroll so its names stand centred instead (see the menu's build). */
+	centreNames?: boolean;
 };
 
 /** The height of a capital H in the title lettering at scale 1. */
@@ -73,6 +75,13 @@ function nameWidth(text: string) {
 	g.dispose();
 	return w;
 }
+
+/**
+ * The nearest cell (j) to the right-hand wall a tower on a dais may fill: a
+ * cell clear of the pipes along the wall. Grown on a half-width window, the
+ * tower ran into the wall, the pipes crossing its last names.
+ */
+const WALL_CLEAR = Math.ceil((GALLERY_OUT + 1) / CELL) + 1;
 
 /** A box from cell corners and heights. */
 const cellBox = (i0: number, i1: number, j0: number, j1: number, z0: number, z1: number) =>
@@ -152,14 +161,18 @@ function inTheBunker(
 	);
 	const left = options.menu!.origin().x + 70;
 	const margin = 28;
-	const zoom = Math.max(
-		1,
-		Math.min(
-			unitsPerPixel / (HERO_WIDTH / 1920),
-			(width - margin - left) / (drawn.x1 - drawn.x0),
-			(height - 2 * margin) / (drawn.y1 - drawn.y0)
-		)
+	const fit = Math.min(
+		(width - margin - left) / (drawn.x1 - drawn.x0),
+		(height - 2 * margin) / (drawn.y1 - drawn.y0)
 	);
+	// In a short window (a wide laptop screen, say) the tower is taller than
+	// the screen. It keeps its size (drawn smaller, it looked lost), and the
+	// page stops short so the names stand centred top to bottom, its foot
+	// running off the bottom: standing on its foot it ran off the top, the
+	// first names with it. (Where the names are drawn is only known once
+	// they are built: see the menu's build.)
+	if (fit < 1) return { plan, scroll, zoom: 1, centreNames: true };
+	const zoom = Math.max(1, Math.min(unitsPerPixel / (HERO_WIDTH / 1920), fit));
 	if (zoom <= 1.02) return { plan, scroll, zoom: 1 };
 	// The point that stays put on screen (see camera.ts): the one that takes
 	// the tower's middle to the middle of that room.
@@ -260,8 +273,8 @@ function onADais(
 	const wantX = origin.x + Math.max(140, 3 * cellPx) + gearOut + depth * cellPx;
 	const wantY = origin.y + 0.15 * cubePx;
 	const spot = view.groundUnder(wantX, wantY, scroll);
-	const ci = Math.round(spot.x / CELL);
-	const cj = Math.round(-spot.y / CELL);
+	let ci = Math.round(spot.x / CELL);
+	let cj = Math.round(-spot.y / CELL);
 
 	// A narrower window draws the world smaller, and the names with it: on
 	// half a 1920 px screen they were half the size and hard to read. The
@@ -274,13 +287,23 @@ function onADais(
 	// margin below.
 	const tallOf = (g: number) => Math.ceil(1 + (rows * ROW * g) / CELL + 0.5);
 	const fits = (g: number) => {
+		if (cj - faceOf(g) < WALL_CLEAR || ci - depth < WALL_CLEAR) return false;
 		const drawn = view.pageBox(cellBox(ci - depth, ci, cj - faceOf(g), cj, 0, tallOf(g) * CELL));
 		return drawn.x1 <= width - 24 && drawn.y1 - drawn.y0 <= height - 96;
 	};
 	let g = Math.max(1, unitsPerPixel / (HERO_WIDTH / 1920));
 	while (g > 1 && !fits(g)) g = Math.max(1, g - 0.05);
+	// Where even that size will not fit (half a laptop screen: the tower ran
+	// off the right edge, GALLERY's last letter with it), it steps left, up to
+	// two cells into the floor before the trigger (the scroll still centres
+	// it, so its gear stays low on the screen, under the trigger), and then is
+	// set smaller, down to 3/4 of that size.
+	for (let n = 0; n < 2 && !fits(g); n++) ci--;
+	while (g > 0.75 && !fits(g)) g = Math.max(0.75, g - 0.05);
 	const faceCells = faceOf(g);
 	const tall = tallOf(g);
+	// Even at its least it reaches the wall: it stands that much further from it.
+	cj = Math.max(cj, faceCells + WALL_CLEAR);
 	const gearCells = Math.ceil((2 * GEAR.pitchRadius + 2) / CELL);
 
 	// Where the dais would be drawn behind a board of text (the page's

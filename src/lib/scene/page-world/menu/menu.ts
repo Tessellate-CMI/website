@@ -193,6 +193,30 @@ export function createMenu(deps: MenuDeps) {
 			terrain
 		);
 
+	/**
+	 * A tower taller than the screen: the page stops short of its foot, so
+	 * that the names, as drawn with the tower up, stand centred top to bottom.
+	 */
+	const centreNames = (h: MenuHome, t: BuiltTower) => {
+		if (!t.names.length) return;
+		const z = riser.position.z;
+		riser.position.z = 0;
+		riser.updateMatrixWorld(true);
+		// Name by name: one box round them all would reach the top row's
+		// height at the longest name's end, above anything drawn there.
+		let y0 = Infinity;
+		let y1 = -Infinity;
+		for (const n of t.names) {
+			const drawn = view.pageBox(new THREE.Box3().setFromObject(n.holder));
+			y0 = Math.min(y0, drawn.y0);
+			y1 = Math.max(y1, drawn.y1);
+		}
+		riser.position.z = z;
+		riser.updateMatrixWorld(true);
+		const mid = Math.round((y0 + y1) / 2 - view.height / 2);
+		h.scroll = Math.max(0, Math.min(h.scroll, mid));
+	};
+
 	/** Build the tower, its rack, names and gear, at rest. Run after the floor. */
 	const build = () => {
 		pool.clear();
@@ -212,6 +236,7 @@ export function createMenu(deps: MenuDeps) {
 			options.menu.nameTone,
 			home.scroll
 		);
+		if (home.centreNames) centreNames(home, tower);
 		if (p.bunker) {
 			bunker = buildBunker(kit, parts, rig, world, terrain, stand, keepShown, p, towerHeight);
 			downs = bunker.downs;
