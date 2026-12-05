@@ -124,8 +124,13 @@ export type PageWorldOptions = {
 
 /** Where things stand on the page, measured from its markup (see world/setup.ts). */
 export type Layout = {
-	/** Where each station stands, in page pixels at scroll 0. */
-	spots: { x: number; y: number }[];
+	/**
+	 * Where each station stands, in page pixels at scroll 0. `above`: how far
+	 * down the page its base may reach (its front corner), when its section's
+	 * 3D heading stands under it (one column): the station moves up the
+	 * screen to keep its base off the heading.
+	 */
+	spots: { x: number; y: number; above?: number }[];
 	/** Where each 3D heading's first letter stands. */
 	headings?: { x: number; y: number }[];
 	/** Blocks of text the floor's stacks keep out of. */

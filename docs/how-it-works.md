@@ -60,13 +60,13 @@ routes/(site)/about/+page.svelte
 **The markup tells the world where things are.** `world/setup.ts` measures these
 elements on every layout pass:
 
-| Marker                    | Meaning                                                             |
-| ------------------------- | ------------------------------------------------------------------- |
-| `[data-keep]`             | A block of text: the floor keeps clear of it, a board stands behind |
-| `[data-head="WORD"]`      | A heading to build in 3D                                            |
-| `.head-spot` (after it)   | Keeps the room the 3D word stands in (sized by the world)           |
-| `[data-station]`          | Where a section's exhibit stands                                    |
-| `footer`, `footer .panel` | The foot of the page keeps clear; the footer gets a board           |
+| Marker                    | Meaning                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `[data-keep]`             | A block of text: the floor keeps clear of it, a board stands behind                                         |
+| `[data-head="WORD"]`      | A heading to build in 3D                                                                                    |
+| `.head-spot` (after it)   | Keeps the room the 3D word stands in (sized by the world)                                                   |
+| `[data-station]`          | Where a section's exhibit stands (in one column, its base stops short of its section's 3D heading below it) |
+| `footer`, `footer .panel` | The foot of the page keeps clear; the footer gets a board                                                   |
 
 `Section.svelte` and `Opening.svelte` already carry these markers, so a page built from
 them needs no extra work.

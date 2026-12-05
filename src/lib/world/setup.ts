@@ -34,6 +34,8 @@ export type WorldSpec = {
 
 /** How far a board reaches past its text on phones, in pixels: layout.css's phone margins are this plus the gap left of a board. */
 const PHONE_PAD = 12;
+/** How far above a 3D heading an exhibit's base stops, in pixels (one column). */
+const HEAD_CLEAR = 10;
 
 const $$ = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
 
@@ -158,7 +160,13 @@ export async function buildWorld(
 			boards,
 			spots: $$('[data-station]').map((el) => {
 				const r = rect(el);
-				return { x: r.left + r.width / 2, y: r.top + y + r.height * 0.78 };
+				const spot = { x: r.left + r.width / 2, y: r.top + y + r.height * 0.78 };
+				// One column (narrow windows): the section's 3D heading stands under
+				// its exhibit, and the exhibit's base must stop short of it.
+				const head = el.closest('section')?.querySelector('.head-spot');
+				const below = head && rect(head);
+				if (!below || below.top < r.bottom) return spot;
+				return { ...spot, above: below.top + y - HEAD_CLEAR };
 			}),
 			headings: spacers.map((sp, n) => {
 				const r = rect(sp);

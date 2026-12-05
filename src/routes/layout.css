@@ -814,10 +814,12 @@ html:not(.js) .s {
 	.photos li:nth-child(2n) {
 		translate: 0 var(--step);
 	}
+	/* One column: the exhibit stands over its section's 3D heading, its base
+	   kept clear of the letters (world/setup.ts), so it needs the room. */
 	.s .spot,
 	.s:nth-of-type(odd) .spot {
 		order: -1;
-		min-height: 15rem;
+		min-height: 30rem;
 	}
 	.opening .lead {
 		max-width: none;
@@ -861,9 +863,12 @@ html:not(.js) .s {
 		padding: 2.5rem var(--gutter) 3rem var(--left);
 		gap: 1.25rem;
 	}
+	/* The world is drawn to the screen's width here (84 scene units across),
+	   so an exhibit and its base, wider than the screen, take a share of it:
+	   room for both between the board above and the heading under it. */
 	.s .spot,
 	.s:nth-of-type(odd) .spot {
-		min-height: 19rem;
+		min-height: max(19rem, 86vw);
 	}
 	.text .copy {
 		font-size: 1.02rem;

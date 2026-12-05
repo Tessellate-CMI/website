@@ -13,7 +13,7 @@ import { SCREEN_UP_V, STATION_EDGE, STATION_FOOT } from './constants.ts';
 import { buildFallbackExhibit, type Spinner } from './fallback-exhibits.ts';
 import type { Kit } from './kit.ts';
 import type { Terrain } from './terrain.ts';
-import type { PageWorldOptions, StationKind, Tee } from './types.ts';
+import type { Layout, PageWorldOptions, StationKind, Tee } from './types.ts';
 import type { View } from './view.ts';
 
 export type Stations = ReturnType<typeof createStations>;
@@ -199,14 +199,45 @@ export function createStations(
 		rules.fronts.push({ i, j, r: reach });
 	};
 
+	/** How far down the page (pixels at scroll 0) the base of a station at floor point p reaches. */
+	const baseFoot = (p: THREE.Vector3, f: number) => {
+		const i = Math.floor(p.x / CELL);
+		const j = Math.floor(-p.y / CELL);
+		// Its front corner, on the floor: the cell nearest the viewer's far corner.
+		const half = (baseCells(f) - 1) / 2;
+		return view.pagePoint((i + half + 1) * CELL, -(j + half + 1) * CELL, 0).y;
+	};
+
+	/**
+	 * The floor point station s stands on for its spot: moved up the screen,
+	 * if need be, so its base stops short of `spot.above` (its section's 3D
+	 * heading, under it on phones: the base is wider than the screen there,
+	 * and its front corner had run over the heading and buried its letters).
+	 */
+	const pointFor = (s: Station, spot: Layout['spots'][number], f: number) => {
+		const x = spot.x + keepOnScreen(s, spot.x, f);
+		let p = view.floorPoint(x, spot.y);
+		if (spot.above === undefined) return p;
+		const over = baseFoot(p, f) - spot.above;
+		if (over <= 0) return p;
+		p = view.floorPoint(x, spot.y - over);
+		// The base stands on whole cells: step on up a cell at a time (straight
+		// up the screen) until it is clear.
+		for (let n = 0; n < 4 && baseFoot(p, f) > spot.above; n++) {
+			p.x -= CELL;
+			p.y += CELL;
+		}
+		return p;
+	};
+
 	/** Stand each station at its spot (page pixels at scroll 0). Run at every layout pass. */
-	const place = (spots: { x: number; y: number }[]) => {
+	const place = (spots: Layout['spots']) => {
 		const f = view.growth(options.grow?.stations ?? 1.6);
 		for (const s of stations) s.group.scale.setScalar(f);
 		spots.forEach((spot, n) => {
 			const s = stations[n];
 			if (!s) return;
-			standAt(s, view.floorPoint(spot.x + keepOnScreen(s, spot.x, f), spot.y), f);
+			standAt(s, pointFor(s, spot, f), f);
 		});
 	};
 
