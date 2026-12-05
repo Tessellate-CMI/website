@@ -62,7 +62,7 @@ export function createLogoMotion(
 		const rect = canvas.getBoundingClientRect();
 		const p = camera.underPixel(
 			pointer.x - rect.left,
-			pointer.y - rect.top - view.over,
+			pointer.y - rect.top - view.over + view.lean,
 			LOGO_HOVER
 		);
 		const dx = p.x - logo.position.x - stand.group.position.x;

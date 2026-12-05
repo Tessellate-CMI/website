@@ -87,11 +87,13 @@ export function createPageWorld(
 	let lastTouch = 0;
 	/**
 	 * On a touch screen, how fast the page is scrolling down (CSS px a second,
-	 * rising at once and settling over about a quarter second), and the scroll
-	 * it was last drawn at.
+	 * rising at once and settling over about a quarter second), its velocity
+	 * either way (smoothed over a tenth of a second), and the scroll it was
+	 * last drawn at.
 	 */
 	const touchScroll = matchMedia('(pointer: coarse)').matches;
 	let scrollSpeed = 0;
+	let scrollVelocity = 0;
 	let lastScroll = NaN;
 
 	// --- The world's parts (their order is the order they are added in) ---
@@ -214,14 +216,31 @@ export function createPageWorld(
 		// The page's trip to the menu scrolls it; the camera follows the scroll.
 		const tripping = menu.travel(t);
 		const scroll = window.scrollY;
+		const step = Number.isNaN(lastScroll) || dt === 0 ? 0 : (scroll - lastScroll) / dt;
+		lastScroll = scroll;
+		if (touchScroll) {
+			scrollSpeed = Math.max(Math.max(0, step), scrollSpeed * Math.exp(-dt / 0.25));
+			scrollVelocity += (step - scrollVelocity) * (1 - Math.exp(-dt / 0.1));
+			// An iPhone can scroll the page for ten frames before the next drawing
+			// moves the canvas down after it, so in a flick the canvas's foot came
+			// up the screen with plain background below it, up to 90 px (iPhone
+			// recordings, 2026-12-05). Scrolling, the canvas leans its spare reach
+			// the way the page goes, up to twice as far ahead; at a few px a frame,
+			// as a sudden move could itself be shown out of step with its drawing.
+			const want = view.over * Math.max(-1, Math.min(1, scrollVelocity / 500));
+			const most = 360 * dt;
+			view.lean = Math.round(view.lean + Math.max(-most, Math.min(most, want - view.lean)));
+			camera.setLean(view.lean);
+		}
 		camera.place(scroll);
 		// The canvas scrolls with the page, so between drawings it moves with the
 		// text instead of standing still behind it (a fixed canvas lagged a frame
 		// or two behind the browser's own scrolling, and the text slid off its
 		// boards). Each drawing puts it back where this camera sees it.
-		if (scroll !== drawnAt) {
-			drawnAt = scroll;
-			canvas.style.transform = `translate3d(0, ${scroll}px, 0)`;
+		const at = scroll + view.lean;
+		if (at !== drawnAt) {
+			drawnAt = at;
+			canvas.style.transform = `translate3d(0, ${at}px, 0)`;
 		}
 		zoom.value = camera.unitsPerDrawnPixel() / renderer.getPixelRatio();
 
@@ -230,16 +249,12 @@ export function createPageWorld(
 		// (iPhone recording, 2026-12-05). The quicker the scroll, the further
 		// below the screen they start, so no more than the foot of the screen
 		// (an eighth of it) shows them growing, as a slow scroll or a desktop does.
-		if (touchScroll) {
-			const down = Number.isNaN(lastScroll) || dt === 0 ? 0 : Math.max(0, scroll - lastScroll) / dt;
-			scrollSpeed = Math.max(down, scrollSpeed * Math.exp(-dt / 0.25));
-		}
-		lastScroll = scroll;
 		const ahead =
 			Math.min(view.height, Math.max(0, scrollSpeed * GROW_SHOWS - view.height / 8)) *
 			view.unitsPerPixel;
 		if (!menu.isUp()) terrain.reveal(t, camera.center, ahead);
-		let moving = terrain.update(t);
+		// (Still settling the canvas's lean after a scroll.)
+		let moving = terrain.update(t) || view.lean !== 0;
 		moving = menu.update(t, tripping) || moving;
 		logoMotion?.update(dt, t, menu.holdsLogo());
 		easeFamilies(dt);

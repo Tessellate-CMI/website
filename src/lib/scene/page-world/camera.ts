@@ -41,6 +41,8 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 	let viewUpp = 1;
 	/** The outlines' width against the 0.8 CSS px they were tuned at (see setOutline). */
 	let outline = 1;
+	/** CSS px the canvas's reach is shifted down the page by (see setLean). */
+	let lean = 0;
 
 	/** Size the camera's view for the approach's zoom (and the outlines with it). */
 	const frame = () => {
@@ -50,9 +52,10 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 		camera.left = -viewWidth / 2 / approach.zoom;
 		camera.right = viewWidth / 2 / approach.zoom;
 		viewUpp = view.unitsPerPixel / approach.zoom;
-		// The canvas reaches `over` past the screen at the top and bottom.
-		camera.top = (view.height / 2 + view.over) * viewUpp;
-		camera.bottom = -camera.top;
+		// The canvas reaches `over` past the screen at the top and bottom, less
+		// and more by `lean`.
+		camera.top = (view.height / 2 + view.over - lean) * viewUpp;
+		camera.bottom = -(view.height / 2 + view.over + lean) * viewUpp;
 		camera.updateProjectionMatrix();
 		kit.hull.uniforms.uWidth.value = viewUpp * 0.8 * outline;
 		kit.logoHull.uniforms.uWidth.value = (viewUpp * 0.8 * outline) / LOGO_SCALE;
@@ -139,6 +142,17 @@ export function createCamera(view: View, kit: Kit, shadowMapSize: number) {
 		setOutline(scale: number) {
 			if (scale === outline) return;
 			outline = scale;
+			approach.drawnAt = 0;
+		},
+		/**
+		 * Shift the canvas's reach `px` CSS px down the page (up, if negative),
+		 * no more than `over`: the picture on the screen stays the same while
+		 * the canvas, moved down by as much, reaches further below it. Takes
+		 * effect at the next place().
+		 */
+		setLean(px: number) {
+			if (px === lean) return;
+			lean = px;
 			approach.drawnAt = 0;
 		}
 	};

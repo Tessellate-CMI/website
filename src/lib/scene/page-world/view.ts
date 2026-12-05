@@ -18,6 +18,8 @@ export class View {
 	height = 1;
 	/** How far the canvas reaches past the screen's top and bottom (see frame.ts). */
 	over = 0;
+	/** How far that reach is shifted down the page while a phone scrolls (camera's setLean). */
+	lean = 0;
 	/** Scene units per CSS pixel, at the page's own scale. */
 	unitsPerPixel = 1;
 	/** Scene units up the view. */
