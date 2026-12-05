@@ -22,6 +22,7 @@
 
 import * as THREE from 'three';
 import { stillness } from '../stillness.ts';
+import { trueLimits } from '../true-limits.ts';
 import { worldView } from '../frame.ts';
 import { CELL, LIGHT_DIR, SIN_E, palette } from '../iso.ts';
 import { clock, easeFamilies, inkScale, inkScaleFor, sun, zoom } from '../materials.ts';
@@ -51,6 +52,7 @@ export function createPageWorld(
 	// --- The renderer and the scene ---
 	// (The drawing buffer is kept between frames, so a frame can draw only the
 	// part of the picture that changed: see stillness.ts.)
+	trueLimits(canvas);
 	const renderer = new THREE.WebGLRenderer({
 		canvas,
 		antialias: true,

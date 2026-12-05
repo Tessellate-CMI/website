@@ -52,19 +52,20 @@ Two rules for the whole folder:
 
 ## Shared building blocks
 
-| File           | What it does                                                                 |
-| -------------- | ---------------------------------------------------------------------------- |
-| `iso.ts`       | The camera's angle, the palette, `CELL`, noise and hash                      |
-| `materials.ts` | Entry for `materials/` (below)                                               |
-| `cubes.ts`     | `CubeField`: thousands of cubes in one draw call, each able to grow in       |
-| `geometry.ts`  | Extruded lettering (from `data/glyphs.json`) and the logo (`data/logo.json`) |
-| `edges.ts`     | Fast crease lines and vertex merging                                         |
-| `factory.ts`   | Pipes, vats, tanks, a hopper, a control panel                                |
-| `clockwork.ts` | The countdown clock (from `assets/models/clock.glb`) and gear geometry       |
-| `campus.ts`    | The campus plan used by the campus stand-in                                  |
-| `stillness.ts` | Draws only what changed since the last frame                                 |
-| `frame.ts`     | The canvas's size, and how far it reaches past the screen                    |
-| `exhibits.ts`  | Entry for `exhibits/` (below)                                                |
+| File             | What it does                                                                 |
+| ---------------- | ---------------------------------------------------------------------------- |
+| `iso.ts`         | The camera's angle, the palette, `CELL`, noise and hash                      |
+| `materials.ts`   | Entry for `materials/` (below)                                               |
+| `cubes.ts`       | `CubeField`: thousands of cubes in one draw call, each able to grow in       |
+| `geometry.ts`    | Extruded lettering (from `data/glyphs.json`) and the logo (`data/logo.json`) |
+| `edges.ts`       | Fast crease lines and vertex merging                                         |
+| `factory.ts`     | Pipes, vats, tanks, a hopper, a control panel                                |
+| `clockwork.ts`   | The countdown clock (from `assets/models/clock.glb`) and gear geometry       |
+| `campus.ts`      | The campus plan used by the campus stand-in                                  |
+| `stillness.ts`   | Draws only what changed since the last frame                                 |
+| `frame.ts`       | The canvas's size, and how far it reaches past the screen                    |
+| `true-limits.ts` | Ignores WebGL limits a privacy add-on reports below WebGL 2's minimum        |
+| `exhibits.ts`    | Entry for `exhibits/` (below)                                                |
 
 ### `materials/`
 

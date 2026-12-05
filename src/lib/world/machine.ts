@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { CubeField } from '#lib/scene/cubes.ts';
 import { edgesGeometry } from '#lib/scene/edges.ts';
+import { trueLimits } from '#lib/scene/true-limits.ts';
 import { hullGeometry } from '#lib/scene/geometry.ts';
 import { CELL, SCREEN_RIGHT, SCREEN_UP, VIEW_DIR, palette, pinkRamp } from '#lib/scene/iso.ts';
 import {
@@ -87,6 +88,7 @@ export type Machine = {
 };
 
 export function createMachine(canvas: HTMLCanvasElement): Machine {
+	trueLimits(canvas);
 	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 	renderer.setClearColor(0x000000, 0);
 	renderer.shadowMap.enabled = true;
