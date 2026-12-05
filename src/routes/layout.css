@@ -346,11 +346,16 @@ main,
 	white-space: nowrap;
 }
 
-/* About: the team (and the credits). */
+/* About: the team, a list per group. */
+.team-group {
+	margin: 2rem 0 0;
+	font-weight: inherit;
+}
 .team {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	margin: 1.6rem 0 0;
+	column-gap: 1.2rem;
+	margin: 0.6rem 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -363,6 +368,11 @@ main,
 }
 .team .h3 {
 	font-size: 1.05rem;
+}
+.team .email {
+	justify-self: start;
+	font-size: 0.85rem;
+	overflow-wrap: break-word;
 }
 
 /* Events: each category's events. */

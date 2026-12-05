@@ -23,7 +23,7 @@
 //
 // Wording is from the 2027 pitch deck. Nothing that is not in the deck (prices,
 // names, an email address) is shown until it is confirmed: add it here when it
-// is. The dates (23 to 26 January 2027) and the timetable were confirmed by the
+// is. The team on the About page was given by the organisers in December 2026. The dates (23 to 26 January 2027) and the timetable were confirmed by the
 // organisers in December 2026; they are in schedule.ts.
 
 import type { FestEvent } from './events';
@@ -60,7 +60,7 @@ export const pages = {
 				head: 'WHAT’S ON',
 				title: 'What’s on',
 				body: [
-					'Nineteen events across four days, including talks on cutting-edge research, fun, timed contests, board games and GeoGuessr, CMI versus IMSc sports competitions, concerts and short films, with a DJ night!'
+					'Nineteen events across four days, including talks on cutting-edge research, fun, timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, concerts and short films, with a DJ night!'
 				],
 				link: { label: 'All Events →', href: '/events', button: true }
 			},
@@ -117,17 +117,52 @@ export const pages = {
 				link: { label: 'Want to help? Get in touch →', href: '/visit' }
 			}
 		] satisfies Section[],
-		// The team, listed under "The team" once the names are confirmed, e.g.
-		// { name: 'Full Name', role: 'Design' }. Empty, no list shows.
-		team: [] as { name: string; role: string }[],
-		// "Contributions by", a section after the team: the people who made the
-		// fest and this site, e.g. { name: 'Full Name', role: 'Website' } (role
-		// optional). Empty, it says "Names to come."
-		credits: {
-			head: 'CREDITS',
-			title: 'Contributions by',
-			people: [] as { name: string; role?: string }[]
-		}
+		// The team, listed under "The team", a group at a time. A person's
+		// `role` is optional; `site`, optional, links their name.
+		team: [
+			{
+				title: 'Organising committee',
+				people: [
+					{ name: 'Rhyin Mandal', email: 'rhyinm.ug2025@cmi.ac.in' },
+					{ name: 'Dhruv Patil', email: 'dhruvmp.mcs2025@cmi.ac.in' },
+					{ name: 'Om Chaudhari', email: 'omchaudhari.ug2024@cmi.ac.in' },
+					{ name: 'Chiraayu Sneha Nanda', email: 'chiraayusn.ug2025@cmi.ac.in' }
+				]
+			},
+			{
+				title: 'Design team',
+				people: [
+					{ name: 'Lilian', email: 'lilian@lunalgia.me', site: 'https://lunalgia.me' },
+					{ name: 'Darshan', email: 'darshank.ug2025@cmi.ac.in' },
+					{ name: 'Shameek Dalal', email: 'shameekd.ug2026@cmi.ac.in' }
+				]
+			},
+			{
+				title: 'Heads',
+				people: [
+					{ name: 'Rhyin Mandal', role: 'Tessellate', email: 'rhyinm.ug2025@cmi.ac.in' },
+					{ name: 'Dhruv Patil', role: 'Sponsorship', email: 'dhruvmp.mcs2025@cmi.ac.in' },
+					{
+						name: 'Chiraayu Sneha Nanda',
+						role: 'Board Game Convention',
+						email: 'chiraayusn.ug2025@cmi.ac.in'
+					},
+					{ name: 'Om Chaudhari', role: 'Events', email: 'omchaudhari.ug2024@cmi.ac.in' },
+					{ name: 'Arnav Nanal', role: 'Chess', email: 'arnavnh.ug2026@cmi.ac.in' },
+					{ name: 'Sania Rawat', role: 'Poker', email: 'saniar.mds2025@cmi.ac.in' },
+					{ name: 'Piyush Kumar Jha', role: 'Integration Bee', email: 'piyushj.ug2024@cmi.ac.in' },
+					{
+						name: 'Mandar Prashant Ajinthekar',
+						role: 'Merchandising',
+						email: 'mandarpa.ug2024@cmi.ac.in'
+					},
+					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr' }
+				]
+			}
+		] as {
+			title: string;
+			people: { name: string; role?: string; email?: string; site?: string }[];
+		}[]
 	},
 
 	events: {

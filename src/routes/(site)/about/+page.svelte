@@ -2,7 +2,7 @@
 	import Opening from '#lib/components/Opening.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import World from '#lib/components/World.svelte';
-	import { pages, type Section as SectionData } from '#lib/content/pages.ts';
+	import { pages } from '#lib/content/pages.ts';
 	import { site } from '#lib/content/site.ts';
 	import type { StationKind } from '#lib/scene/page-world.ts';
 
@@ -15,13 +15,6 @@
 		team: 'team'
 	};
 	const stations = about.sections.flatMap((s) => STATIONS[s.id] ?? []);
-	// Contributions by: a section after the team.
-	const credits = about.credits;
-	const creditsSection = {
-		id: 'credits',
-		head: credits.head,
-		title: credits.title
-	} satisfies SectionData;
 </script>
 
 <svelte:head>
@@ -32,31 +25,35 @@
 
 {#each about.sections as section (section.id)}
 	<Section {section} station={!!STATIONS[section.id]}>
-		{#if section.id === 'team' && about.team.length}
-			<ul class="team">
-				{#each about.team as member (member.name)}
-					<li>
-						<span class="h3">{member.name}</span><span class="label muted">{member.role}</span>
-					</li>
-				{/each}
-			</ul>
+		{#if section.id === 'team'}
+			{#each about.team as group (group.title)}
+				<h3 class="label team-group">{group.title}</h3>
+				<ul class="team">
+					{#each group.people as person (person.name)}
+						<li>
+							{#if person.site}
+								<a class="h3 ul" href={person.site} rel="noopener">{person.name}</a>
+							{:else}
+								<span class="h3">{person.name}</span>
+							{/if}
+							{#if person.role}<span class="label muted">{person.role} head</span>{/if}
+							{#if person.site}
+								<a class="email ul" href={person.site} rel="noopener"
+									>{new URL(person.site).host} ↗</a
+								>
+							{/if}
+							{#if person.email}
+								<!-- In a narrow column it breaks after the @ rather than anywhere. -->
+								<a class="email ul muted" href="mailto:{person.email}"
+									>{person.email.split('@')[0]}@<wbr />{person.email.split('@')[1]}</a
+								>
+							{/if}
+						</li>
+					{/each}
+				</ul>
+			{/each}
 		{/if}
 	</Section>
 {/each}
-
-<Section section={creditsSection}>
-	{#if credits.people.length}
-		<ul class="team">
-			{#each credits.people as person (person.name)}
-				<li>
-					<span class="h3">{person.name}</span>
-					{#if person.role}<span class="label muted">{person.role}</span>{/if}
-				</li>
-			{/each}
-		</ul>
-	{:else}
-		<p class="copy">Names to come.</p>
-	{/if}
-</Section>
 
 <World title="ABOUT" {stations} />

@@ -26,6 +26,7 @@ export type Slot = {
 };
 
 export const schedule: Slot[] = [
+	{ date: '2027-01-23', from: '10:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-23', from: '10:00', to: '13:00', event: 'fermithon' },
 	{ date: '2027-01-23', from: '14:30', to: '17:30', event: 'integration-bee', part: 'Prelims' },
 	{
@@ -37,6 +38,7 @@ export const schedule: Slot[] = [
 	},
 
 	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'cube-open', part: 'Part 1' },
+	{ date: '2027-01-24', from: '10:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'integration-bee', part: 'Finals' },
 	{ date: '2027-01-24', from: '13:30', to: '16:30', event: 'cube-open', part: 'Part 2' },
 	{ date: '2027-01-24', from: '19:30', to: '21:30', event: 'geoguessr' },

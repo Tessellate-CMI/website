@@ -44,8 +44,7 @@ export function buildFallbackExhibit(
 		case 'bigfour':
 			things.integral(at(g, -8, 8), 18);
 			things.lectern(at(g, 8, 8));
-			things.rubik(at(g, -8, -8));
-			things.rook(at(g, 8, -8));
+			things.rook(at(g, 0, -8));
 			return;
 		// Home: a bit of everything else.
 		case 'whatson':

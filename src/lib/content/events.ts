@@ -27,12 +27,6 @@ export const events: FestEvent[] = [
 			'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.'
 	},
 	{
-		slug: 'cube-open',
-		title: 'CMI Cube Open',
-		category: 'Signature',
-		description: 'A WCA-affiliated cubing tournament hosted by CMI, and one of our largest events.'
-	},
-	{
 		slug: 'chess',
 		title: 'CMI Chess Tournament',
 		category: 'Signature',
@@ -44,6 +38,12 @@ export const events: FestEvent[] = [
 		title: 'Fermithon',
 		category: 'Contests',
 		description: 'A competition on solving bizarre estimation problems.'
+	},
+	{
+		slug: 'cube-open',
+		title: 'CMI Cube Open',
+		category: 'Contests',
+		description: 'A speedcubing competition at CMI, which has hosted WCA competitions in the past.'
 	},
 	{
 		slug: 'quiz',

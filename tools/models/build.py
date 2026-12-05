@@ -828,8 +828,9 @@ def scene_bigfour():
     riemann((-11, 13, 0))
     glyph('pi', 'π', 12, 4.0, (12, 15, 0))
     rolling_pi((4, 7, 0))
-    rubik((-10, -9, 0))
-    rook_and_board((10, -10, 0))
+    # The Cube Open's cube stood at (-10, -9) until it stopped being a main
+    # event (December 2026); the chess board moved over into the gap.
+    rook_and_board((2, -12, 0))
     export('bigfour')
 
 
