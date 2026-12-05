@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The tees from past years, drawn in the world's style: each a modelled
 	// shirt in its own colour with its print on the front, on a hanger on a
-	// rail, pulled along into view.
+	// rail, hanging in the middle of it.
 	import Opening from '#lib/components/Opening.svelte';
 	import World from '#lib/components/World.svelte';
 	import { pages } from '#lib/content/pages.ts';

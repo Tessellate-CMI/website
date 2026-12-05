@@ -36,9 +36,4 @@ export type ExhibitOptions = {
 	materials?: Record<string, THREE.Material>;
 	/** Something changed outside a frame (a texture came in): draw again. */
 	onChange?: () => void;
-	/**
-	 * The tee: which end of the rail it rides in from, -1 the left (on screen)
-	 * or 1 the right. Asked each frame, as the page's layout can change it.
-	 */
-	entry?: () => number;
 };

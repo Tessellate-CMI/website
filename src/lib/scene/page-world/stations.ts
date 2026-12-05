@@ -46,8 +46,8 @@ type Station = {
 	reach: number;
 	/** Its model, if it has one. */
 	model?: Exhibit;
-	/** A tee rides in along its rail from this end: the one away from its label. */
-	teeEntry?: { side: number };
+	/** A merch tee on its rack (kept wholly on screen on narrowed windows). */
+	tee?: true;
 	/** The floor cell it stands on, once placed. */
 	cell?: [number, number];
 };
@@ -131,20 +131,18 @@ export function createStations(
 	 */
 	const teeStation = (tee: Tee): Station => {
 		const group = new THREE.Group();
-		const teeEntry = { side: -1 };
 		const model = loadExhibit(TEE_URL, exhibitKit, {
 			still: options.reducedMotion,
 			print: { url: tee.print, box: tee.box },
 			materials: { shirt: kit.track(clothMaterial(tee.colour)) },
-			onChange: wake,
-			entry: () => teeEntry.side
+			onChange: wake
 		});
 		model.root.scale.setScalar(TEE_SCALE);
 		model.root.rotation.z = Math.PI / 4;
 		model.root.position.z = CELL;
 		group.add(model.root);
 		model.ready.then(wake, (err) => console.warn('Tee could not be loaded:', err));
-		return { group, reach: reachOf(STATION_FOOT), model, teeEntry };
+		return { group, reach: reachOf(STATION_FOOT), model, tee: true };
 	};
 
 	const stations: Station[] = options.stations.map((kind) => {
@@ -170,7 +168,7 @@ export function createStations(
 	 * Wider windows are left as they were.)
 	 */
 	const keepOnScreen = (s: Station, x: number, f: number) => {
-		if (!view.narrowed || !s.teeEntry) return 0;
+		if (!view.narrowed || !s.tee) return 0;
 		// The base, a square corner on to the view: its half width across the screen.
 		const half = (baseCells(f) * CELL * Math.SQRT1_2) / view.unitsPerPixel;
 		const { width } = view;
@@ -206,8 +204,6 @@ export function createStations(
 			const s = stations[n];
 			if (!s) return;
 			standAt(s, view.floorPoint(spot.x + keepOnScreen(s, spot.x, f), spot.y), f);
-			// A spot right of the middle has its label on the left.
-			if (s.teeEntry) s.teeEntry.side = spot.x > view.width / 2 ? 1 : -1;
 		});
 	};
 
