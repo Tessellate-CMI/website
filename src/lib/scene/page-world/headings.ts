@@ -69,9 +69,16 @@ export function createHeadings(
 		};
 	};
 
-	/** Shrink heading n, if need be, so its run on screen is no more than `room` pixels. */
+	/**
+	 * Shrink heading n, if need be, so it reaches no more than `room` pixels
+	 * to the right on screen: its run, and past the last letter's face its
+	 * depth, which runs back to the right too (left out, GETTING HERE and
+	 * MAIN EVENTS ran to the screen's edge in 960-1024 px windows).
+	 */
 	const fitTo = (n: number, room: number) => {
-		const full = ((lengths[n] ?? 0) * growth() * Math.SQRT1_2) / view.unitsPerPixel;
+		const k = HEADING_SCALE * growth();
+		const full =
+			(((lengths[n] ?? 0) * growth() + TEXT_DEPTH * k) * Math.SQRT1_2) / view.unitsPerPixel;
 		shrink[n] = full > room ? Math.max(0.5, room / full) : 1;
 	};
 
