@@ -58,13 +58,20 @@
 			<div
 				class=" bg-pista/10 p-6 md:text-lg lg:min-h-[40vh] lg:w-2/3 flex w-full flex-col justify-center"
 			>
-				STEMS (Scholastic Test of Excellence in Mathematical Sciences) is an annual
-				first-of-its-kind open resource examination conducted for students from 8th grade to
-				undergraduates across India. <span class="mb-4" />The exam will be held in Mathematics,
-				Physics and (theoretical) Computer Science in March. The relaxed duration of the exam and
-				original conceptual questions promote academic creativity over rote learning and research
-				interest, increasing the interest and awareness of mathematical sciences amongst the
-				students.
+				<p>
+					STEMS (Scholastic Test of Excellence in Mathematical Sciences) is an annual
+					first-of-its-kind examination conducted for students from 8th grade to undergraduates
+					across India.
+				</p>
+				<p class="mt-4">
+					STEMS 2027 will be held <span class="font-semibold">offline</span>, with tentative dates
+					in the <span class="font-semibold">second or third week of March</span>. The papers will
+					be in Mathematics, Physics and (theoretical) Computer Science. The list of centres will be
+					released soon, and will change with registrations. Its questions are unconventional,
+					unlike those of both standardised examinations and olympiads, and promote academic
+					creativity over rote learning, increasing the interest and awareness of mathematical
+					sciences amongst the students.
+				</p>
 			</div>
 		</div>
 
@@ -86,18 +93,7 @@
 </div>
 
 <div class="mt-16 flex w-full">
-	<div class="max-w-screen-lg lg:grid-cols-2 mx-auto grid w-full grid-cols-1 text-center">
-		<!-- Details -->
-		<div class=" bg-butterscotch/30">
-			<div class="bg-butterscotch p-6 font-heading text-6xl font-semibold lg:text-7xl">Details</div>
-			<div class="p-6 px-8 text-lg">
-				STEMS 2027 will be held <span class="font-semibold">offline</span>, with tentative dates in
-				the <span class="font-semibold">second or third week of March</span>. The papers will be in
-				Mathematics, Computer Science, and Physics. The list of centres will be released soon, and
-				will dynamically change based on registrations. Top 35-40 performers will be invited to CMI
-				to attend a sponsored residential camp with guest lectures by leading experts.
-			</div>
-		</div>
+	<div class="max-w-screen-lg mx-auto w-full text-center">
 		<!-- Resources -->
 		<div class=" bg-brick/30">
 			<div class="bg-brick p-6 px-8 font-heading text-6xl font-semibold lg:text-7xl">Resources</div>
@@ -108,20 +104,10 @@
 			<div class="py-6 flex">
 				<a
 					href="resources"
-					class="border-black px-6 py-3 text-xl font-medium hover:border-brick hover:bg-brick lg:hidden m-auto border-2 transition-all duration-300"
+					class="border-black px-6 py-3 text-xl font-medium hover:border-brick hover:bg-brick hover:text-white m-auto border-2 transition-all duration-300"
 					>Resources</a
 				>
 			</div>
-		</div>
-
-		<!-- Beside the Resources button, so the two columns stay the same height. -->
-		<div class="bg-butterscotch/30 lg:block hidden"></div>
-		<div class="bg-brick/30 py-6 lg:flex hidden">
-			<a
-				href="resources"
-				class="border-black px-6 py-3 text-xl font-medium hover:border-brick hover:bg-brick hover:text-white lg:block m-auto hidden border-2 transition-all duration-300"
-				>Resources</a
-			>
 		</div>
 	</div>
 </div>
