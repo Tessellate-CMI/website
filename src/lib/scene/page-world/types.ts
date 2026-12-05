@@ -128,9 +128,10 @@ export type Layout = {
 	 * Where each station stands, in page pixels at scroll 0. `above`: how far
 	 * down the page its base may reach (its front corner), when its section's
 	 * 3D heading stands under it (one column): the station moves up the
-	 * screen to keep its base off the heading.
+	 * screen to keep its base off the heading. `w`: the spot's width; an
+	 * exhibit much wider than it is set smaller (stations.ts).
 	 */
-	spots: { x: number; y: number; above?: number }[];
+	spots: { x: number; y: number; above?: number; w?: number }[];
 	/** Where each 3D heading's first letter stands. */
 	headings?: { x: number; y: number }[];
 	/** Blocks of text the floor's stacks keep out of. */

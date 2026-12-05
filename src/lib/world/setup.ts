@@ -160,7 +160,7 @@ export async function buildWorld(
 			boards,
 			spots: $$('[data-station]').map((el) => {
 				const r = rect(el);
-				const spot = { x: r.left + r.width / 2, y: r.top + y + r.height * 0.78 };
+				const spot = { x: r.left + r.width / 2, y: r.top + y + r.height * 0.78, w: r.width };
 				// One column (narrow windows): the section's 3D heading stands under
 				// its exhibit, and the exhibit's base must stop short of it.
 				const head = el.closest('section')?.querySelector('.head-spot');

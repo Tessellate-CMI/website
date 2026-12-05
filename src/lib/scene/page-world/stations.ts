@@ -40,6 +40,10 @@ const MODEL_FOOT = 40;
 const TEE_URL = modelUrl('tee');
 const TEE_SCALE = 1.9;
 
+/** How much wider than its spot an exhibit's footprint may be drawn, and the least it is shrunk to. */
+const FIT_SPOT = 1.15;
+const FIT_LEAST = 0.6;
+
 /** How many cells out from its middle a station of footprint `foot` keeps clear. */
 const reachOf = (foot: number) => Math.ceil((foot / 2 + CELL) / CELL);
 
@@ -166,14 +170,16 @@ export function createStations(
 	 * How far (px) to move a tee spotted at x along the screen so all of its
 	 * rack shows, STATION_EDGE px in from the sides, on a narrowed window:
 	 * there a spot in the right-hand column would hang the tee off the screen.
-	 * (Measured from the base, as the model may still be loading. Other
-	 * exhibits stay on their spots: moved, they slide behind their text.
-	 * Wider windows are left as they were.)
+	 * (Measured from the exhibit's footprint, as the model may still be
+	 * loading; the rack spans less. Not from its base, which may run off the
+	 * screen: measured from that, a tee was pushed into its own label in
+	 * 960-1024 px windows. Other exhibits stay on their spots: moved, they
+	 * slide behind their text. Wider windows are left as they were.)
 	 */
 	const keepOnScreen = (s: Station, x: number, f: number) => {
 		if (!view.narrowed || !s.tee) return 0;
-		// The base, a square corner on to the view: its half width across the screen.
-		const half = (baseCells(f) * CELL * Math.SQRT1_2) / view.unitsPerPixel;
+		// The footprint, a square corner on to the view: its half width across the screen.
+		const half = (STATION_FOOT * f * Math.SQRT1_2) / view.unitsPerPixel;
 		const { width } = view;
 		if (2 * half > width - 2 * STATION_EDGE) return 0;
 		if (x + half > width - STATION_EDGE) return width - STATION_EDGE - half - x;
@@ -230,14 +236,29 @@ export function createStations(
 		return p;
 	};
 
+	/**
+	 * The scale of a station on a spot `w` pixels wide, growing at `f`: no
+	 * more than its column holds. From 1380 px up an exhibit's footprint is
+	 * at most about 1.15 times its column's width and reads well (FIT_SPOT
+	 * is set so nothing there changes); in the two columns of a narrower
+	 * window (801-1380 px) the world is drawn no smaller, the columns are,
+	 * and an exhibit at 1.6 times its column ran under the text beside it or
+	 * off the screen. Past FIT_SPOT times, it is set smaller.
+	 */
+	const fitScale = (f: number, w: number | undefined) => {
+		if (!w) return f;
+		const most = (FIT_SPOT * w * view.unitsPerPixel) / (STATION_FOOT * Math.SQRT2);
+		return Math.min(f, Math.max(FIT_LEAST, most));
+	};
+
 	/** Stand each station at its spot (page pixels at scroll 0). Run at every layout pass. */
 	const place = (spots: Layout['spots']) => {
-		const f = view.growth(options.grow?.stations ?? 1.6);
-		for (const s of stations) s.group.scale.setScalar(f);
-		spots.forEach((spot, n) => {
-			const s = stations[n];
-			if (!s) return;
-			standAt(s, pointFor(s, spot, f), f);
+		const grow = view.growth(options.grow?.stations ?? 1.6);
+		stations.forEach((s, n) => {
+			const spot = spots[n];
+			const f = fitScale(grow, spot?.w);
+			s.group.scale.setScalar(f);
+			if (spot) standAt(s, pointFor(s, spot, f), f);
 		});
 	};
 
