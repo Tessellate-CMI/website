@@ -166,9 +166,6 @@ The shaders are in `src/lib/scene/materials/glsl/`. Most changes are to
 - A value the shader reads must be a **uniform**. Otherwise `stillness.ts` cannot see it
   change, and the screen keeps the old picture. Shared values (the sun, the clock) live
   in `materials/uniforms.ts`.
-- The block cuts (`BLOCKS` in `glsl/blocks.ts`) are computed twice: in the shader for
-  the walls, and on the CPU for the cubes (`page-world/edge-masks.ts`). Change both, or
-  the cubes' lines and the walls' lines stop lining up.
 - The look was matched to the key art render by measuring. Compare against
   screenshots before and after (see below) rather than by eye alone.
 

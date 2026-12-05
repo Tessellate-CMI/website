@@ -1,8 +1,7 @@
 // The toon shader's fragment stage: a base colour stepped through the
-// palette's ramps by the light, the key art's ink along grid and block
+// palette's ramps by the light, the key art's ink along every cube's
 // edges, or with TEXT the lettering's hatched materials.
 
-import { blocksGlsl } from './blocks.ts';
 import { inkGlsl } from './ink.ts';
 import { gridShadowGlsl } from './grid-shadow.ts';
 import { letteringGlsl } from './lettering.ts';
@@ -72,8 +71,6 @@ float lines( float coord, float spacing, float halfPx ) {
 ${gridShadowGlsl}
 
 ${noiseGlsl}
-
-${blocksGlsl}
 
 // The toon ramps' steps, each turned over a narrow band of light rather than
 // at one value. On the home page the sun swings round with the logo, and a
@@ -174,9 +171,8 @@ void main() {
 			vec2 ink = vec2( 0.0 );
 			float edge = 0.0;
 			#ifdef EDGE_MASK
-				// Lines only where the key art's line art would find an edge: round
-				// the outside of the terrain, in its creases, and between blocks
-				// (see page-world/edge-masks.ts), not across every cube.
+				// Lines on the cube edges in sight (see page-world/edge-masks.ts):
+				// every edge of every cube, but none on faces hidden by a neighbour.
 				// (Exact: 24 bits fit a float, and it is not interpolated.)
 				uint mask = uint( round( vEdges ) );
 				vec3 fn = vCellN;
@@ -207,16 +203,15 @@ void main() {
 			#endif
 			col = mix( col, uInk, edge * INK_ALPHA * ink.y );
 		} else if ( uGridMode > 0.5 ) {
-			// The room's planes: lines round the blocks (see BLOCKS). Cells
-			// (u, v) of the plane, counted along its two axes in x, y, z order.
+			// The room's planes: a line round every cell, as round every cube.
+			// Cells (u, v) of the plane, counted along its two axes.
 			vec3 wc = vWorld / uCell;
 			int facing = abs( n.z ) > 0.5 ? 2 : ( abs( n.x ) > 0.5 ? 0 : 1 );
 			vec2 c = facing == 2 ? vec2( wc.x, -wc.y ) : ( facing == 0 ? vec2( -wc.y, wc.z ) : wc.xz );
 			vec2 fw = max( fwidth( c ), vec2( 1e-5 ) );
 			vec2 cf = fract( c );
-			ivec2 ci = ivec2( floor( c ) );
-			// Distance to the nearer edge each way, and whether the cell across
-			// it lies in another block. (Out of reach of both, as above, no ink.)
+			// Distance to the nearer edge each way. (Out of reach of both, as
+			// above, no ink.)
 			float du = min( cf.x, 1.0 - cf.x ) / fw.x;
 			float dv = min( cf.y, 1.0 - cf.y ) / fw.y;
 			float edge = 0.0;
@@ -224,11 +219,7 @@ void main() {
 			if ( min( du, dv ) < uLineW * uInkScale * 1.2 + 0.8 ) {
 				ink = inkVary( vWorld );
 				float w = uLineW * uInkScale * ink.x;
-				if ( max( inkLine( du, w ), inkLine( dv, w ) ) > 0.0 ) {
-					ivec4 own = blockOf( ci, facing * 4096 );
-					if ( !inBlock( ci + ivec2( cf.x < 0.5 ? -1 : 1, 0 ), own ) ) edge = inkLine( du, w );
-					if ( !inBlock( ci + ivec2( 0, cf.y < 0.5 ? -1 : 1 ), own ) ) edge = max( edge, inkLine( dv, w ) );
-				}
+				edge = max( inkLine( du, w ), inkLine( dv, w ) );
 			}
 			col = mix( col, uInk, edge * INK_ALPHA * ink.y );
 		}

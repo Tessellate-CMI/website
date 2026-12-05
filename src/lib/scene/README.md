@@ -68,17 +68,16 @@ Two rules for the whole folder:
 
 ### `materials/`
 
-| File                                           | What it does                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `toon.ts`                                      | `toonMaterial`: the shader nearly everything uses                       |
-| `ink-lines.ts`                                 | `hullMaterial` (outlines round silhouettes), `lineMaterial` (creases)   |
-| `cloth.ts`, `halo.ts`                          | The tees' cloth; the halo round the logo                                |
-| `uniforms.ts`                                  | What every material shares: the sun, the clock, the ink's weight        |
-| `glsl/toon-vertex.ts`, `glsl/toon-fragment.ts` | The toon shader, put together from the pieces below                     |
-| `glsl/ink.ts`                                  | The soft ink stroke (`INK_ALPHA`, `inkVary`)                            |
-| `glsl/blocks.ts`                               | How flat runs are cut into blocks (`BLOCKS`, shared with edge-masks.ts) |
-| `glsl/lettering.ts`                            | The lettering's hatched fronts and streaked sides                       |
-| `glsl/noise.ts`, `glsl/grid-shadow.ts`         | Blender's Perlin noise; shadows stepped through a height map            |
+| File                                           | What it does                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------- |
+| `toon.ts`                                      | `toonMaterial`: the shader nearly everything uses                     |
+| `ink-lines.ts`                                 | `hullMaterial` (outlines round silhouettes), `lineMaterial` (creases) |
+| `cloth.ts`, `halo.ts`                          | The tees' cloth; the halo round the logo                              |
+| `uniforms.ts`                                  | What every material shares: the sun, the clock, the ink's weight      |
+| `glsl/toon-vertex.ts`, `glsl/toon-fragment.ts` | The toon shader, put together from the pieces below                   |
+| `glsl/ink.ts`                                  | The soft ink stroke (`INK_ALPHA`, `inkVary`)                          |
+| `glsl/lettering.ts`                            | The lettering's hatched fronts and streaked sides                     |
+| `glsl/noise.ts`, `glsl/grid-shadow.ts`         | Blender's Perlin noise; shadows stepped through a height map          |
 
 ### `exhibits/`
 

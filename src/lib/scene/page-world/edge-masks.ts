@@ -1,19 +1,17 @@
 // Line work: which edges of the terrain's cubes get a line.
 //
-// The key art's lines are Blender's line art: always round the outside of
-// every solid and in its creases, but between two cubes lying flush only
-// where one block of a flat run meets the next (see BLOCKS in materials.ts).
-// Each cube is told which edges of the three faces the camera sees (+x, -y,
-// +z) to draw, in its `aEdges` (read by the cube material's EDGE_MASK): bit
-// 4f + e for face f and edge e (towards -B, +B, -C, +C, the face's two axes
-// in x, y, z order), and bit 12 + 4f + e where that face draws the whole
-// stroke because no face in sight takes the other half (an outline, or a
-// crease against the room, whose planes ink only their own blocks). Cells
-// are counted (i, j, k) = (x, -y, z) / CELL, so the three faces in sight
-// look along +i, +j and +k.
+// The terrain is a grid of cubes, and every edge of every cube in sight is
+// inked, as on the room's floor and walls (whose cells the shader rules). A
+// face against another cube is hidden and gets none. Each cube is told which
+// edges of the three faces the camera sees (+x, -y, +z) to draw, in its
+// `aEdges` (read by the cube material's EDGE_MASK): bit 4f + e for face f and
+// edge e (towards -B, +B, -C, +C, the face's two axes in x, y, z order), and
+// bit 12 + 4f + e where that face draws the whole stroke because no face in
+// sight takes the other half (an outline, or a crease against the room).
+// Cells are counted (i, j, k) = (x, -y, z) / CELL, so the three faces in
+// sight look along +i, +j and +k.
 
-import { BLOCKS } from '../materials.ts';
-import { CELL, hash } from '../iso.ts';
+import { CELL } from '../iso.ts';
 import type { CubeField } from '../cubes.ts';
 import type { V3 } from './types.ts';
 
@@ -56,63 +54,6 @@ const cellOf = (c: { x: number; y: number; z: number }): V3 => [
 
 /** Something that writes every cube's edge mask, given all the pools that fill the grid. */
 export function createEdgeInker() {
-	/** Blocks found so far, by plane and cell (finding one takes a few hashes). */
-	const blocks = new Map<number, [number, number, number, number]>();
-
-	/**
-	 * The block [x, y, width, height] holding cell (u, v) of a plane (see
-	 * BLOCKS in materials.ts, whose shader cuts the room's planes the same
-	 * way): a tile cut in two, again and again, somewhere about its middle,
-	 * until it is small enough. Planes are numbered facing * 4096 + layer, as
-	 * there.
-	 */
-	const blockAt = (u: number, v: number, plane: number) => {
-		const key = (plane * 4096 + u + 2) * 4096 + v + 2;
-		const known = blocks.get(key);
-		if (known) return known;
-		const T: number = BLOCKS.tile;
-		const ox = Math.floor(hash(plane, 0, 81) * T);
-		const oy = Math.floor(hash(plane, 1, 81) * T);
-		let x = Math.floor((u - ox) / T) * T + ox;
-		let y = Math.floor((v - oy) / T) * T + oy;
-		let w = T;
-		let h = T;
-		for (let k = 0; k < 16; k++) {
-			const id = Math.floor(hash(plane * 31 + x * 16 + w, y * 16 + h, 82) * 16777216);
-			const size = hash(id, 1, 83);
-			const side = size < BLOCKS.sides[0] ? 1 : size < BLOCKS.sides[1] ? 2 : 3;
-			if (w <= side && h <= side) break;
-			const acrossX = w > h || (w === h && hash(id, 2, 83) < 0.5);
-			const len = acrossX ? w : h;
-			// Somewhere about the middle, never at an end.
-			const cut = Math.min(
-				Math.max(Math.floor(len / 2) + Math.floor((hash(id, 3, 83) - 0.5) * len * 0.7 + 0.5), 1),
-				len - 1
-			);
-			if (acrossX) {
-				if (u < x + cut) w = cut;
-				else {
-					x += cut;
-					w -= cut;
-				}
-			} else if (v < y + cut) h = cut;
-			else {
-				y += cut;
-				h -= cut;
-			}
-		}
-		const block: [number, number, number, number] = [x, y, w, h];
-		blocks.set(key, block);
-		return block;
-	};
-
-	/** Whether flush neighbours `at` and `next`, on the face looking along `facing`, are one block. */
-	const oneBlock = (at: V3, next: V3, facing: number) => {
-		const [a, b] = facing === 0 ? [1, 2] : facing === 1 ? [0, 2] : [0, 1];
-		const [x, y, w, h] = blockAt(at[a], at[b], facing * 4096 + at[facing] + 1);
-		return next[a] >= x && next[a] < x + w && next[b] >= y && next[b] < y + h;
-	};
-
 	/** Write the edge mask of every cube in `pools`, which between them fill the grid. */
 	return (pools: CubeField[]) => {
 		const filled = new Set<number>();
@@ -143,7 +84,7 @@ export function createEdgeInker() {
 							mask |= bit;
 							if (Math.min(next[0] + up[0], next[1] + up[1], next[2] + up[2]) < 0)
 								mask |= bit << 12;
-						} else if (Math.min(...next) < 0 || !oneBlock(at, next, face)) mask |= bit;
+						} else mask |= bit;
 					});
 				}
 				out[n] = mask;

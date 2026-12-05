@@ -148,10 +148,9 @@ All shading is in `scene/materials/`:
   lettering materials (hatched fronts, streaked sides). The GLSL is in `materials/glsl/`.
 - **`ink-lines.ts`**: outlines round silhouettes (an "inverted hull") and lines along
   creases.
-- **Which cube edges get a line** follows Blender's line art: outlines and creases always,
-  and between flush cubes only where one "block" of a flat run meets the next.
-  `page-world/edge-masks.ts` works this out per cube on the CPU; the shader's
-  `blockOf` does the same for the room's walls. The two must agree (`BLOCKS`).
+- **Every cube edge gets a line**: the floor and walls read as a plain grid of cubes. The
+  room's flat planes are ruled cell by cell in the shader; the terrain's cubes get a mask
+  per cube (`page-world/edge-masks.ts`), so faces hidden against a neighbour take no ink.
 - **The sun** is shared by every material (`materials/uniforms.ts`). On the home page it
   turns with the logo, which turns to face the pointer (`logo-motion.ts`); every other page
   rests in the same light. Flat faces facing one way change shade together, eased over a
