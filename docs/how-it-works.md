@@ -186,7 +186,8 @@ Two halves talk to each other:
   lays invisible links over the tower's names (`world/menu-links.ts`). It says MENU on
   split-flap tiles (`world/flap-tiles.ts`). Out of use the gear machine slides part way off
   the left edge, MENU still in view (`world/tuck.ts`); the phone panel stays in its corner,
-  and its tower rises where the page is, with no trip.
+  stepping aside off the right edge while it would cover the page's text
+  (`world/aside.ts`), and its tower rises where the page is, with no trip.
 - **The tower** belongs to each page's world (`scene/page-world/menu/`, exposed as
   `world.menu`). `world/session.ts` hands each new world to the trigger.
 

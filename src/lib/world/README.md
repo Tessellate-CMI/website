@@ -15,6 +15,7 @@ fits together is in [`docs/how-it-works.md`](../../../docs/how-it-works.md).
 | `flap-tiles.ts` | MENU and the page number on split-flap tiles, as the tower's names               |
 | `menu-links.ts` | The invisible links laid over the tower's names, and the menu's keyboard         |
 | `tuck.ts`       | Sliding the gear machine part way off the edge when not in use (wide screens)    |
+| `aside.ts`      | Sliding the lift panel off the right edge while it would cover text (phones)     |
 | `home-notes.ts` | Placing the home page's two notes beside the clock and the day blocks            |
 
 The Svelte side: `components/World.svelte` (creates the canvas, calls `buildWorld`) and

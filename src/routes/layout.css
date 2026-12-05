@@ -665,7 +665,7 @@ main,
 /* On the left edge, halfway down the screen; world/trigger.ts sizes it.
    Slid part way off the edge while not in use (as far as leaves MENU in
    view), out when .trigger-out is set. Phones: the lift's call panel, in
-   the bottom-right corner (below), never slid. */
+   the bottom-right corner (below), slid aside only while over text. */
 #actor,
 #trigger {
 	position: fixed;
@@ -845,6 +845,12 @@ html:not(.js) .s {
 		right: 4px;
 		bottom: calc(6px + env(safe-area-inset-bottom, 0px));
 		transform: none;
+	}
+	/* Over the page's text it steps aside, off the right edge, but for a strip
+	   no wider than the margin beside the text (world/aside.ts). */
+	html.panel-aside:not(.trigger-out) #actor,
+	html.panel-aside:not(.trigger-out) #trigger {
+		transform: translateX(calc(100% + 4px - var(--left) + 6px));
 	}
 	/* Nothing may run past the screen's edge, or the browser zooms the page out. */
 	.foot .cols {

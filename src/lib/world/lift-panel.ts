@@ -110,7 +110,7 @@ export function createLiftPanel(canvas: HTMLCanvasElement): Actor {
 			rig.render(pressed ? 'pressed' : 'up');
 		},
 		hub: () => rig.toCanvas(at(BUTTON.u, CELL + PLATE.th + BUTTON.out, BUTTON.z)),
-		// It stands in the corner, never slid away.
+		// It stands in the corner, never tucked (it steps aside from text: aside.ts).
 		shownFrom: () => 0,
 		setHere: showPage,
 		dispose: rig.dispose

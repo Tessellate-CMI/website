@@ -2,8 +2,8 @@
 // way off the left edge, as far as still leaves its MENU sign in view. It
 // comes out when the pointer nears it, when it has keyboard focus, and while
 // the menu runs; coming out never opens the menu. (Phones' lift panel stands
-// in its corner and never slides.) The stylesheet does the sliding, on the
-// root's `trigger-out` class.
+// in its corner, and steps aside only from the page's text: aside.ts.) The
+// stylesheet does the sliding, on the root's `trigger-out` class.
 
 /** How near the machine (px) the pointer brings it out, and how long it stays out after. */
 const REACH = 48;

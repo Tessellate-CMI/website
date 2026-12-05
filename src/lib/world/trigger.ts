@@ -27,6 +27,7 @@ import { createMachine, TEETH } from './machine.ts';
 import { createMenuLinks } from './menu-links.ts';
 import { isPhone, viewWidth } from './phone.ts';
 import type { Actor } from './rig.ts';
+import { createAside } from './aside.ts';
 import { createTuck } from './tuck.ts';
 
 export type TriggerPage = { href: string; label: string };
@@ -213,8 +214,8 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		// The gear machine as it stands out (the tower is placed by it, not by
 		// where it is tucked); the lift panel wherever the stylesheet put it.
 		if (!phone) return { x: 6 + hub.x, y: top + hub.y };
-		const box = actor.getBoundingClientRect();
-		return { x: box.left + hub.x, y: box.top + hub.y };
+		// (Where it stands out, should it be stepping back out from aside.)
+		return { x: actor.offsetLeft + hub.x, y: actor.offsetTop + hub.y };
 	}
 
 	/* ------------------------------------------------------------ the menu */
@@ -353,6 +354,12 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		box: () => ({ w: BW, h: BH, top })
 	});
 	let tuckMode: Mode | '' = '';
+	// Phones: the lift panel steps aside while it would cover the page's text.
+	const aside = createAside({
+		active: () => phone,
+		box: () =>
+			new DOMRect(button.offsetLeft, button.offsetTop, button.offsetWidth, button.offsetHeight)
+	});
 
 	const onKey = (e: KeyboardEvent) => links.onKey(e, button, close);
 	addEventListener('keydown', onKey);
@@ -368,6 +375,8 @@ export function createTrigger(options: TriggerOptions): Trigger {
 				if (mine !== token) return;
 				world = w;
 				world?.menu.setCurrent(here);
+				// A new page's text under the lift panel.
+				aside.sync();
 				drawn();
 			},
 			() => drawn()
@@ -461,6 +470,7 @@ export function createTrigger(options: TriggerOptions): Trigger {
 			removeEventListener('keydown', onKey);
 			button.removeEventListener('click', onClick);
 			tuck.destroy();
+			aside.destroy();
 			links.hide();
 			machine?.dispose();
 		}
