@@ -23,7 +23,7 @@ export const integrationBars: ActorMaker = (parts) => {
 		bars.forEach(([bar], n) => {
 			const up = home(span(u, 0.4 + n * 0.32, 0.85 + n * 0.32));
 			const down = smooth(span(u, 7.6, 8.3));
-			bar.scale.z = Math.max(0.02, up * (1 - down));
+			bar.scale.z = Math.max(up * (1 - down), 0.03);
 		});
 	};
 };
@@ -33,17 +33,18 @@ export const stemsWheel: ActorMaker = ({ byName }) => {
 	const wheel = byName('wheel');
 	const strip = byName('strip');
 	if (!wheel || !strip) return null;
+	wheel.position.z = wheel.position.z + 0.3;
 	const r = sizeOf(wheel).z / 2;
 	const run = sizeOf(strip).x;
-	const x0 = wheel.position.x;
+	const x0 = wheel.position.x - 0.025;
 	const pi = [byName('pi-body'), byName('pi-face')].filter(Boolean) as THREE.Mesh[];
-	const piZ = pi.map((p) => p.position.z);
+	const piZ = pi.map((p) => p.position.z + 0.5);
 	return (t) => {
 		const u = (t + 2) % 9;
 		const d = run * (smooth(span(u, 0, 2.8)) - smooth(span(u, 5.4, 7.6)));
 		wheel.position.x = x0 + d;
-		wheel.rotation.y = d / r;
-		strip.scale.x = Math.max(1e-3, d / run);
+		wheel.rotation.y = d / r + Math.PI;
+		strip.scale.x = (d / run) + 0.02;
 		const hop = Math.sin(Math.PI * span(u, 2.8, 3.25));
 		pi.forEach((p, n) => (p.position.z = piZ[n] + hop * r * 0.6));
 	};
@@ -102,6 +103,7 @@ export const chessRook: ActorMaker = ({ byName }) => {
 	if (!rook || !square) return null;
 	const s = sizeOf(square).x;
 	const base = rook.position.clone();
+	rook.scale.set(0.7, 0.7, 0.7);
 	const TOUR = [
 		[0, 0],
 		[0, 3],
@@ -189,6 +191,7 @@ export const tumblingDie: ActorMaker = ({ byName }, { options }) => {
 			pos.z += Math.sin(Math.PI * s) * h * 1.4;
 		}
 		die.position.copy(pos);
+		die.position.z = die.position.z + 0.7;
 		die.quaternion.copy(quat);
 	};
 };

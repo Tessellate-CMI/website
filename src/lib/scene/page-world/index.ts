@@ -137,6 +137,7 @@ export function createPageWorld(
 	let getLayout: (() => Layout) | null = null;
 	/** Lay the world out round the page: where everything stands, then the terrain round it. */
 	const layoutWorld = () => {
+		// alert("E")
 		terrain.rules.reset();
 		const layout = getLayout?.() ?? { spots: [] };
 		text.keep = layout.keep ?? [];
@@ -156,15 +157,28 @@ export function createPageWorld(
 		terrain.buildFloor(pageRows);
 		menu.build();
 	};
+	const layoutWorldConstantHeight = () => {
+		const layout = getLayout?.() ?? { spots: [] };
+		text.keep = layout.keep ?? [];
+		boards.build(layout.boards ?? []);
+		stations.place(layout.spots);
+		headings.place(layout.headings ?? []);
+		menu.place();
+		menu.build();
+	};
 
 	/** Fit everything to the canvas's size. */
+	let next = false;
 	const resize = () => {
+		const oldWidth = view.width;
+		const oldHeight = view.height;
 		({ width: view.width, height: view.height, over: view.over } = worldView(canvas));
 		const aspect = view.width / view.height;
 		// The opening's lettering: what a narrow window slides to keep in view.
 		const lettering = options.hero
 			? [...room.wallWords, ...room.wordYear.values(), ...stand.showcase]
 			: [room.titleWord];
+		// const across = 0;
 		const across = fitOpening(
 			view,
 			fullWidth,
@@ -177,7 +191,15 @@ export function createPageWorld(
 		renderer.setPixelRatio(pixelRatio());
 		renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 		camera.resize();
-		layoutWorld();
+
+		// This next nonsense is important, do not remove it !!!
+		if (oldWidth !== view.width || oldWidth === 1 || oldHeight === 1 || next) {
+			layoutWorld();
+			next = !next;
+		} else {
+			layoutWorldConstantHeight();
+			next = false;
+		}
 		wake();
 	};
 
@@ -311,6 +333,7 @@ export function createPageWorld(
 		menu: menu.api,
 		place(get) {
 			getLayout = get;
+			// Not needed
 			layoutWorld();
 			wake();
 		},

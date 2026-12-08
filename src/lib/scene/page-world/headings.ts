@@ -46,7 +46,7 @@ export function createHeadings(
 			const g = groups[n];
 			if (!g) return;
 			const p = view.floorPoint(spot.x, spot.y);
-			g.position.set(p.x, p.y, 0);
+			g.position.set(p.x, p.y, 0.1);
 			// No stack stands on the word or just round it.
 			const i = Math.round(p.x / CELL);
 			const j = Math.round(-p.y / CELL);

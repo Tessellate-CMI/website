@@ -68,23 +68,12 @@ export function createEdgeInker() {
 				let mask = 0;
 				for (let face = 0; face < 3; face++) {
 					const up = FACE_NORMAL[face];
-					// A face against another cube is hidden, but where it meets the
-					// surface it shows through by a sliver of a pixel: no ink there.
-					if (solidAt(at[0] + up[0], at[1] + up[1], at[2] + up[2])) continue;
 					FACE_EDGES[face].forEach((d, e) => {
 						const bit = 1 << (face * 4 + e);
 						const next: V3 = [at[0] + d[0], at[1] + d[1], at[2] + d[2]];
-						if (!solidAt(...next)) {
-							// An outer edge. The face round the corner is out of sight
-							// when it looks along -i, -j or -k.
-							mask |= bit;
-							if (d[0] + d[1] + d[2] < 0) mask |= bit << 12;
-						} else if (solidAt(next[0] + up[0], next[1] + up[1], next[2] + up[2])) {
-							// A crease. Against the room only this face draws it.
-							mask |= bit;
-							if (Math.min(next[0] + up[0], next[1] + up[1], next[2] + up[2]) < 0)
-								mask |= bit << 12;
-						} else mask |= bit;
+						mask |= bit;
+						if (!solidAt(next[0] + up[0], next[1] + up[1], next[2] + up[2]) && !solidAt(...next) && d[0] + d[1] + d[2] < 0)
+							mask |= bit << 12;
 					});
 				}
 				out[n] = mask;

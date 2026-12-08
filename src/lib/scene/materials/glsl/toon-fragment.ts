@@ -146,7 +146,8 @@ void main() {
 			col = base * ( 0.8 + 0.2 * clamp( dot( n, normalize( vec3( -0.25, -0.55, 0.8 ) ) ) * 0.5 + 0.5, 0.0, 1.0 ) );
 		} else if ( min( base.r, min( base.g, base.b ) ) > 0.98 ) {
 			// Pure white marks a highlighted cube (the hovered menu row): unshaded.
-			col = base;
+			// col = base;
+			col = mix( vec3( 0.8 ), base, famStep( base, 1.0, light ) );
 		} else if ( base.r > base.g + 0.1 ) {
 			// "Palette Pink": four hard steps from shadow to full light. Its
 			// diffuse colour is 0.8 (both Blender files), so the ramp sees 0.8
@@ -155,10 +156,12 @@ void main() {
 			col = mix( uPink0, uPink1, famStep( uFamPink1, 0.313, pinkLight ) );
 			col = mix( col, uPink2, famStep( uFamPink2, 0.578, pinkLight ) );
 			col = mix( col, uPink3, famStep( uFamPink3, 0.962, pinkLight ) );
+			col = mix( col, vec3( 1.0, 1.0, 1.0 ), 0.4 * max( dot( n, vec3( 0.0, 0.0, 1.0 ) ), 0.0 ) );
 		} else {
 			// "Palette Blue" (and white accents): the surface colour in light,
 			// the light pink shade otherwise (palette.shade).
-			col = mix( uShade, base, famStep( uFamAqua, 1.0, light ) );
+			col = mix( mix( uShade, uPink1, 0.7 ), base, famStep( uFamAqua, 1.0, light ) );
+			col = mix( col, vec3( 1.0, 1.0, 1.0 ), 0.21 * max( dot( n, vec3( 0.0, 0.0, 1.0 ) ), 0.0 ) );
 		}
 
 		// A highlighted band of heights on the side faces (the hovered menu row).

@@ -52,9 +52,15 @@ export const pages = {
 		sections: [
 			{
 				// Lists the Signature events from events.ts.
-				id: 'big-four',
+				id: 'main-event-1',
 				head: 'MAIN EVENTS',
 				title: 'Main events'
+			},
+			{
+				// Lists the Signature events from events.ts.
+				id: 'main-event-2',
+				head: '',
+				title: ''
 			},
 			{
 				id: 'whats-on',
@@ -126,7 +132,6 @@ export const pages = {
 				people: [
 					{ name: 'Rhyin Mandal', email: 'rhyinm.ug2025@cmi.ac.in' },
 					{ name: 'Dhruv Patil', email: 'dhruvmp.mcs2025@cmi.ac.in' },
-					{ name: 'Om Chaudhari', email: 'omchaudhari.ug2024@cmi.ac.in' },
 					{ name: 'Chiraayu Sneha Nanda', email: 'chiraayusn.ug2025@cmi.ac.in' }
 				]
 			},
@@ -148,7 +153,6 @@ export const pages = {
 						role: 'Board Game Convention',
 						email: 'chiraayusn.ug2025@cmi.ac.in'
 					},
-					{ name: 'Om Chaudhari', role: 'Events', email: 'omchaudhari.ug2024@cmi.ac.in' },
 					{ name: 'Arnav Nanal', role: 'Chess', email: 'arnavnh.ug2026@cmi.ac.in' },
 					{ name: 'Sania Rawat', role: 'Poker', email: 'saniar.mds2025@cmi.ac.in' },
 					{ name: 'Piyush Kumar Jha', role: 'Integration Bee', email: 'piyushj.ug2024@cmi.ac.in' },
@@ -157,7 +161,7 @@ export const pages = {
 						role: 'Merchandising',
 						email: 'mandarpa.ug2024@cmi.ac.in'
 					},
-					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr' },
+					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr', email: 'animikha.ug2024@cmi.ac.in' },
 					{ name: 'Arjun Maneesh Agrawal', role: 'Quiz', email: 'arjuna.ug2024@cmi.ac.in' },
 					{ name: 'John Tom Elavathingal', role: 'Quiz', email: 'john@cmi.ac.in' }
 				]

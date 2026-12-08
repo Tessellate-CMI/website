@@ -76,7 +76,7 @@ export function createHomeStand(
 		feedPipes.push(kit.solid(piece, materials.pipe, group, { edges: 0, cast: false }));
 	// A causeway along i to the tank.
 	fix(STAND.to, 20, LANE, LANE, 1);
-	fix(21, 23, LANE - 4, LANE + 1, 1);
+	fix(21, 23, LANE - 1, LANE + 1, 1);
 	kit.solid(
 		assemble(tank([cellMiddle(22), -cellMiddle(LANE), CELL], 7.5, 16)),
 		materials.kit,
@@ -154,7 +154,7 @@ export function createHomeStand(
 		.setPosition(
 			portrait ? CORNER + 1 : YEAR_RIGHT - YEAR_WIDTH,
 			-CELL - YEAR_DEPTH,
-			0.75 * TEXT_SCALE_Y
+			0.75 * TEXT_SCALE_Y + 0.5
 		);
 	room.guard(year);
 	room.wordYear.set(portrait ? room.wallWords[0] : room.titleWord, year);

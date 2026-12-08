@@ -90,9 +90,9 @@ export function buildFallbackExhibit(
 		case 'gears': {
 			const a = 40;
 			const b = 15;
-			const big = kit.solid(gearGeometry(a, 1.6, 0.5), m.aqua, new THREE.Group(), { cast: false });
+			const big = kit.solid(gearGeometry(a, 1.6, 0.5), m.aqua, new THREE.Group(), { outline: false });
 			const small = kit.solid(gearGeometry(b, 1.6, 0.5), m.white, new THREE.Group(), {
-				cast: false
+				outline: false
 			});
 			const holderA = new THREE.Group();
 			const holderB = new THREE.Group();
@@ -100,7 +100,7 @@ export function buildFallbackExhibit(
 			holderB.add(small);
 			holderB.position.x = radiusOf(a) + radiusOf(b);
 			g.add(holderA, holderB);
-			spinners.push({ mesh: big, rate: 1 / a }, { mesh: small, rate: -1 / b, phase: Math.PI / b });
+			spinners.push({ mesh: big, rate: 1 / a }, { mesh: small, rate: -1 / b });
 			return;
 		}
 		default: {

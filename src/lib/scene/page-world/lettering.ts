@@ -83,7 +83,7 @@ export function onRightWall(holder: THREE.Object3D, x: number, y: number) {
 		new THREE.Vector3(0, 0, 1),
 		new THREE.Vector3(0, -1, 0)
 	);
-	holder.matrix.setPosition(x, y, 0);
+	holder.matrix.setPosition(x + 0.6, y - 0.2, 0.5);
 }
 
 /** Stand a word against the left wall, its foot's left end at (x, y). */
@@ -94,5 +94,5 @@ export function onLeftWall(holder: THREE.Object3D, x: number, y: number) {
 		new THREE.Vector3(0, 0, 1),
 		new THREE.Vector3(1, 0, 0)
 	);
-	holder.matrix.setPosition(x, y, 0);
+	holder.matrix.setPosition(x + 0.2, y - 0.6, 0.5);
 }

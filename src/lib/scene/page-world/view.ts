@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { CELL, COS_E, SIN_E } from '../iso.ts';
-import { BASE_CENTER, MIN_VIEW_HEIGHT, SCREEN_RIGHT_V, SCREEN_UP_V, VIEW } from './constants.ts';
+import { BASE_CENTER, BASE_CENTER_PORTRAIT, MIN_VIEW_HEIGHT, SCREEN_RIGHT_V, SCREEN_UP_V, VIEW } from './constants.ts';
 import { corners, extentOf } from './screen-shapes.ts';
 import type { Box, PageWorldOptions } from './types.ts';
 
@@ -35,7 +35,8 @@ export class View {
 	readonly center: THREE.Vector3;
 
 	constructor(options: PageWorldOptions) {
-		this.rest = BASE_CENTER.clone();
+		this.rest = options.portrait ? BASE_CENTER_PORTRAIT.clone() : BASE_CENTER.clone();
+		console.log("POrtrait: ", options.portrait);
 		if (options.shift) {
 			// Moved across and up the screen along the floor, so its height stays.
 			const [r, u] = options.shift;

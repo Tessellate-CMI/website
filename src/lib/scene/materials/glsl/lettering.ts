@@ -67,7 +67,7 @@ float streaks( vec2 p, float cell ) {
 }
 
 float textOuter( vec3 cam, float px, float light ) {
-	float shade = 0.8 * light;
+	float shade = 0.7 * light;
 	// (The first step sits so near no light that its band is narrower, so
 	// faces in full shadow stay at 0.)
 	float ramp = 0.243 * ( gFam < 0 ? smoothstep( 0.012, 0.046, shade ) : famStep( uFamText1, 0.0, 0.0 ) );

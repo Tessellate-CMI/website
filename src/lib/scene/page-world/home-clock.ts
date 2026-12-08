@@ -5,9 +5,9 @@
 
 import * as THREE from 'three';
 import { CLOCK_LAYOUT, createClockwork } from '../clockwork.ts';
-import { assemble, panel, pipes, tank, vats } from '../factory.ts';
+import { assemble, pipes, vats } from '../factory.ts';
 import { CELL, palette } from '../iso.ts';
-import { BLOCKS_BACK, CLOCK, CLOCK_PLINTH, PIPE_GAP, PIPE_Z, STAND } from './constants.ts';
+import { BLOCKS_BACK, CLOCK, CLOCK_PORTRAIT, CLOCK_PLINTH, PIPE_GAP, PIPE_Z, STAND } from './constants.ts';
 import type { HomeStand } from './home-stand.ts';
 import type { Kit } from './kit.ts';
 import { heroShiftOf } from './portrait.ts';
@@ -25,6 +25,8 @@ export function createHomeClock(
 	stand: HomeStand,
 	wake: () => void
 ) {
+	const CLOCK_POSITION = options.portrait ? CLOCK_PORTRAIT : CLOCK;
+
 	if (!options.hero) return null;
 	const { materials } = kit;
 	const shift = heroShiftOf(options);
@@ -45,27 +47,27 @@ export function createHomeClock(
 	// Behind the clock, a wall of cubes four high (above the top of the gear on
 	// the shaft) takes the shaft's far end: the shaft is held by the grid, and
 	// the wall shows round the gear's rim.
-	const shaftI = Math.floor((CLOCK.x + CLOCK_LAYOUT.length + CLOCK_LAYOUT.shaftOut) / CELL);
+	const shaftI = Math.floor((CLOCK_POSITION.x + CLOCK_LAYOUT.length + CLOCK_LAYOUT.shaftOut) / CELL);
 	stand.fix(shaftI - 2, shaftI + 2, plinth.j0 - 2, plinth.j0 - 1, 4);
 
 	// From the reference drawing, on the plinth's left: a tank the clock's front
 	// pipes run into (on the line they turn along), the control panel behind
 	// it, and the vats with foam in front. The gears and the shaft are the
 	// clock's own.
-	const TANK_X = CLOCK.x - 18;
+	const TANK_X = CLOCK_POSITION.x - 18;
 	const machine = (pieces: Parameters<typeof assemble>[0]) =>
 		kit.solid(assemble(pieces), materials.kit, area);
-	machine(tank([TANK_X, CLOCK.y - CLOCK_LAYOUT.pipeRun, CELL], 7.5, 13, palette.pink));
-	machine(panel([TANK_X, CLOCK.y + 21, CELL]));
-	machine(vats([CLOCK.x - 22, CLOCK.y - 34, CELL], 5, 2 * CELL));
+	// machine(tank([TANK_X, CLOCK_POSITION.y - CLOCK_LAYOUT.pipeRun, CELL], 7.5, 13, palette.pink));
+	// machine(panel([TANK_X, CLOCK_POSITION.y + 21, CELL]));
+	machine(vats([CLOCK_POSITION.x - 12, CLOCK_POSITION.y - 34, CELL], 4, 2 * CELL));
 
 	// Three pipes from the tank by the stand run along a causeway and into the
 	// back of the clock: the machines feed it.
 	const TANK_I = 22;
 	const tankY = -CELL * (STAND.from + 2 + 0.5);
 	// A low causeway, wide enough that the stacks beside it do not hide the run.
-	stand.fix(TANK_I - 1, TANK_I + 3, STAND.from + 4, plinth.j0 - 1, 1);
-	const backY = CLOCK.y + CLOCK_LAYOUT.depth;
+	stand.fix(TANK_I - 1, TANK_I, STAND.from + 4, plinth.j0 - 1, 1);
+	const backY = CLOCK_POSITION.y + CLOCK_LAYOUT.depth;
 	const pipeX = CELL * (TANK_I + 0.5);
 	kit.solid(
 		assemble(
@@ -97,11 +99,11 @@ export function createHomeClock(
 			track: kit.track
 		},
 		{
-			origin: [CLOCK.x, CLOCK.y],
+			origin: [CLOCK_POSITION.x, CLOCK_POSITION.y],
 			target: options.countdownTo ?? Date.now(),
 			reducedMotion: options.reducedMotion,
 			pipeTo: TANK_X,
-			shaftFrom: CLOCK.y - BLOCKS_BACK + 3,
+			shaftFrom: CLOCK_POSITION.y - BLOCKS_BACK + 3,
 			shaftTo: -CELL * (plinth.j0 - shift.clockJ - 1.3)
 		}
 	);
@@ -129,18 +131,20 @@ export function createHomeClock(
  * sinks as its day runs out. `frontJ` is the plinth's front row of cells.
  */
 function buildDayBlocks(kit: Kit, options: PageWorldOptions, frontJ: number) {
+	const CLOCK_POSITION = options.portrait ? CLOCK_PORTRAIT : CLOCK;
 	const ms = Math.max(0, (options.countdownTo ?? Date.now()) - Date.now());
 	const days = Math.max(1, Math.ceil(ms / DAY_MS));
 	/** How much of the last day has gone. */
 	const spent = 1 - (ms / DAY_MS - (days - 1));
 	const rows = Math.ceil(days / DAYS_PER_ROW);
 	// From BLOCKS_BACK in front of the housing to the plinth's front edge.
-	const pitch = Math.min(2.9, ((frontJ + 1) * CELL + CLOCK.y - BLOCKS_BACK - 0.5) / rows);
+	const pitch = Math.min(2.9, ((frontJ + 1) * CELL + CLOCK_POSITION.y - BLOCKS_BACK - 0.5) / rows);
 	const left =
-		CLOCK.x +
+		CLOCK_POSITION.x +
 		CLOCK_LAYOUT.length +
 		CLOCK_LAYOUT.shaftOut -
-		(pitch * Math.min(days, DAYS_PER_ROW)) / 2;
+		(pitch * Math.min(days, DAYS_PER_ROW)) / 2 -
+		(options.portrait ? 10 : 0);
 	const size = pitch * 0.82;
 	const group = new THREE.Group();
 	for (let n = 0; n < days; n++) {
@@ -149,7 +153,7 @@ function buildDayBlocks(kit: Kit, options: PageWorldOptions, frontJ: number) {
 			[size, size, last ? size * (1 - 0.8 * spent) : size],
 			[
 				left + pitch * ((n % DAYS_PER_ROW) + 0.5),
-				CLOCK.y - BLOCKS_BACK - pitch * (Math.floor(n / DAYS_PER_ROW) + 0.5),
+				CLOCK_POSITION.y - BLOCKS_BACK - pitch * (Math.floor(n / DAYS_PER_ROW) + 0.5),
 				CELL
 			],
 			last ? kit.materials.pink : kit.materials.white,

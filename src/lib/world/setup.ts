@@ -178,20 +178,9 @@ export async function buildWorld(
 	};
 	world.place(get);
 
-	// Lay out again whenever the page's text reflows.
-	let queued = 0;
-	const reflow = new ResizeObserver(() => {
-		cancelAnimationFrame(queued);
-		queued = requestAnimationFrame(() => world.place(get));
-	});
-	const main = document.getElementById('main');
-	if (main) reflow.observe(main);
-
 	return {
 		...world,
 		destroy() {
-			reflow.disconnect();
-			cancelAnimationFrame(queued);
 			world.destroy();
 		}
 	};

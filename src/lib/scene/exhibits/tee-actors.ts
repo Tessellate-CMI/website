@@ -19,7 +19,7 @@ export const teeOnRail: ActorMaker = ({ scene }, { since, ownEntrance }) => {
 	ownEntrance();
 	return () => {
 		const u = Math.max(0, since());
-		carrier.rotation.set(0.035 * Math.sin(u * 1.3) * clamp(u / 2), 0, 0);
+		carrier.rotation.set(0.035 * Math.sin(u * 1.3) * clamp(u / 2), 0.025 * Math.cos(Math.sin(u) * 1.3) * clamp(u / 2), 0);
 	};
 };
 
@@ -47,6 +47,9 @@ export const teePrint: ActorMaker = ({ scene }, { options, kit }) => {
 		material.needsUpdate = true;
 		// As wide as measured, as tall as that makes it.
 		plane.scale.z = (w * texture.image.height) / texture.image.width;
+		plane.scale.x = 1.4 * plane.scale.x;
+		plane.scale.y = 1.4 * plane.scale.y;
+		plane.scale.z = 1.4 * plane.scale.z;
 		plane.visible = true;
 		options.onChange?.();
 	});

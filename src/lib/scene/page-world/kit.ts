@@ -137,6 +137,7 @@ export function createKit(world: THREE.Group) {
 		mesh.castShadow = true;
 		mesh.add(new THREE.LineSegments(track(edgesGeometry(geometry, 20)), lines));
 		mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), logoHull));
+		mesh.rotateZ(Math.PI / 4);
 		return mesh;
 	};
 

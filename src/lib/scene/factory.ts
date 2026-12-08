@@ -139,6 +139,7 @@ export function vats(at: V3, count: number, spacing: number, along: 'x' | 'y' = 
 		const body = n % 2 ? AQUA : PINK;
 		out.push(cyl(4.4, 7, [x, y, z + 3.5], body));
 		out.push(cyl(4.8, 1, [x, y, z + 6.6], n % 2 ? PINK : AQUA));
+		out.push(cyl(5.0, 1, [x, y, z + 0.6], n % 2 ? PINK : AQUA));
 		// Foam: a few overlapping white blobs.
 		const blobs: [number, number, number, number][] = [
 			[0, 0, 8.4, 2.6],

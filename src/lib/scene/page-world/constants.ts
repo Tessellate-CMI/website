@@ -8,7 +8,8 @@ import { CELL, SCREEN_RIGHT, SCREEN_UP, VIEW_DIR } from '../iso.ts';
 // --- Camera -----------------------------------------------------------------------
 
 /** Where the camera looks with the page at the top, as in the key art. */
-export const BASE_CENTER = new THREE.Vector3(32.2, -38.8, 12);
+export const BASE_CENTER = new THREE.Vector3(32.2, -37.8, 8);
+export const BASE_CENTER_PORTRAIT = new THREE.Vector3(32.2, -39.8, 24);
 /** Scene units across a wide screen. */
 export const HERO_WIDTH = 140;
 /** The view is never shorter than this, in scene units. */
@@ -48,7 +49,7 @@ export const HEADING_SCALE = 0.46;
 // --- Wall cubes and the pipes along them ---------------------------------------------
 
 /** The wall row the three pipes run along. */
-export const GALLERY_ROW = 6;
+export const GALLERY_ROW = 6.5;
 /** Share of wall cells with a cube jutting out one cube, and two. */
 export const JUT = 0.16;
 export const JUT_FAR = 0.05;
@@ -76,7 +77,7 @@ export const YEAR_RIGHT = 96;
 export const YEAR_WIDTH = 2.306 * YEAR_SIZE;
 /** Height of the pipes feeding the stand, and the gap between them. */
 export const PIPE_Z = CELL + 1;
-export const PIPE_GAP = 1.9;
+export const PIPE_GAP = 2.4;
 
 // --- The home page's clock ------------------------------------------------------------
 
@@ -84,9 +85,10 @@ export const PIPE_GAP = 1.9;
  * The countdown clock (Tessy.blend's, in clockwork.ts), about a screen below
  * the title: where it stands, and the cells kept bare round it.
  */
-export const CLOCK = { x: 102, y: -133, i0: 11, i1: 35, j0: 16, j1: 30 };
+export const CLOCK = { x: 112, y: -133, i0: 14, i1: 35, j0: 18, j1: 30 };
+export const CLOCK_PORTRAIT = { x: 127, y: -133, i0: 11, i1: 35, j0: 16, j1: 30 };
 /** The white plinth it stands on. */
-export const CLOCK_PLINTH = { i0: 12, i1: 33, j0: 18, j1: 28 };
+export const CLOCK_PLINTH = { i0: 14, i1: 32, j0: 18, j1: 28 };
 /** How far in front of the clock's housing the day blocks begin. */
 export const BLOCKS_BACK = 23;
 

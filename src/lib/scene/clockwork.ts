@@ -81,10 +81,23 @@ export const radiusOf = (teeth: number) => (MODULE * teeth) / 2;
 /** Tessy.blend's housing and runs, shared with page-world/home-clock.ts, which keeps the floor clear round them. */
 export const CLOCK_LAYOUT = {
 	/** Housing: length along x (the file's 51.064, plus a pair of digits), depth along y, bottom and top. */
-	length: 51.064 + 17,
+	length: 55.064,
 	depth: 13.562,
 	bottom: 3.219,
 	top: 16.781,
+	/** Housing for day counter */
+	dLength: 13.562,
+	dDepth: 37.562,
+	dBottom: 3.219,
+	dTop: 16.781 * 2,
+	/** Housing for day laber */
+	ddLengthDays: 32.686,
+	ddLengthDay: 27.586,
+	ddLengthHours: 39.686,
+	ddLengthHour: 32.686,
+	ddDepth: 6.781,
+	ddBottom: 16.781,
+	ddTop: 16.781 * 1.75,
 	/** How far in front of the housing the pipes run along the floor and turn away. */
 	pipeRun: 16.219,
 	/** By default, how far left of the housing the pipes end (inside a cube stack). */
@@ -112,14 +125,11 @@ const BASELINE = 7;
  * is one unit).
  */
 const SIZE = 14.818 * (1000 / 1215);
-/** A digit's back face lies this far inside the housing's front. */
-const BACK = 0.321;
 /** All the way out it stands 0.3 of its size from its back face; the plate 0.01 more. */
 const OUT = 0.3 * 14.818;
 const PROUD = 0.01 * 14.818;
 /** The plate is the digit set 1.003 times larger, then shrunk to 0.96 about its middle. */
 const PLATE_GROW = 1.003;
-const PLATE_SHRINK = 0.96;
 /** Seconds a digit takes to sink before it changes, and to push out after. */
 const CHANGE = 0.4;
 /**
@@ -188,7 +198,8 @@ export function createClockwork(
 	const solid = (
 		geometry: THREE.BufferGeometry,
 		material: THREE.Material | THREE.Material[],
-		opts: { edges?: number; cast?: boolean } = {}
+		opts: { edges?: number; cast?: boolean } = {},
+		renderHull: boolean =false
 	) => {
 		const mesh = new THREE.Mesh(track(geometry), material);
 		mesh.castShadow = opts.cast ?? true;
@@ -196,7 +207,12 @@ export function createClockwork(
 		if (opts.edges !== 0) {
 			mesh.add(new THREE.LineSegments(track(edgesGeometry(geometry, opts.edges ?? 30)), lines));
 		}
-		mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), hull));
+
+		// I have no idea what is line did, but commenting it out fixed a visual bug, Lilian your boss
+		// fucking sucks
+		if (renderHull)
+			mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), hull));
+
 		group.add(mesh);
 		return mesh;
 	};
@@ -208,6 +224,16 @@ export function createClockwork(
 		oy + L.depth / 2,
 		L.bottom + height / 2
 	);
+
+	const dHeight = L.dTop - L.dBottom;
+	solid(new THREE.BoxGeometry(L.dLength, L.dDepth, dHeight), pink).position.set(
+		ox + L.dLength / 2 - L.depth,
+		oy - L.dDepth / 2 + L.depth,
+		L.dBottom + dHeight / 2
+	);
+
+	const ddHeight = L.ddTop - L.ddBottom;
+	const tlBox = solid(new THREE.BoxGeometry(1, L.ddDepth, ddHeight), pink);
 
 	// --- Digits and colons -----------------------------------------------------------
 	// A digit is built one unit deep, from its back face (z = 0) to its front
@@ -227,8 +253,7 @@ export function createClockwork(
 			body.computeBoundingBox();
 			const c = body.boundingBox!.getCenter(new THREE.Vector3());
 			const plate = textGeometry(ch, 'bold', SIZE, SIZE, 1)
-				.translate(-c.x, -c.y, 1)
-				.scale(PLATE_SHRINK * PLATE_GROW, PLATE_SHRINK * PLATE_GROW, 1)
+				.translate(-c.x, -c.y, 1.06)
 				.translate(c.x * PLATE_GROW, c.y * PLATE_GROW, 0);
 			// The plate is inked only round its front face: its sides are a sliver.
 			const all = edgesGeometry(plate, 30);
@@ -296,18 +321,34 @@ export function createClockwork(
 				new THREE.Vector3(0, 0, 1),
 				new THREE.Vector3(0, -1, 0)
 			)
-			.setPosition(x, oy + BACK, BASELINE);
-	for (let pair = 0; pair < 4; pair++) {
+			.setPosition(x, oy, BASELINE);
+	// Standing on the left housing
+	const lStanding = (y: number) =>
+		new THREE.Matrix4()
+			.makeBasis(
+				new THREE.Vector3(0, 1.5, 0),
+				new THREE.Vector3(0, 0, 1.5),
+				new THREE.Vector3(1, 0, 0)
+			)
+			.setPosition(ox, y - 23, BASELINE + 10);
+	for (let n = 0; n < 2; n++) {
+		const holder = new THREE.Group();
+		holder.matrixAutoUpdate = false;
+		holder.matrix.copy(lStanding(oy + FIRST + n * SLOT * 1.5));
+		group.add(holder);
+		slots.push({ holder, shown: '', made: new Map() });
+	}
+	for (let pair = 1; pair < 4; pair++) {
 		for (let n = 0; n < 2; n++) {
 			const holder = new THREE.Group();
 			holder.matrixAutoUpdate = false;
-			holder.matrix.copy(standing(ox + FIRST + pair * PAIR + n * SLOT));
+			holder.matrix.copy(standing(ox + FIRST + (pair - 1) * PAIR + 4 + n * SLOT));
 			group.add(holder);
 			slots.push({ holder, shown: '', made: new Map() });
 		}
 		if (pair < 3) {
 			// Two square dots, from inside the housing to as far out as the digits.
-			const x = ox + FIRST + pair * PAIR + COLON_AT + COLON_W / 2;
+			const x = ox + FIRST + (pair - 1) * PAIR + 4 + COLON_AT + COLON_W / 2;
 			for (const [z0, z1] of [
 				[8.01, 9.274],
 				[11.763, 13.037]
@@ -320,6 +361,35 @@ export function createClockwork(
 			}
 		}
 	}
+
+	// --- Static Texts ---
+	const ciStanding = () =>
+		new THREE.Matrix4()
+			.makeBasis(
+				new THREE.Vector3(0, 0.52, 0),
+				new THREE.Vector3(-0.52, 0, 0),
+				new THREE.Vector3(0, 0, 0.52)
+			)
+			.setPosition(ox - 4, oy - 22, L.dTop);
+	const ciHolder = new THREE.Group();
+	ciHolder.matrixAutoUpdate = false;
+	ciHolder.matrix.copy(ciStanding());
+	group.add(ciHolder);
+	slots.push({ holder: ciHolder, shown: '', made: new Map() });
+
+	const tlStanding = () =>
+		new THREE.Matrix4()
+			.makeBasis(
+				new THREE.Vector3(0.75, 0, 0),
+				new THREE.Vector3(0, 0, 0.75),
+				new THREE.Vector3(0, -1, 0)
+			)
+			.setPosition(ox + 5, oy + L.ddDepth, L.ddBottom + 4);
+	const tlHolder = new THREE.Group();
+	tlHolder.matrixAutoUpdate = false;
+	tlHolder.matrix.copy(tlStanding());
+	group.add(tlHolder);
+	slots.push({ holder: tlHolder, shown: '', made: new Map() });
 
 	// --- Pipes ---------------------------------------------------------------------
 	// Out of the front under the digits, down to the floor, forward, up to
@@ -338,7 +408,7 @@ export function createClockwork(
 		];
 		return pipe(path);
 	});
-	solid(assemble(tubes), pipes, { edges: 0, cast: false });
+	solid(assemble(tubes), pipes, { edges: 0, cast: false }, true);
 
 	// --- Shaft and knob ----------------------------------------------------------------
 	const shaftX = right + L.shaftOut;
@@ -347,12 +417,12 @@ export function createClockwork(
 	solid(new THREE.CylinderGeometry(1, 1, shaftTo - shaftFrom, 32), textOuter, {
 		edges: 40,
 		cast: false
-	}).position.set(shaftX, (shaftFrom + shaftTo) / 2, SHAFT_Z);
+	}, true).position.set(shaftX, (shaftFrom + shaftTo) / 2, SHAFT_Z);
 	const endX = right + END.out;
 	solid(new THREE.CylinderGeometry(1, 1, KNOB.length, 32), textOuter, {
 		edges: 40,
 		cast: false
-	}).position.set(endX, oy + END.back - KNOB.ahead + KNOB.length / 2, END.z);
+	}, true).position.set(endX, oy + END.back - KNOB.ahead + KNOB.length / 2, END.z);
 
 	// --- Gears -----------------------------------------------------------------------
 	type Gear = { teeth: number; turn: THREE.Group; speed: number; phase: number };
@@ -439,11 +509,27 @@ export function createClockwork(
 	);
 
 	const two = (n: number) => String(Math.min(n, 99)).padStart(2, '0');
-	const label = (s: number) =>
-		two(Math.floor(s / 86400)) +
-		two(Math.floor(s / 3600) % 24) +
-		two(Math.floor(s / 60) % 60) +
-		two(s % 60);
+	const label = (s: number) => {
+		// s = 20000
+		const days = Math.floor(s / 86400);
+		const hours = Math.floor(s / 3600) % 24;
+		const minutes = Math.floor(s / 60) % 60;
+		const seconds = s % 60;
+		const first = days > 0 ? two(days) : two(hours);
+		const labelList = (first + two(hours) + two(minutes) + two(seconds)).split("");
+		return labelList.concat(["COMING IN"]).concat([days > 1 ? "DAYS" : days > 0 ? "DAY" : hours == 1 ? "HOUR" : "HOURS"]);
+	}
+	const setTlBoxLength = (shown: string) => {
+		slots[9].made.get(shown)?.body.geometry.computeBoundingBox();
+		const box = slots[9].made.get(shown)?.body.geometry.boundingBox;
+		const length = (box ? box.max.x - box.min.x : 0) * 0.75 + 7.5;
+		tlBox.scale.set(length, 1, 1);
+		tlBox.position.set(
+			ox + length / 2,
+			oy - L.ddDepth / 2 + L.depth,
+			L.ddBottom + ddHeight / 2
+		);
+	}
 	const started = Date.now();
 
 	return {
@@ -454,6 +540,7 @@ export function createClockwork(
 		update() {
 			const now = Date.now();
 			const left = Math.max(0, (options.target - now) / 1000);
+			// const left = Math.max(0, (options.target - now - 3991300000) / 1000);
 			const whole = Math.floor(left);
 			const shown = label(whole);
 			const before = label(whole + 1);
@@ -468,6 +555,9 @@ export function createClockwork(
 					else if (until < CHANGE && after[i] !== shown[i]) out = sample(SINK, 1 - until / CHANGE);
 				}
 				show(slot, shown[i], out);
+				if (i == 9) {
+					setTlBoxLength(shown[i]);
+				}
 			});
 			const seconds = options.reducedMotion ? 0 : (now - started) / 1000;
 			for (const gear of gears) gear.turn.rotation.z = gear.phase + gear.speed * seconds;

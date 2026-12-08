@@ -451,7 +451,7 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		frame = requestAnimationFrame(tick);
 	}
 	frame = requestAnimationFrame(tick);
-	addEventListener('resize', measure);
+	addEventListener('resize', () => { measure(); close(); });
 
 	return {
 		attach,

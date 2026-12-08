@@ -68,7 +68,7 @@ export function createTerrain(
 	const shift = heroShiftOf(options);
 
 	// --- The pools ---
-	const floor = new CubeField(kit.materials.cube, 40000);
+	const floor = new CubeField(kit.materials.cube, 6000);
 	// Room for every wall cell at full depth (60 along x 18 up x 5 deep, both walls).
 	const walls = new CubeField(kit.materials.cube, WALL_LENGTH * WALL_HEIGHT * 5 * 2);
 	for (const pool of [floor, walls]) {
@@ -79,7 +79,7 @@ export function createTerrain(
 	}
 	/** A pool of props (cones or spheres) standing on stacks, outlined as the cubes are. */
 	const propPool = (geometry: THREE.BufferGeometry) => {
-		const pool = new CubeField(kit.materials.prop, 400, geometry);
+		const pool = new CubeField(kit.materials.prop, 50, geometry);
 		pool.mesh.castShadow = true;
 		pool.mesh.receiveShadow = true;
 		const outline = new THREE.InstancedMesh(kit.track(hullGeometry(geometry)), kit.hull, 400);
@@ -369,8 +369,8 @@ export function createTerrain(
 		// from where a phone's shift puts the camera; 0 otherwise.)
 		const across = Math.SQRT1_2 * (view.center.x + view.center.y - BASE_CENTER.x - BASE_CENTER.y);
 		const reach = (options.viewWidth ?? HERO_WIDTH) * 0.9;
-		for (let i = 0; i < rows; i++)
-			for (let j = 0; j < rows; j++) {
+		for (let i = rows - 1; i >= 0; i--)
+			for (let j = rows - 1; j >= 0; j--) {
 				if (Math.abs((i - j) * CELL * Math.SQRT1_2 - across) > reach) continue;
 				const h = floorHeight(i, j);
 				if (h) heightAt.set(cellIndex(i, j), h);
@@ -381,8 +381,12 @@ export function createTerrain(
 				const color =
 					fixedColor.get(cellIndex(i, j)) ??
 					(inside(rules.bases, i, j) ? palette.white : onStand ? palette.pink : undefined);
-				for (let k = 0; k < h; k++)
-					floor.add(i * CELL + 3, -(j * CELL + 3), k * CELL + 3, color ?? cubeColor(i, j, k));
+				for (let k = 0; k < h; k++) {
+					const h1 = heightAt.get(cellIndex(i + 1, j));
+					const h2 = heightAt.get(cellIndex(i, j + 1));
+					if (!(((h1 ? h1 : 0) > k) && ((h2 ? h2 : 0) > k) && k < h - 1))
+						floor.add(i * CELL + 3, -(j * CELL + 3), k * CELL + 3, color ?? cubeColor(i, j, k));
+				}
 			}
 		scatterProps(rows);
 		inkEdges([walls, floor]);
