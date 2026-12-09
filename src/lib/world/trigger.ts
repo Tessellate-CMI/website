@@ -451,7 +451,17 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		frame = requestAnimationFrame(tick);
 	}
 	frame = requestAnimationFrame(tick);
-	addEventListener('resize', () => { measure(); close(); });
+	// Close the menu only when the width changes. Phones change the height
+	// whenever the address bar shows or hides, and that should not close it.
+	let lastWidth = innerWidth;
+	function onResize() {
+		measure();
+		if (innerWidth !== lastWidth) {
+			lastWidth = innerWidth;
+			close();
+		}
+	}
+	addEventListener('resize', onResize);
 
 	return {
 		attach,
@@ -466,7 +476,7 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		destroy() {
 			cancelAnimationFrame(frame);
 			clearTimeout(strandedTimer);
-			removeEventListener('resize', measure);
+			removeEventListener('resize', onResize);
 			removeEventListener('keydown', onKey);
 			button.removeEventListener('click', onClick);
 			tuck.destroy();
