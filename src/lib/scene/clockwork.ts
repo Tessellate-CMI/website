@@ -385,7 +385,8 @@ export function createClockwork(
 	tlHolder.matrixAutoUpdate = false;
 	tlHolder.matrix.copy(tlStanding());
 	group.add(tlHolder);
-	slots.push({ holder: tlHolder, shown: '', made: new Map() });
+	const tlSlot: Slot = { holder: tlHolder, shown: '', made: new Map() };
+	slots.push(tlSlot);
 
 	// --- Pipes ---------------------------------------------------------------------
 	// Out of the front under the digits, down to the floor, forward, up to
@@ -514,9 +515,15 @@ export function createClockwork(
 		const labelList = (first + two(hours) + two(minutes) + two(seconds)).split("");
 		return labelList.concat(["COMING IN"]).concat([days > 1 ? "DAYS" : days > 0 ? "DAY" : hours == 1 ? "HOUR" : "HOURS"]);
 	}
+	// The label's block is fitted to its word only when the word changes.
+	let tlBoxWord = '';
 	const setTlBoxLength = (shown: string) => {
-		slots[9].made.get(shown)?.body.geometry.computeBoundingBox();
-		const box = slots[9].made.get(shown)?.body.geometry.boundingBox;
+		if (shown === tlBoxWord) return;
+		const made = tlSlot.made.get(shown);
+		if (!made) return; // Not built yet: try again next frame.
+		tlBoxWord = shown;
+		made.body.geometry.computeBoundingBox();
+		const box = made.body.geometry.boundingBox;
 		const length = (box ? box.max.x - box.min.x : 0) * 0.75 + 7.5;
 		tlBox.scale.set(length, 1, 1);
 		tlBox.position.set(
@@ -549,10 +556,8 @@ export function createClockwork(
 					else if (until < CHANGE && after[i] !== shown[i]) out = sample(SINK, 1 - until / CHANGE);
 				}
 				show(slot, shown[i], out);
-				if (i == 9) {
-					setTlBoxLength(shown[i]);
-				}
 			});
+			setTlBoxLength(shown[shown.length - 1]);
 			const seconds = options.reducedMotion ? 0 : (now - started) / 1000;
 			for (const gear of gears) gear.turn.rotation.z = gear.phase + gear.speed * seconds;
 		},
