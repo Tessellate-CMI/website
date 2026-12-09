@@ -71,7 +71,7 @@ export function createMenu(deps: MenuDeps) {
 	/** What never goes down for the tower. */
 	const keepShown = new Set<THREE.Object3D>([
 		terrain.walls.mesh,
-		terrain.floor.mesh,
+		terrain.floorGroup,
 		pool.mesh,
 		rig,
 		// The text's boards go down on their own (see sink).
@@ -435,9 +435,11 @@ export function createMenu(deps: MenuDeps) {
 		// every frame while down: a cube set to grow in writes its whole matrix again.)
 		if (stacksDown.length && (propsDown > 0 || propsDown !== lastStacksDown)) {
 			lastStacksDown = propsDown;
-			const m = terrain.floor.mesh.instanceMatrix.array as Float32Array;
-			for (const d of stacksDown) m[d.i * 16 + 14] = d.z - d.drop * propsDown;
-			terrain.floor.mesh.instanceMatrix.needsUpdate = true;
+			for (const d of stacksDown) {
+				const m = d.pool.mesh.instanceMatrix;
+				m.array[d.i * 16 + 14] = d.z - d.drop * propsDown;
+				m.needsUpdate = true;
+			}
 		}
 		if (!p?.bunker) return;
 		// Open while anything of it is out of place, or the tower is up.

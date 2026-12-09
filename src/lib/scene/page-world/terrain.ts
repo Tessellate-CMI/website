@@ -69,16 +69,33 @@ export function createTerrain(
 	const shift = heroShiftOf(options);
 
 	// --- The pools ---
-	// The floor's pool starts at 6000 cubes and grows if a page needs more (see buildFloor).
-	const floor = new CubeField(kit.materials.cube, 6000);
 	// Room for every wall cell at full depth (60 along x 18 up x 5 deep, both walls).
 	const walls = new CubeField(kit.materials.cube, WALL_LENGTH * WALL_HEIGHT * 5 * 2);
-	for (const pool of [floor, walls]) {
-		pool.mesh.castShadow = true;
-		pool.mesh.receiveShadow = true;
-		world.add(pool.mesh);
-		kit.track(pool);
-	}
+	walls.mesh.castShadow = true;
+	walls.mesh.receiveShadow = true;
+	world.add(walls.mesh);
+	kit.track(walls);
+
+	// The floor's cubes, in strips across the screen (FLOOR_STRIP cells of i + j
+	// each, going down the page), so the GPU only draws the strips in view and,
+	// for the shadows, near it. A strip is made the first time a page needs it,
+	// then kept and refilled (see buildFloor). They all sit in floorGroup.
+	const FLOOR_STRIP = 16;
+	const floorGroup = new THREE.Group();
+	world.add(floorGroup);
+	const floorStrips: CubeField[] = [];
+	const floorStrip = (n: number) => {
+		while (floorStrips.length <= n) {
+			const strip = new CubeField(kit.materials.cube, 400);
+			strip.mesh.castShadow = true;
+			strip.mesh.receiveShadow = true;
+			strip.mesh.frustumCulled = true;
+			floorGroup.add(strip.mesh);
+			kit.track(strip);
+			floorStrips.push(strip);
+		}
+		return floorStrips[n];
+	};
 	// The props' outlines grow in with the props, so they get their own outline
 	// material that grows (the same width as every other outline).
 	const propHull = kit.track(hullMaterial(0.1));
@@ -108,7 +125,7 @@ export function createTerrain(
 		propPool(new THREE.SphereGeometry(2.6, 32, 20).translate(0, 0, 2.6))
 	];
 	/** Every pool, walls first: the order `pending` keeps. */
-	const pools = () => [walls, floor, ...propPools.map((p) => p.pool)];
+	const pools = () => [walls, ...floorStrips, ...propPools.map((p) => p.pool)];
 	/** Whether `o` is one of the props' meshes (or their outlines). */
 	const isProp = (o: THREE.Object3D) => propPools.some((p) => p.pool.mesh === o || p.outline === o);
 
@@ -376,14 +393,14 @@ export function createTerrain(
 
 	/** Build the floor `rows` cells out from the corner along both walls. Run after buildWalls. */
 	const buildFloor = (rows: number) => {
-		floor.clear();
+		for (const strip of floorStrips) strip.clear();
 		heightAt.clear();
 		// Only cells that can be on screen somewhere down the page. (Measured
 		// from where a phone's shift puts the camera; 0 otherwise.)
 		const across = Math.SQRT1_2 * (view.center.x + view.center.y - BASE_CENTER.x - BASE_CENTER.y);
 		const reach = (options.viewWidth ?? HERO_WIDTH) * 0.9;
-		// First list the cubes, then make room for them all, then add them.
-		const cubes: { x: number; y: number; z: number; color: string }[] = [];
+		// First list each strip's cubes, then make room for them all, then add them.
+		const stripCubes: { x: number; y: number; z: number; color: string }[][] = [];
 		for (let i = rows - 1; i >= 0; i--)
 			for (let j = rows - 1; j >= 0; j--) {
 				if (Math.abs((i - j) * CELL * Math.SQRT1_2 - across) > reach) continue;
@@ -401,19 +418,34 @@ export function createTerrain(
 					// on both sides, and another cube on top.
 					const h1 = heightAt.get(cellIndex(i + 1, j));
 					const h2 = heightAt.get(cellIndex(i, j + 1));
-					if (!(((h1 ? h1 : 0) > k) && ((h2 ? h2 : 0) > k) && k < h - 1))
-						cubes.push({
+					if (!(((h1 ? h1 : 0) > k) && ((h2 ? h2 : 0) > k) && k < h - 1)) {
+						const n = Math.floor((i + j) / FLOOR_STRIP);
+						stripCubes[n] ??= [];
+						stripCubes[n].push({
 							x: i * CELL + 3,
 							y: -(j * CELL + 3),
 							z: k * CELL + 3,
 							color: color ?? cubeColor(i, j, k)
 						});
+					}
 				}
 			}
-		floor.ensureCapacity(cubes.length);
-		for (const c of cubes) floor.add(c.x, c.y, c.z, c.color);
+		const box = new THREE.Box3();
+		const point = new THREE.Vector3();
+		stripCubes.forEach((cubes, n) => {
+			const strip = floorStrip(n);
+			strip.ensureCapacity(cubes.length);
+			box.makeEmpty();
+			for (const c of cubes) {
+				strip.add(c.x, c.y, c.z, c.color);
+				box.expandByPoint(point.set(c.x, c.y, c.z));
+			}
+			// What the GPU checks against the view: every cube at full size.
+			box.expandByScalar(CELL);
+			strip.mesh.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+		});
 		scatterProps(rows);
-		inkEdges([walls, floor]);
+		inkEdges([walls, ...floorStrips]);
 		pending = pools().map((pool) => new Set(pool.cubes.keys()));
 		firstReveal = true;
 	};
@@ -454,7 +486,8 @@ export function createTerrain(
 	};
 
 	return {
-		floor,
+		floorStrips,
+		floorGroup,
 		walls,
 		propPools,
 		isProp,

@@ -182,8 +182,16 @@ export function stillness(
 		const r = o as THREE.Mesh & THREE.InstancedMesh;
 		const g = r.geometry ?? null;
 		if (o.frustumCulled && g) {
-			if (!g.boundingSphere) g.computeBoundingSphere();
-			sphere.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld);
+			// An instanced mesh (a floor strip) has its own sphere round all its
+			// instances; anything else, its shape's.
+			if (r.isInstancedMesh) {
+				if (!r.boundingSphere) r.computeBoundingSphere();
+				sphere.copy(r.boundingSphere!);
+			} else {
+				if (!g.boundingSphere) g.computeBoundingSphere();
+				sphere.copy(g.boundingSphere!);
+			}
+			sphere.applyMatrix4(o.matrixWorld);
 			sphere.radius += o.castShadow ? options.shadowReach : 1;
 			if (!frustum.intersectsSphere(sphere)) return;
 		}

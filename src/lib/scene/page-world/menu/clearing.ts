@@ -3,6 +3,7 @@
 // it is up, and comes back after.
 
 import * as THREE from 'three';
+import type { CubeField } from '../../cubes.ts';
 import { CELL } from '../../iso.ts';
 import type { CameraRig } from '../camera.ts';
 import { VIEW } from '../constants.ts';
@@ -26,7 +27,7 @@ import type { TowerPlan } from './plan.ts';
 /** A thing that goes down while a tower on a dais stands: from height z by `drop`. */
 export type Prop = { o: THREE.Object3D; z: number; drop: number };
 /** A floor cube that goes down with the props: its index in the floor's pool. */
-export type StackDown = { i: number; z: number; drop: number };
+export type StackDown = { pool: CubeField; i: number; z: number; drop: number };
 
 type Screen = Pick<CameraRig, 'toScreen'>;
 
@@ -124,7 +125,7 @@ export function clearInFront(
 		});
 	}
 	// The floor's stacks in front of it.
-	for (const pool of [terrain.floor, ...terrain.propPools.map((p) => p.pool)])
+	for (const pool of [...terrain.floorStrips, ...terrain.propPools.map((p) => p.pool)])
 		pool.cubes.forEach((c, n) => {
 			if (already.has(`${pool.mesh.uuid}:${n}`) || !inFront(plan, c.x - 3, c.y + 3)) return;
 			const cube = new THREE.Box3(
@@ -243,15 +244,16 @@ export function findProps(
 	// And the floor's stacks in front of it, beyond its right face (+x) or its
 	// left one (-y), that would cover its faces or names on screen.
 	const stacksDown: StackDown[] = [];
-	terrain.floor.cubes.forEach((c, n) => {
-		if (!inFront(plan, c.x - 3, c.y + 3)) return;
-		part.min.set(c.x - 3, c.y - 3, c.z - 3);
-		part.max.set(c.x + 3, c.y + 3, c.z + 3);
-		if (!covers(part)) return;
-		const i = Math.floor(c.x / CELL);
-		const j = Math.floor(-c.y / CELL);
-		stacksDown.push({ i: n, z: c.z, drop: (terrain.stackAt(i, j) + 1) * CELL });
-	});
+	for (const pool of terrain.floorStrips)
+		pool.cubes.forEach((c, n) => {
+			if (!inFront(plan, c.x - 3, c.y + 3)) return;
+			part.min.set(c.x - 3, c.y - 3, c.z - 3);
+			part.max.set(c.x + 3, c.y + 3, c.z + 3);
+			if (!covers(part)) return;
+			const i = Math.floor(c.x / CELL);
+			const j = Math.floor(-c.y / CELL);
+			stacksDown.push({ pool, i: n, z: c.z, drop: (terrain.stackAt(i, j) + 1) * CELL });
+		});
 	return { props, stacksDown };
 }
 

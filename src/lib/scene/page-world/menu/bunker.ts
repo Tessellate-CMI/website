@@ -92,7 +92,7 @@ export function buildBunker(
 
 	const downs: Down[] = [];
 	// The terrain's cubes in the bunker.
-	for (const pool of [terrain.floor, ...terrain.propPools.map((p) => p.pool)])
+	for (const pool of [...terrain.floorStrips, ...terrain.propPools.map((p) => p.pool)])
 		pool.cubes.forEach((c, n) => {
 			const i = Math.floor(c.x / CELL);
 			const j = Math.floor(-c.y / CELL);
