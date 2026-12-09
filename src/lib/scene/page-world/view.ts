@@ -8,7 +8,14 @@
 
 import * as THREE from 'three';
 import { CELL, COS_E, SIN_E } from '../iso.ts';
-import { BASE_CENTER, BASE_CENTER_PORTRAIT, MIN_VIEW_HEIGHT, SCREEN_RIGHT_V, SCREEN_UP_V, VIEW } from './constants.ts';
+import {
+	BASE_CENTER,
+	BASE_CENTER_PORTRAIT,
+	MIN_VIEW_HEIGHT,
+	SCREEN_RIGHT_V,
+	SCREEN_UP_V,
+	VIEW
+} from './constants.ts';
 import { corners, extentOf } from './screen-shapes.ts';
 import type { Box, PageWorldOptions } from './types.ts';
 

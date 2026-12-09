@@ -418,7 +418,7 @@ export function createTerrain(
 					// on both sides, and another cube on top.
 					const h1 = heightAt.get(cellIndex(i + 1, j));
 					const h2 = heightAt.get(cellIndex(i, j + 1));
-					if (!(((h1 ? h1 : 0) > k) && ((h2 ? h2 : 0) > k) && k < h - 1)) {
+					if (!((h1 ? h1 : 0) > k && (h2 ? h2 : 0) > k && k < h - 1)) {
 						const n = Math.floor((i + j) / FLOOR_STRIP);
 						stripCubes[n] ??= [];
 						stripCubes[n].push({

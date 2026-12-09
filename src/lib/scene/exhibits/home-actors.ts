@@ -44,7 +44,7 @@ export const stemsWheel: ActorMaker = ({ byName }) => {
 		const d = run * (smooth(span(u, 0, 2.8)) - smooth(span(u, 5.4, 7.6)));
 		wheel.position.x = x0 + d;
 		wheel.rotation.y = d / r + Math.PI;
-		strip.scale.x = (d / run) + 0.02;
+		strip.scale.x = d / run + 0.02;
 		const hop = Math.sin(Math.PI * span(u, 2.8, 3.25));
 		pi.forEach((p, n) => (p.position.z = piZ[n] + hop * r * 0.6));
 	};

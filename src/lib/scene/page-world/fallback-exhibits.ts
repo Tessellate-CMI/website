@@ -90,7 +90,9 @@ export function buildFallbackExhibit(
 		case 'gears': {
 			const a = 40;
 			const b = 15;
-			const big = kit.solid(gearGeometry(a, 1.6, 0.5), m.aqua, new THREE.Group(), { outline: false });
+			const big = kit.solid(gearGeometry(a, 1.6, 0.5), m.aqua, new THREE.Group(), {
+				outline: false
+			});
 			const small = kit.solid(gearGeometry(b, 1.6, 0.5), m.white, new THREE.Group(), {
 				outline: false
 			});

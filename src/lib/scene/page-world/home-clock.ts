@@ -7,7 +7,15 @@ import * as THREE from 'three';
 import { CLOCK_LAYOUT, createClockwork } from '../clockwork.ts';
 import { assemble, pipes, vats } from '../factory.ts';
 import { CELL, palette } from '../iso.ts';
-import { BLOCKS_BACK, CLOCK, CLOCK_PORTRAIT, CLOCK_PLINTH, PIPE_GAP, PIPE_Z, STAND } from './constants.ts';
+import {
+	BLOCKS_BACK,
+	CLOCK,
+	CLOCK_PORTRAIT,
+	CLOCK_PLINTH,
+	PIPE_GAP,
+	PIPE_Z,
+	STAND
+} from './constants.ts';
 import type { HomeStand } from './home-stand.ts';
 import type { Kit } from './kit.ts';
 import { heroShiftOf } from './portrait.ts';
@@ -47,7 +55,9 @@ export function createHomeClock(
 	// Behind the clock, a wall of cubes four high (above the top of the gear on
 	// the shaft) takes the shaft's far end: the shaft is held by the grid, and
 	// the wall shows round the gear's rim.
-	const shaftI = Math.floor((CLOCK_POSITION.x + CLOCK_LAYOUT.length + CLOCK_LAYOUT.shaftOut) / CELL);
+	const shaftI = Math.floor(
+		(CLOCK_POSITION.x + CLOCK_LAYOUT.length + CLOCK_LAYOUT.shaftOut) / CELL
+	);
 	stand.fix(shaftI - 2, shaftI + 2, plinth.j0 - 2, plinth.j0 - 1, 4);
 
 	// From the reference drawing, on the plinth's left: a tank the clock's front

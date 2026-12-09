@@ -195,7 +195,7 @@ export function createClockwork(
 		geometry: THREE.BufferGeometry,
 		material: THREE.Material | THREE.Material[],
 		opts: { edges?: number; cast?: boolean } = {},
-		renderHull: boolean =false
+		renderHull: boolean = false
 	) => {
 		const mesh = new THREE.Mesh(track(geometry), material);
 		mesh.castShadow = opts.cast ?? true;
@@ -206,8 +206,7 @@ export function createClockwork(
 
 		// The hull is the silhouette outline. Only the pipes, shaft and knob ask for
 		// one: on the housing and digits it showed through as a visual bug.
-		if (renderHull)
-			mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), hull));
+		if (renderHull) mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), hull));
 
 		group.add(mesh);
 		return mesh;
@@ -411,15 +410,25 @@ export function createClockwork(
 	const shaftX = right + L.shaftOut;
 	const shaftFrom = options.shaftFrom ?? oy - L.shaftFront;
 	const shaftTo = options.shaftTo ?? oy + L.shaftBack;
-	solid(new THREE.CylinderGeometry(1, 1, shaftTo - shaftFrom, 32), textOuter, {
-		edges: 40,
-		cast: false
-	}, true).position.set(shaftX, (shaftFrom + shaftTo) / 2, SHAFT_Z);
+	solid(
+		new THREE.CylinderGeometry(1, 1, shaftTo - shaftFrom, 32),
+		textOuter,
+		{
+			edges: 40,
+			cast: false
+		},
+		true
+	).position.set(shaftX, (shaftFrom + shaftTo) / 2, SHAFT_Z);
 	const endX = right + END.out;
-	solid(new THREE.CylinderGeometry(1, 1, KNOB.length, 32), textOuter, {
-		edges: 40,
-		cast: false
-	}, true).position.set(endX, oy + END.back - KNOB.ahead + KNOB.length / 2, END.z);
+	solid(
+		new THREE.CylinderGeometry(1, 1, KNOB.length, 32),
+		textOuter,
+		{
+			edges: 40,
+			cast: false
+		},
+		true
+	).position.set(endX, oy + END.back - KNOB.ahead + KNOB.length / 2, END.z);
 
 	// --- Gears -----------------------------------------------------------------------
 	type Gear = { teeth: number; turn: THREE.Group; speed: number; phase: number };
@@ -512,9 +521,11 @@ export function createClockwork(
 		const minutes = Math.floor(s / 60) % 60;
 		const seconds = s % 60;
 		const first = days > 0 ? two(days) : two(hours);
-		const labelList = (first + two(hours) + two(minutes) + two(seconds)).split("");
-		return labelList.concat(["COMING IN"]).concat([days > 1 ? "DAYS" : days > 0 ? "DAY" : hours == 1 ? "HOUR" : "HOURS"]);
-	}
+		const labelList = (first + two(hours) + two(minutes) + two(seconds)).split('');
+		return labelList
+			.concat(['COMING IN'])
+			.concat([days > 1 ? 'DAYS' : days > 0 ? 'DAY' : hours == 1 ? 'HOUR' : 'HOURS']);
+	};
 	// The label's block is fitted to its word only when the word changes.
 	let tlBoxWord = '';
 	const setTlBoxLength = (shown: string) => {
@@ -526,12 +537,8 @@ export function createClockwork(
 		const box = made.body.geometry.boundingBox;
 		const length = (box ? box.max.x - box.min.x : 0) * 0.75 + 7.5;
 		tlBox.scale.set(length, 1, 1);
-		tlBox.position.set(
-			ox + length / 2,
-			oy - L.ddDepth / 2 + L.depth,
-			L.ddBottom + ddHeight / 2
-		);
-	}
+		tlBox.position.set(ox + length / 2, oy - L.ddDepth / 2 + L.depth, L.ddBottom + ddHeight / 2);
+	};
 	const started = Date.now();
 
 	return {

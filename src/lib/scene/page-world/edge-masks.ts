@@ -74,7 +74,11 @@ export function createEdgeInker() {
 						const bit = 1 << (face * 4 + e);
 						const next: V3 = [at[0] + d[0], at[1] + d[1], at[2] + d[2]];
 						mask |= bit;
-						if (!solidAt(next[0] + up[0], next[1] + up[1], next[2] + up[2]) && !solidAt(...next) && d[0] + d[1] + d[2] < 0)
+						if (
+							!solidAt(next[0] + up[0], next[1] + up[1], next[2] + up[2]) &&
+							!solidAt(...next) &&
+							d[0] + d[1] + d[2] < 0
+						)
 							mask |= bit << 12;
 					});
 				}

@@ -55,7 +55,7 @@ export const mainEvents: MainEvent[] = [
 		slug: 'concerts',
 		title: 'Concerts',
 		description: 'Live music, classical and commercial'
-	},
+	}
 ];
 
 const half = Math.ceil(mainEvents.length / 2);
