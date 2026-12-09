@@ -80,21 +80,17 @@ export const radiusOf = (teeth: number) => (MODULE * teeth) / 2;
 
 /** Tessy.blend's housing and runs, shared with page-world/home-clock.ts, which keeps the floor clear round them. */
 export const CLOCK_LAYOUT = {
-	/** Housing: length along x (the file's 51.064, plus a pair of digits), depth along y, bottom and top. */
+	/** Housing: length along x (the file's 51.064, plus 4), depth along y, bottom and top. */
 	length: 55.064,
 	depth: 13.562,
 	bottom: 3.219,
 	top: 16.781,
-	/** Housing for day counter */
+	/** The upright housing on the left that holds the days. */
 	dLength: 13.562,
 	dDepth: 37.562,
 	dBottom: 3.219,
 	dTop: 16.781 * 2,
-	/** Housing for day laber */
-	ddLengthDays: 32.686,
-	ddLengthDay: 27.586,
-	ddLengthHours: 39.686,
-	ddLengthHour: 32.686,
+	/** The block behind the DAYS / HOURS label (its length follows the word). */
 	ddDepth: 6.781,
 	ddBottom: 16.781,
 	ddTop: 16.781 * 1.75,
@@ -128,7 +124,7 @@ const SIZE = 14.818 * (1000 / 1215);
 /** All the way out it stands 0.3 of its size from its back face; the plate 0.01 more. */
 const OUT = 0.3 * 14.818;
 const PROUD = 0.01 * 14.818;
-/** The plate is the digit set 1.003 times larger, then shrunk to 0.96 about its middle. */
+/** The plate is the digit's own shape, just in front of it, its middle moved out by this. */
 const PLATE_GROW = 1.003;
 /** Seconds a digit takes to sink before it changes, and to push out after. */
 const CHANGE = 0.4;
@@ -208,8 +204,8 @@ export function createClockwork(
 			mesh.add(new THREE.LineSegments(track(edgesGeometry(geometry, opts.edges ?? 30)), lines));
 		}
 
-		// I have no idea what is line did, but commenting it out fixed a visual bug, Lilian your boss
-		// fucking sucks
+		// The hull is the silhouette outline. Only the pipes, shaft and knob ask for
+		// one: on the housing and digits it showed through as a visual bug.
 		if (renderHull)
 			mesh.add(new THREE.Mesh(track(hullGeometry(geometry)), hull));
 
@@ -510,7 +506,6 @@ export function createClockwork(
 
 	const two = (n: number) => String(Math.min(n, 99)).padStart(2, '0');
 	const label = (s: number) => {
-		// s = 20000
 		const days = Math.floor(s / 86400);
 		const hours = Math.floor(s / 3600) % 24;
 		const minutes = Math.floor(s / 60) % 60;
@@ -540,7 +535,6 @@ export function createClockwork(
 		update() {
 			const now = Date.now();
 			const left = Math.max(0, (options.target - now) / 1000);
-			// const left = Math.max(0, (options.target - now - 3991300000) / 1000);
 			const whole = Math.floor(left);
 			const shown = label(whole);
 			const before = label(whole + 1);

@@ -36,7 +36,6 @@ export class View {
 
 	constructor(options: PageWorldOptions) {
 		this.rest = options.portrait ? BASE_CENTER_PORTRAIT.clone() : BASE_CENTER.clone();
-		console.log("POrtrait: ", options.portrait);
 		if (options.shift) {
 			// Moved across and up the screen along the floor, so its height stays.
 			const [r, u] = options.shift;

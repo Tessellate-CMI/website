@@ -137,7 +137,6 @@ export function createPageWorld(
 	let getLayout: (() => Layout) | null = null;
 	/** Lay the world out round the page: where everything stands, then the terrain round it. */
 	const layoutWorld = () => {
-		// alert("E")
 		terrain.rules.reset();
 		const layout = getLayout?.() ?? { spots: [] };
 		text.keep = layout.keep ?? [];
@@ -178,7 +177,6 @@ export function createPageWorld(
 		const lettering = options.hero
 			? [...room.wallWords, ...room.wordYear.values(), ...stand.showcase]
 			: [room.titleWord];
-		// const across = 0;
 		const across = fitOpening(
 			view,
 			fullWidth,
@@ -333,7 +331,6 @@ export function createPageWorld(
 		menu: menu.api,
 		place(get) {
 			getLayout = get;
-			// Not needed
 			layoutWorld();
 			wake();
 		},
