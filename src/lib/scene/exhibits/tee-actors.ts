@@ -10,7 +10,7 @@ const textures = new THREE.TextureLoader();
 
 /**
  * The tee hangs in the middle of the rack's rail from the start, stirring a
- * little, front to back. (This is its entrance: it does not rise out of its
+ * little, front to back and side to side. (This is its entrance: it does not rise out of its
  * base.)
  */
 export const teeOnRail: ActorMaker = ({ scene }, { since, ownEntrance }) => {
@@ -19,7 +19,9 @@ export const teeOnRail: ActorMaker = ({ scene }, { since, ownEntrance }) => {
 	ownEntrance();
 	return () => {
 		const u = Math.max(0, since());
-		carrier.rotation.set(0.035 * Math.sin(u * 1.3) * clamp(u / 2), 0.025 * Math.cos(Math.sin(u) * 1.3) * clamp(u / 2), 0);
+		const fade = clamp(u / 2);
+		// Front to back, and side to side at a slower rate so the two don't move in step.
+		carrier.rotation.set(0.035 * Math.sin(u * 1.3) * fade, 0.025 * Math.sin(u * 0.9) * fade, 0);
 	};
 };
 
