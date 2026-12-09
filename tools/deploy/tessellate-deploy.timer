@@ -1,0 +1,14 @@
+# Starts tessellate-deploy.service every 15 minutes.
+# Copy to /etc/systemd/system/ next to it (see README.md in this folder).
+
+[Unit]
+Description=Check for a new version of the Tessellate website every 15 minutes
+
+[Timer]
+# On the hour, quarter past, half past and quarter to.
+OnCalendar=*:0/15
+# If the server was off at one of those times, run once as soon as it is back.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

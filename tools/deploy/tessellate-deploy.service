@@ -1,0 +1,16 @@
+# Runs deploy.sh once. Started every 15 minutes by tessellate-deploy.timer.
+# Copy to /etc/systemd/system/ and change User and the paths to match the
+# server (see README.md in this folder).
+
+[Unit]
+Description=Deploy the Tessellate website if main has new commits
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+# The user you ssh in as: it owns the checkout and must be able to run
+# docker. Replace YOURUSER in all three lines.
+User=YOURUSER
+WorkingDirectory=/home/YOURUSER/tessellate/tessellate-frontend
+ExecStart=/home/YOURUSER/tessellate/tessellate-frontend/tools/deploy/deploy.sh

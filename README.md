@@ -61,6 +61,7 @@ src/
 tools/models/        Blender script that builds the exhibits' 3D models
 tools/merch/         script that lifts each tee's print off its photo
 tools/perf/          scripts that measure a frame's cost, old version against new
+tools/deploy/        the server's deploy script and its systemd timer
 docs/                documentation; docs/mockups holds the design mockups (not deployed)
 ```
 
@@ -80,11 +81,13 @@ docs/                documentation; docs/mockups holds the design mockups (not d
 
 Work on a branch and open a pull request into `main`. CI (`.github/workflows/ci.yml`)
 runs lint, type-check, build, the Playwright tests and a Lighthouse budget (performance
-at least 90, accessibility at least 95). Merging into `main` deploys to GitHub Pages
-(`deploy.yml`).
+at least 90, accessibility at least 95).
 
-To enable deploys once: repository Settings → Pages → Source: GitHub Actions. With a
-custom domain, `BASE_PATH` (in `vite.config.ts`) becomes empty on its own.
+The site is served from our own server, in a Docker container built from the
+`Dockerfile`. Nothing on GitHub deploys it: every 15 minutes the server checks `main`,
+and if it has a new commit, pulls it, rebuilds and restarts the container. **A push to
+`main` is live within about 15 minutes.** How it works, how to set it up and how to roll
+back: [tools/deploy/README.md](tools/deploy/README.md).
 
 The repository is public: strip location data from photos, and keep personal email
 addresses and unlicensed font files out of it.
