@@ -166,6 +166,11 @@ The shaders are in `src/lib/scene/materials/glsl/`. Most changes are to
 - A value the shader reads must be a **uniform**. Otherwise `stillness.ts` cannot see it
   change, and the screen keeps the old picture. Shared values (the sun, the clock) live
   in `materials/uniforms.ts`.
+- A uniform that changes every frame makes every object using that material redraw every
+  frame. Change it only while it matters (as `growTime` does, see
+  [how-it-works.md](how-it-works.md#the-cubes-cubefield-scenecubests)).
+- A new material for a `CubeField` (a pool of cubes) must grow its cubes as the toon
+  shader does: include `cubeGrowGlsl` and scale by `cubeGrow()` under `CUBE_GROW`.
 - The look was matched to the key art render by measuring. Compare against
   screenshots before and after (see below) rather than by eye alone.
 
@@ -201,7 +206,11 @@ tied to the clock (the gears, the countdown) differs between runs anyway.
 
 Headless Chromium has no GPU, so WebGL runs on the CPU (SwiftShader): slowly, with
 frames sometimes late. Wait a few seconds after loading or scrolling before you
-screenshot.
+screenshot. (Its timings mean nothing; to measure speed, see below.)
+
+**Did it get slower?** For any change to the terrain, the cubes, the shaders or the frame
+loop, compare old and new with `tools/perf/` (see
+[how-it-works.md](how-it-works.md#measuring-a-change)).
 
 ## Gotchas
 

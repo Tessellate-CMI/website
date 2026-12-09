@@ -1,13 +1,15 @@
 // Line work: which edges of the terrain's cubes get a line.
 //
 // The terrain is a grid of cubes, and every edge of every cube in sight is
-// inked, as on the room's floor and walls (whose cells the shader rules). A
-// face against another cube is hidden and gets none. Each cube is told which
-// edges of the three faces the camera sees (+x, -y, +z) to draw, in its
-// `aEdges` (read by the cube material's EDGE_MASK): bit 4f + e for face f and
-// edge e (towards -B, +B, -C, +C, the face's two axes in x, y, z order), and
-// bit 12 + 4f + e where that face draws the whole stroke because no face in
-// sight takes the other half (an outline, or a crease against the room).
+// inked, as on the room's floor and walls (whose cells the shader rules).
+// Each cube is told which edges of the three faces the camera sees (+x, -y,
+// +z) to draw, in its `aEdges` (read by the cube material's EDGE_MASK):
+// bit 4f + e for face f and edge e (towards -B, +B, -C, +C, the face's two
+// axes in x, y, z order). Every edge of the three faces is marked: a face
+// against another cube is covered by it, so its ink never shows. Bit
+// 12 + 4f + e, the whole stroke, is added on an edge towards -i, -j or -k
+// with no cube beside it across that edge or round the corner from it: an
+// outline, which no other face in sight draws half of.
 // Cells are counted (i, j, k) = (x, -y, z) / CELL, so the three faces in
 // sight look along +i, +j and +k.
 

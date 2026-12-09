@@ -60,6 +60,7 @@ src/
   lib/assets/        fonts, photos, tee images, 3D models
 tools/models/        Blender script that builds the exhibits' 3D models
 tools/merch/         script that lifts each tee's print off its photo
+tools/perf/          scripts that measure a frame's cost, old version against new
 docs/                documentation; docs/mockups holds the design mockups (not deployed)
 ```
 

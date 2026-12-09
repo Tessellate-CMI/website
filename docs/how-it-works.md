@@ -1,7 +1,8 @@
 # How the site works
 
 This is the map of the code: what happens when a page loads, how the 3D world is laid out
-round the page's text, how a frame is drawn, and how the menu works. Read it before
+round the page's text, how a frame is drawn, how the menu works, and what keeps it fast
+enough for a phone. Read it before
 changing anything in `src/lib/scene/` or `src/lib/world/`. For the file-by-file list, see
 [`src/lib/scene/README.md`](../src/lib/scene/README.md) and
 [`src/lib/world/README.md`](../src/lib/world/README.md).
@@ -71,10 +72,22 @@ elements on every layout pass:
 `Section.svelte` and `Opening.svelte` already carry these markers, so a page built from
 them needs no extra work.
 
-**The layout is redone** whenever the page's text reflows (a `ResizeObserver` on `#main`)
-or the window is resized. Crossing the phone width (600 px) or the two-row width (see
-[Phones and narrow windows](#phones-and-narrow-windows)) rebuilds the whole world.
-Leaving a page destroys its world and frees its WebGL context.
+**The layout is redone when the window is resized**, in one of two ways (`resize` in
+`page-world/index.ts`):
+
+- **The width changed:** a full pass (`layoutWorld`, below), which rebuilds the terrain.
+  The resize after a width change gets a full pass too.
+- **Only the height changed** (on a phone, the address bar showing or hiding as you
+  scroll): a light pass (`layoutWorldConstantHeight`) that moves the boards, exhibits,
+  headings and menu but keeps the terrain as it is. Rebuilding thousands of cubes on every
+  one of those resizes was too slow on phones.
+
+The layout is _not_ redone when the text reflows on its own. The fonts are loaded before
+the first layout, and nothing in the page's flow loads later (photos and models are in the
+world, not the HTML). If you add something that changes the text's height after load,
+call `world.place(get)` again once it has. Crossing the phone width (600 px) or the
+two-row width (see [Phones and narrow windows](#phones-and-narrow-windows)) rebuilds the
+whole world. Leaving a page destroys its world and frees its WebGL context.
 
 ## Inside `createPageWorld`
 
@@ -102,7 +115,8 @@ Then each **layout pass** (`layoutWorld` in `index.ts`):
    (`terrain.rules`);
 5. builds the menu tower.
 
-The terrain is rebuilt from scratch on every pass, so there is no state to keep in step.
+The terrain is rebuilt from scratch on every full pass, so there is no state to keep in
+step.
 
 ## Coordinates and units
 
@@ -129,10 +143,11 @@ pose the exhibits → sink what the menu sends down → draw.
 
 **Only what changed is drawn.** `scene/stillness.ts` fingerprints the camera, the light,
 every material's uniforms and every object near the view. If nothing changed, nothing is
-drawn; if a few things moved, only their part of the screen is redrawn. The catch: a
-change it cannot see (a value a shader reads that is not a uniform, a texture changed
-without `needsUpdate`) leaves a stale picture. Put such values in a uniform, or call
-`still.invalidate()`.
+drawn; if a few things moved, only their part of the screen is redrawn. While the camera
+moves (the page scrolling) the whole picture is drawn anyway, so the fingerprinting is
+skipped then (see [Performance](#performance)). The catch: a change it cannot see (a value
+a shader reads that is not a uniform, a texture changed without `needsUpdate`) leaves a
+stale picture. Put such values in a uniform, or call `still.invalidate()`.
 
 The canvas itself scrolls with the page (`#world-frame`), so between drawings it moves
 with the text; each drawing puts it back where the camera sees it.
@@ -150,7 +165,8 @@ All shading is in `scene/materials/`:
   creases.
 - **Every cube edge gets a line**: the floor and walls read as a plain grid of cubes. The
   room's flat planes are ruled cell by cell in the shader; the terrain's cubes get a mask
-  per cube (`page-world/edge-masks.ts`), so faces hidden against a neighbour take no ink.
+  per cube (`page-world/edge-masks.ts`) saying which edges to ink, and which of those
+  draw the whole stroke (an outline, with nothing beside it to take the other half).
 - **The sun** is shared by every material (`materials/uniforms.ts`). On the home page it
   turns with the logo, which turns to face the pointer (`logo-motion.ts`); every other page
   rests in the same light. Flat faces facing one way change shade together, eased over a
@@ -223,11 +239,148 @@ half a screen down instead, and on phones it covers the whole screen.
   (`MIN_PX_PER_UNIT`). A narrower window shows less of the world, and slides it so the
   page's name on the wall stays whole (`fitOpening` in `camera.ts`).
 
-## Performance and accessibility
+## Performance
+
+The world has to scroll smoothly on a phone while drawing thousands of cubes, each with
+its own ink and shadow. These are the parts that keep it cheap, and the rules for
+keeping them working.
 
 - three.js and the scene are a separate chunk, loaded once the page's fonts are ready;
   the HTML never waits for them.
-- The world draws only when something changes (see `stillness.ts` above).
+- The world draws only while something moves, and then only what changed
+  (`stillness.ts`, below).
+
+### The cubes: `CubeField` (`scene/cubes.ts`)
+
+Every set of cubes (the walls, the floor's strips, the cones and spheres on the stacks,
+the menu tower, the trigger's machines) is a `CubeField`: one `InstancedMesh`, so a
+whole pool is one draw call. Per instance it keeps:
+
+| Data             | What it holds                                                                   |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `instanceMatrix` | Where the cube stands, at its full size                                         |
+| `instanceColor`  | Its colour                                                                      |
+| `aEdges`         | Which edges get ink (`page-world/edge-masks.ts`)                                |
+| `aGrow` (`grow`) | How it grows in: start time, duration, start scale, end scale (seconds, 0 to 1) |
+
+**Growing in happens on the GPU.** `animate(i, to, start, duration)` writes the cube's
+`aGrow` once. Every frame the vertex shader works out its size from `aGrow` and the one
+shared uniform `growTime` (`materials/glsl/cube-grow.ts`: overshooting a little as it
+grows, easing in as it shrinks), and scales the cube about its middle. The CPU no
+longer touches a growing cube each frame, and no buffer is sent again while it grows.
+`CubeField.update(now)` moves `growTime` on only while some cube is still growing:
+`growTime` is a uniform every cube material reads, so moving it would make
+`stillness.ts` redraw the whole picture every frame.
+
+The same growing is in three places, so a growing cube looks right everywhere:
+
+- the toon shader (`glsl/toon-vertex.ts`), under the `CUBE_GROW` define;
+- the outlines round the props (`hullMaterial` in `ink-lines.ts`, given the props'
+  `aGrow`, in `terrain.ts`);
+- the shadow map: each pool's `customDepthMaterial` is three's own depth material with
+  the same code added (`depthMaterialForGrowing` in `cubes.ts`).
+
+Rules:
+
+- A material used on a `CubeField` must include `cubeGrowGlsl` and scale by
+  `cubeGrow()` under `CUBE_GROW`. The constructor calls `useCubeGrow(material)`, which
+  sets the define and the uniform; the toon shader already has the code.
+- Writing an instance's matrix yourself is fine: the menu moves cubes down by writing the
+  matrix's z (`menu/menu.ts`, `pose` and `sink`). Keep its scale at the cube's full size
+  (the growing multiplies it), and remember that `animate()` writes the whole matrix
+  again.
+- A pool has a fixed size. `ensureCapacity(n)` grows it in place: the mesh stays the same
+  object, only its buffers are replaced. Don't use it on a pool whose `instanceMatrix`
+  another mesh shares (the props' outlines share theirs).
+
+### The floor: strips, and only the cubes that show (`page-world/terrain.ts`)
+
+- **Hidden cubes are left out.** `buildFloor` skips a cube with a taller stack in front
+  of it on both sides (+i and +j) and another cube on top: the camera can never see it.
+- **The floor is cut into strips** of 16 cells of i + j (`FLOOR_STRIP`), so each strip
+  runs across the screen and the strips follow one another down the page. Each strip is
+  its own `CubeField`, with a bounding sphere round its cubes at full size, and
+  `frustumCulled` on: three.js skips every strip outside the view, in the main pass and
+  in the shadow pass. A strip is made the first time a page needs it, then kept, cleared
+  and refilled on each full layout pass, and grown to fit with `ensureCapacity`. All of
+  them sit in `terrain.floorGroup`; code that works on the floor's cubes loops over
+  `terrain.floorStrips` (the menu's `bunker.ts`, `clearing.ts` and `menu.ts` do).
+- The walls and the props stay one pool each.
+
+`stillness.ts` tests whether an instanced mesh is near the view with the mesh's own
+bounding sphere (`InstancedMesh.boundingSphere`, round all its instances), not its
+geometry's, which is one cube at the origin. Without that it would miss changes to
+strips away from the corner.
+
+### Redrawing only what changed (`scene/stillness.ts`)
+
+Before each frame, `stillness.ts` reads the camera, the light, every material's uniforms
+and every object near the view into lists of numbers, compares them with the last
+frame's, and draws nothing, a rectangle of the screen, or the whole picture. Two
+shortcuts:
+
+- **While the camera moves**, the whole picture is drawn anyway, so it skips reading the
+  objects and materials (`cameraMoved()`). The frame after the camera stops is drawn
+  whole too, and reads them again to compare against. This roughly halved the time spent
+  before each scrolling frame (1.4 → 0.7 ms on a laptop, home page).
+- **The shadow map** is redrawn only when something that casts a shadow moved, or the
+  picture is drawn whole.
+
+### Phones (`world/phone.ts`, `page-world/index.ts`)
+
+- The world is drawn at the phone's own resolution, up to 3 device pixels per CSS pixel
+  (`pixelRatio: 3`), so the ink comes out as on a 1920 px screen.
+- **No antialiasing at 2.5 device pixels per CSS pixel and up.** The jagged edges it
+  smooths are too small to see there, and it costs memory and time on every pixel. It is
+  decided once, when the canvas is made.
+- **The shadow map is 2048 texels square** instead of 4096 (`shadowMap: 2048`): a quarter
+  of the memory and of the work each time it is drawn. The shadow camera only spans a
+  phone's small view (`resize` in `camera.ts`), so the shadows' edges still look the
+  same on a phone; check them there if you change it.
+
+### What it measured (December 2026)
+
+Before (commit `08b040a`, which already left hidden cubes out) and after (the commits
+that brought in the rest of this section),
+scrolling, averaged over about 1,200 frames each, run in turn, on a laptop with Intel
+Arc graphics (`tools/perf/frame-ab.mjs`). "Phone size" is 390 × 844 at 3 device pixels
+per CSS pixel on the laptop's GPU, not a real phone.
+
+| Page and size      | CPU per frame | GPU per frame | Instances drawn per frame |
+| ------------------ | ------------- | ------------- | ------------------------- |
+| Home, desktop      | 7.5 → 6.5 ms  | 6.8 → 6.7 ms  | 10,443 → 9,094            |
+| Events, desktop    | 5.6 → 4.8 ms  | 5.5 → 5.9 ms  | 11,589 → 7,684            |
+| Home, phone size   | 6.2 → 5.6 ms  | 6.1 → 4.4 ms  |                           |
+| Events, phone size | 3.8 → 3.7 ms  | 4.4 → 3.1 ms  | 20,324 → 9,287            |
+
+Both versions held 60 frames a second on the laptop, so this is time to spare, not more
+frames. Before, the Events page on desktop dropped floor cubes (its one pool was full),
+so its "before" drew less than it should have.
+
+### Measuring a change
+
+Two scripts in `tools/perf/` (Playwright's Chromium, or the one at `CHROMIUM_PATH`):
+
+```bash
+# Frame cost, old against new, on this machine's GPU. Two dev servers: the old
+# version in a git worktree on :5205, this checkout on :5204.
+node tools/perf/frame-ab.mjs http://localhost:5205 http://localhost:5204 /events phone 4
+
+# What a scrolling frame sends to the GPU. Works without a GPU.
+node tools/perf/count-instances.mjs http://localhost:5204 /events phone
+```
+
+- Run versions **in turn** (`frame-ab.mjs` does: old, new, new, old, …). The GPU is
+  shared with everything else on the machine, and one run of the same version against
+  itself can differ by up to a millisecond. Four rounds is a good minimum.
+- `frame-ab.mjs` needs the real GPU. It prints the GPU it got and stops if that is
+  SwiftShader, the CPU stand-in headless Chromium uses by default.
+- To time one function (say `stillness`'s `plan()`), wrap it in `performance.now()` for
+  a moment, add a flag on `window` to switch the change on and off, and compare on the
+  same page, switching back and forth. Take the timing code out before committing.
+
+## Accessibility
+
 - With `prefers-reduced-motion`, every movement jumps to its end: cubes appear at once,
   the menu tower stands up at once, exhibits hold one pose, and the sun stays still.
 - The 3D headings and names are decoration: the real `<h1>`/`<h2>` stay in the HTML for

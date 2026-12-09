@@ -193,7 +193,14 @@ export function createPageWorld(
 		renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 		camera.resize();
 
-		// This next nonsense is important, do not remove it !!!
+		// A width change (or the first real size: before it the canvas measures
+		// 1 px) rebuilds everything, terrain included, and so does the resize
+		// after it (`next`). A change of height alone (a phone's address bar
+		// showing or hiding as the page scrolls) only moves the boards, exhibits,
+		// headings and menu: rebuilding thousands of cubes on each of those was
+		// too slow on phones. Both rules came in with commit 08b040a to fix
+		// visual bugs on resize; test resizes on a phone and a desktop before
+		// changing them.
 		if (oldWidth !== view.width || oldWidth === 1 || oldHeight === 1 || next) {
 			layoutWorld();
 			next = !next;

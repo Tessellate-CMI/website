@@ -14,28 +14,28 @@ Two rules for the whole folder:
 
 `page-world.ts` is the entry the site imports; it re-exports `page-world/index.ts`.
 
-| File                   | What it does                                                                   |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `index.ts`             | `createPageWorld`: builds the parts in order, the layout pass, the frame loop  |
-| `types.ts`             | The options a page passes in, and the handle it gets back                      |
-| `constants.ts`         | Fixed measures: camera, lettering sizes, the stand, the clock, the logo        |
-| `view.ts`              | Screen size, and sums between page pixels and the world (`floorPoint`, …)      |
-| `camera.ts`            | The camera and the sun's shadow camera; fitting the view to a narrow window    |
-| `kit.ts`               | The materials, and `solid()`: geometry → shaded, inked, outlined mesh          |
-| `lettering.ts`         | The title lettering: a letter body with its front plate                        |
-| `room.ts`              | Floor and walls, the page's name and number on them, the pipes                 |
-| `terrain.ts`           | The stacks of cubes on the floor and walls, and the rules that keep them clear |
-| `edge-masks.ts`        | Which edges of each cube get an ink line                                       |
-| `stations.ts`          | Each section's exhibit: Blender models, merch tees, where they stand           |
-| `fallback-exhibits.ts` | Exhibits built from primitives (stand-ins, the gears, the team logo)           |
-| `headings.ts`          | Section headings set in 3D on the floor                                        |
-| `boards.ts`            | The boards the page's text stands on                                           |
-| `home-stand.ts`        | Home: the logo on its stand in its halo, the machines piped to it, the 2027    |
-| `home-clock.ts`        | Home: the countdown clock on its plinth and a block for every day left         |
-| `logo-motion.ts`       | Home: the logo turning to face the pointer, and the sun turning with it        |
-| `portrait.ts`          | Home on tall screens: the name in two rows, the stand moved under it           |
-| `motion.ts`            | Easing and a spring                                                            |
-| `screen-shapes.ts`     | Boxes and outlines on screen, overlap and line-of-sight tests                  |
+| File                   | What it does                                                                     |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `index.ts`             | `createPageWorld`: builds the parts in order, the layout pass, the frame loop    |
+| `types.ts`             | The options a page passes in, and the handle it gets back                        |
+| `constants.ts`         | Fixed measures: camera, lettering sizes, the stand, the clock, the logo          |
+| `view.ts`              | Screen size, and sums between page pixels and the world (`floorPoint`, …)        |
+| `camera.ts`            | The camera and the sun's shadow camera; fitting the view to a narrow window      |
+| `kit.ts`               | The materials, and `solid()`: geometry → shaded, inked, outlined mesh            |
+| `lettering.ts`         | The title lettering: a letter body with its front plate                          |
+| `room.ts`              | Floor and walls, the page's name and number on them, the pipes                   |
+| `terrain.ts`           | The cubes on the floor (in strips) and walls, and the rules that keep them clear |
+| `edge-masks.ts`        | Which edges of each cube get an ink line                                         |
+| `stations.ts`          | Each section's exhibit: Blender models, merch tees, where they stand             |
+| `fallback-exhibits.ts` | Exhibits built from primitives (stand-ins, the gears, the team logo)             |
+| `headings.ts`          | Section headings set in 3D on the floor                                          |
+| `boards.ts`            | The boards the page's text stands on                                             |
+| `home-stand.ts`        | Home: the logo on its stand in its halo, the machines piped to it, the 2027      |
+| `home-clock.ts`        | Home: the countdown clock on its plinth and a block for every day left           |
+| `logo-motion.ts`       | Home: the logo turning to face the pointer, and the sun turning with it          |
+| `portrait.ts`          | Home on tall screens: the name in two rows, the stand moved under it             |
+| `motion.ts`            | Easing and a spring                                                              |
+| `screen-shapes.ts`     | Boxes and outlines on screen, overlap and line-of-sight tests                    |
 
 ### The menu tower: `page-world/menu/`
 
@@ -56,7 +56,7 @@ Two rules for the whole folder:
 | ---------------- | ---------------------------------------------------------------------------- |
 | `iso.ts`         | The camera's angle, the palette, `CELL`, noise and hash                      |
 | `materials.ts`   | Entry for `materials/` (below)                                               |
-| `cubes.ts`       | `CubeField`: thousands of cubes in one draw call, each able to grow in       |
+| `cubes.ts`       | `CubeField`: thousands of cubes in one draw call, grown in on the GPU        |
 | `geometry.ts`    | Extruded lettering (from `data/glyphs.json`) and the logo (`data/logo.json`) |
 | `edges.ts`       | Fast crease lines and vertex merging                                         |
 | `factory.ts`     | Pipes, vats, tanks, a hopper, a control panel                                |
@@ -77,6 +77,7 @@ Two rules for the whole folder:
 | `uniforms.ts`                                  | What every material shares: the sun, the clock, the ink's weight      |
 | `glsl/toon-vertex.ts`, `glsl/toon-fragment.ts` | The toon shader, put together from the pieces below                   |
 | `glsl/ink.ts`                                  | The soft ink stroke (`INK_ALPHA`, `inkVary`)                          |
+| `glsl/cube-grow.ts`                            | A `CubeField` cube's size as it grows in (`cubeGrow()`)               |
 | `glsl/lettering.ts`                            | The lettering's hatched fronts and streaked sides                     |
 | `glsl/noise.ts`, `glsl/grid-shadow.ts`         | Blender's Perlin noise; shadows stepped through a height map          |
 
