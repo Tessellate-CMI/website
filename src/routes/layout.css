@@ -279,23 +279,6 @@ main,
 .js:not(.no-world) .opening .note:not([data-placed]) {
 	visibility: hidden;
 }
-.four {
-	margin: 1.6rem 0 0;
-	padding: 0;
-	list-style: none;
-}
-.four li {
-	padding: 0.8rem 0;
-	border-top: var(--line) solid var(--ink);
-	line-height: 1.45;
-}
-.four li:last-child {
-	border-bottom: var(--line) solid var(--ink);
-}
-.four .h3 {
-	display: block;
-	font-size: 1.15rem;
-}
 
 .s {
 	display: grid;

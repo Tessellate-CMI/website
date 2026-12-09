@@ -26,8 +26,11 @@
 <!-- A wide section has no exhibit: its text (a timetable) takes the whole width. -->
 <section class="s" class:wide class:right id={section.id}>
 	<div class="text" data-keep>
-		<h2 class="h2" data-head={section.head}>{section.title}</h2>
-		<div class="head-spot" aria-hidden="true"></div>
+		<!-- A section that carries on the one before (no title) has no heading. -->
+		{#if section.title}
+			<h2 class="h2" data-head={section.head}>{section.title}</h2>
+			<div class="head-spot" aria-hidden="true"></div>
+		{/if}
 		{#if section.body?.length}
 			<div class="copy">
 				{#each section.body as paragraph, n (n)}

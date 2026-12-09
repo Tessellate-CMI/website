@@ -51,13 +51,13 @@ export const pages = {
 		},
 		sections: [
 			{
-				// Lists the Signature events from events.ts.
+				// The first half of the main events (mainEvents.ts).
 				id: 'main-event-1',
 				head: 'MAIN EVENTS',
 				title: 'Main events'
 			},
 			{
-				// Lists the Signature events from events.ts.
+				// The second half, with no heading of its own.
 				id: 'main-event-2',
 				head: '',
 				title: ''

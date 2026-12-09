@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Home: the hero's room (TESSE | LLATE, the logo on its stand, the 2027),
-	// the gear clock with a block for every day left, then the big four, what's
-	// on, and CMI.
+	// the gear clock with a block for every day left, then the main events
+	// (over two sections), what's on, and CMI.
 	import MainEvents from '#lib/components/MainEvents.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import World from '#lib/components/World.svelte';
@@ -43,14 +43,10 @@
 {#each home.sections as section (section.id)}
 	<Section {section} station={!!STATIONS[section.id]}>
 		{#if section.id === 'main-event-1'}
-			<ul class="four">
-				<MainEvents list={mainEventsFirst} />
-			</ul>
+			<MainEvents list={mainEventsFirst} />
 		{/if}
 		{#if section.id === 'main-event-2'}
-			<ul class="four">
-				<MainEvents list={mainEventsSecond} />
-			</ul>
+			<MainEvents list={mainEventsSecond} />
 		{/if}
 	</Section>
 {/each}
