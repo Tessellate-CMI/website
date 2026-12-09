@@ -432,7 +432,7 @@ export function createMenu(deps: MenuDeps) {
 		boards.group.position.z = -(boards.top() + CELL) * down;
 		boards.group.visible = down < 1;
 		// The floor's stacks in front of the tower go down with them. (Written
-		// every frame while down: a cube still growing in would put itself back.)
+		// every frame while down: a cube set to grow in writes its whole matrix again.)
 		if (stacksDown.length && (propsDown > 0 || propsDown !== lastStacksDown)) {
 			lastStacksDown = propsDown;
 			const m = terrain.floor.mesh.instanceMatrix.array as Float32Array;

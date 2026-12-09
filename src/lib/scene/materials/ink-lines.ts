@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { palette } from '../iso.ts';
+import { cubeGrowGlsl } from './glsl/cube-grow.ts';
 import { INK_ALPHA, inkGlsl } from './glsl/ink.ts';
 import { inkScale } from './uniforms.ts';
 
@@ -19,13 +20,19 @@ export function hullMaterial(width: number): THREE.ShaderMaterial {
 		vertexShader: /* glsl */ `
 			uniform float uWidth;
 			${inkGlsl}
+			${cubeGrowGlsl}
 			void main() {
-				vec4 at = vec4( position, 1.0 );
+				// Outlining a pool's growing props (see cubes.ts): scaled as they are.
+				float grow = 1.0;
+				#ifdef CUBE_GROW
+					grow = cubeGrow();
+				#endif
+				vec4 at = vec4( position * grow, 1.0 );
 				#ifdef USE_INSTANCING
 					at = instanceMatrix * at;
 				#endif
 				float weight = inkVary( ( modelMatrix * at ).xyz ).x;
-				vec4 p = vec4( position + normal * uWidth * weight, 1.0 );
+				vec4 p = vec4( ( position + normal * uWidth * weight ) * grow, 1.0 );
 				#ifdef USE_INSTANCING
 					p = instanceMatrix * p;
 				#endif

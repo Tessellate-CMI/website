@@ -8,8 +8,9 @@
 // Those rules are gathered in `rules`, refilled on every layout pass.
 
 import * as THREE from 'three';
-import { CubeField } from '../cubes.ts';
+import { CubeField, useCubeGrow } from '../cubes.ts';
 import { hullGeometry } from '../geometry.ts';
+import { hullMaterial } from '../materials.ts';
 import { CELL, COS_E, LIGHT_DIR, hash, noise, palette } from '../iso.ts';
 import {
 	BASE_CENTER,
@@ -78,6 +79,11 @@ export function createTerrain(
 		world.add(pool.mesh);
 		kit.track(pool);
 	}
+	// The props' outlines grow in with the props, so they get their own outline
+	// material that grows (the same width as every other outline).
+	const propHull = kit.track(hullMaterial(0.1));
+	propHull.uniforms.uWidth = kit.hull.uniforms.uWidth;
+	useCubeGrow(propHull);
 	/** A pool of props (cones or spheres) standing on stacks, outlined as the cubes are. */
 	const propPool = (geometry: THREE.BufferGeometry) => {
 		const pool = new CubeField(kit.materials.prop, 50, geometry);
@@ -85,10 +91,12 @@ export function createTerrain(
 		pool.mesh.receiveShadow = true;
 		const outline = new THREE.InstancedMesh(
 			kit.track(hullGeometry(geometry)),
-			kit.hull,
+			propHull,
 			pool.capacity
 		);
+		// Same places and the same growing as the props they outline.
 		outline.instanceMatrix = pool.mesh.instanceMatrix;
+		outline.geometry.setAttribute('aGrow', pool.grow);
 		outline.frustumCulled = false;
 		world.add(pool.mesh, outline);
 		kit.track(pool);

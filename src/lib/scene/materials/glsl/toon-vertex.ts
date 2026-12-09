@@ -1,9 +1,11 @@
 import { CELL } from '../../iso.ts';
+import { cubeGrowGlsl } from './cube-grow.ts';
 
 export const toonVertexShader = /* glsl */ `
 #include <common>
 #include <color_pars_vertex>
 #include <shadowmap_pars_vertex>
+${cubeGrowGlsl}
 
 varying vec3 vWorld;
 varying vec3 vWN;
@@ -26,6 +28,10 @@ void main() {
 	#include <beginnormal_vertex>
 	#include <defaultnormal_vertex>
 	#include <begin_vertex>
+	#ifdef CUBE_GROW
+		// A pool's cube growing in (see cubes.ts).
+		transformed *= cubeGrow();
+	#endif
 	#include <project_vertex>
 	#include <worldpos_vertex>
 	#include <shadowmap_vertex>
