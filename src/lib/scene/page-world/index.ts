@@ -53,16 +53,19 @@ export function createPageWorld(
 	// (The drawing buffer is kept between frames, so a frame can draw only the
 	// part of the picture that changed: see stillness.ts.)
 	trueLimits(canvas);
-	const renderer = new THREE.WebGLRenderer({
-		canvas,
-		antialias: true,
-		preserveDrawingBuffer: true
-	});
 	// Read again on every resize and whenever the screen's resolution changes
 	// (browser zoom, the window moved to another screen, a desktop scale
 	// applied after load): kept from when the world was built, the canvas was
 	// drawn at the old ratio and stretched, and the whole scene went blurred.
 	const pixelRatio = () => Math.min(window.devicePixelRatio || 1, options.pixelRatio ?? 2);
+	const renderer = new THREE.WebGLRenderer({
+		canvas,
+		// At 2.5 device pixels to the CSS pixel and up (phones), the jagged
+		// edges antialiasing smooths are too small to see, and it costs memory
+		// and drawing time on every pixel. (Decided once, when the canvas is made.)
+		antialias: pixelRatio() < 2.5,
+		preserveDrawingBuffer: true
+	});
 	renderer.setPixelRatio(pixelRatio());
 	renderer.shadowMap.enabled = true;
 	renderer.shadowMap.type = THREE.PCFShadowMap;
