@@ -33,7 +33,7 @@ export class CubeField {
 	 * Which edges of each instance's faces get a line, for materials made with
 	 * `edgeMask` (see page-world/edge-masks.ts). Every edge until set.
 	 */
-	readonly edges: THREE.InstancedBufferAttribute;
+	edges: THREE.InstancedBufferAttribute;
 
 	constructor(material: THREE.Material, capacity: number, geometry?: THREE.BufferGeometry) {
 		const g = geometry ?? new THREE.BoxGeometry(CELL, CELL, CELL);
@@ -58,6 +58,35 @@ export class CubeField {
 		this.setColor(i, color);
 		this.write(i, 0);
 		return i;
+	}
+
+	/**
+	 * Make room for at least `needed` instances, keeping the ones already in.
+	 * The mesh stays the same object (other code holds on to it); only its
+	 * buffers are replaced. Don't use it on a pool whose instanceMatrix is
+	 * shared with another mesh (the props' outlines share theirs).
+	 */
+	ensureCapacity(needed: number) {
+		if (needed <= this.capacity) return;
+		const capacity = Math.ceil(needed * 1.25);
+		// Free the old buffers on the GPU; the mesh uploads the new ones next frame.
+		this.mesh.dispose();
+		this.mesh.geometry.dispose();
+
+		const matrices = new Float32Array(capacity * 16);
+		matrices.set(this.mesh.instanceMatrix.array);
+		this.mesh.instanceMatrix = new THREE.InstancedBufferAttribute(matrices, 16);
+
+		if (this.mesh.instanceColor) {
+			const colors = new Float32Array(capacity * 3);
+			colors.set(this.mesh.instanceColor.array);
+			this.mesh.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
+		}
+
+		const edges = new Float32Array(capacity).fill(ALL_EDGES);
+		edges.set(this.edges.array);
+		this.edges = new THREE.InstancedBufferAttribute(edges, 1);
+		this.mesh.geometry.setAttribute('aEdges', this.edges);
 	}
 
 	setColor(i: number, color: string) {

@@ -68,6 +68,7 @@ export function createTerrain(
 	const shift = heroShiftOf(options);
 
 	// --- The pools ---
+	// The floor's pool starts at 6000 cubes and grows if a page needs more (see buildFloor).
 	const floor = new CubeField(kit.materials.cube, 6000);
 	// Room for every wall cell at full depth (60 along x 18 up x 5 deep, both walls).
 	const walls = new CubeField(kit.materials.cube, WALL_LENGTH * WALL_HEIGHT * 5 * 2);
@@ -82,7 +83,11 @@ export function createTerrain(
 		const pool = new CubeField(kit.materials.prop, 50, geometry);
 		pool.mesh.castShadow = true;
 		pool.mesh.receiveShadow = true;
-		const outline = new THREE.InstancedMesh(kit.track(hullGeometry(geometry)), kit.hull, 400);
+		const outline = new THREE.InstancedMesh(
+			kit.track(hullGeometry(geometry)),
+			kit.hull,
+			pool.capacity
+		);
 		outline.instanceMatrix = pool.mesh.instanceMatrix;
 		outline.frustumCulled = false;
 		world.add(pool.mesh, outline);
@@ -369,6 +374,8 @@ export function createTerrain(
 		// from where a phone's shift puts the camera; 0 otherwise.)
 		const across = Math.SQRT1_2 * (view.center.x + view.center.y - BASE_CENTER.x - BASE_CENTER.y);
 		const reach = (options.viewWidth ?? HERO_WIDTH) * 0.9;
+		// First list the cubes, then make room for them all, then add them.
+		const cubes: { x: number; y: number; z: number; color: string }[] = [];
 		for (let i = rows - 1; i >= 0; i--)
 			for (let j = rows - 1; j >= 0; j--) {
 				if (Math.abs((i - j) * CELL * Math.SQRT1_2 - across) > reach) continue;
@@ -382,12 +389,21 @@ export function createTerrain(
 					fixedColor.get(cellIndex(i, j)) ??
 					(inside(rules.bases, i, j) ? palette.white : onStand ? palette.pink : undefined);
 				for (let k = 0; k < h; k++) {
+					// Skip a cube the camera can't see: taller stacks in front of it
+					// on both sides, and another cube on top.
 					const h1 = heightAt.get(cellIndex(i + 1, j));
 					const h2 = heightAt.get(cellIndex(i, j + 1));
 					if (!(((h1 ? h1 : 0) > k) && ((h2 ? h2 : 0) > k) && k < h - 1))
-						floor.add(i * CELL + 3, -(j * CELL + 3), k * CELL + 3, color ?? cubeColor(i, j, k));
+						cubes.push({
+							x: i * CELL + 3,
+							y: -(j * CELL + 3),
+							z: k * CELL + 3,
+							color: color ?? cubeColor(i, j, k)
+						});
 				}
 			}
+		floor.ensureCapacity(cubes.length);
+		for (const c of cubes) floor.add(c.x, c.y, c.z, c.color);
 		scatterProps(rows);
 		inkEdges([walls, floor]);
 		pending = pools().map((pool) => new Set(pool.cubes.keys()));
