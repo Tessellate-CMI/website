@@ -307,6 +307,21 @@ export function stillness(
 	/** Whether something that casts a shadow moved (else the shadow map is kept). */
 	let castersMoved = true;
 
+	// The camera's matrices at the last drawing, to tell when it has moved.
+	const lastCamera = new Float64Array(32);
+	const cameraMoved = () => {
+		const world = camera.matrixWorld.elements;
+		const projection = camera.projectionMatrix.elements;
+		let moved = false;
+		for (let i = 0; i < 16; i++) {
+			if (lastCamera[i] !== world[i]) moved = true;
+			if (lastCamera[16 + i] !== projection[i]) moved = true;
+			lastCamera[i] = world[i];
+			lastCamera[16 + i] = projection[i];
+		}
+		return moved;
+	};
+
 	/** Plan the drawing: null for none, true for all of it, or a rectangle. */
 	const plan = (): null | true | [number, number, number, number] => {
 		// As the renderer does before it draws.
@@ -315,6 +330,15 @@ export function stillness(
 		viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
 		frustum.setFromProjectionMatrix(viewProjection);
 		renderer.getSize(size);
+
+		// While the camera moves (the page scrolling, the menu closing in), the
+		// whole picture is drawn anyway, so don't read every thing and material.
+		// The frame after the camera stops is drawn whole too, and reads them again.
+		if (cameraMoved()) {
+			force = true;
+			castersMoved = true;
+			return true;
+		}
 
 		// Swap in the empty lists for this drawing.
 		[list, lastList] = [lastList, list];
