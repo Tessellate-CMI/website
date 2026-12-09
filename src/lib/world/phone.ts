@@ -56,6 +56,10 @@ export function phoneOptions(hero: boolean): Partial<PageWorldOptions> {
 		// the hatching come out as on that screen. Capped at 2 (the default)
 		// it drew at two thirds of that, stretched to fit: heavier and softer.
 		pixelRatio: 3,
+		// The sun's shadow map, 2048 texels square instead of 4096: a quarter of
+		// the memory and of the work each time it is drawn. On a phone it spans
+		// about 480 scene units, so a texel is about one CSS pixel.
+		shadowMap: 2048,
 		// The camera's rest point, moved across and up the screen along the floor.
 		shift: hero ? [30, -37] : [22, -24],
 		grow: { stations: 1.3, headings: 1 },
