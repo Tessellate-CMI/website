@@ -9,18 +9,21 @@
 	import type { Tee } from '#lib/scene/page-world.ts';
 
 	const page = pages.merch;
-	// Each tee's print (lifted off its photo by tools/merch/prints.py), the
-	// shirt's colour, and where the print sits on the torso, as that script
-	// measured them. Their names are in pages.ts, in this order.
+	// Each tee's print, the shirt's colour, and where the print sits on the
+	// torso, as tools/merch/prints.py measured them off the photos. The prints
+	// of 01, 03, 06 and 08 have since been replaced by the designers' own
+	// artwork, cropped and shrunk to 640 px, and set in the middle of the
+	// chest (the photos had them a little off to one side). Their names are
+	// in pages.ts, in this order.
 	const TEES: [string, string, Tee['box']][] = [
-		['01-tessellate-2025', '#f3f3ef', [-0.244, 0.417, 0.52, 0.84]],
+		['01-tessellate-2025', '#f3f3ef', [-0.33, 0.33, 0.52, 0.84]],
 		['02-tessellate-2024', '#0d0c0f', [-0.42, 0.454, 0.484, 0.837]],
-		['03-you-complete-me', '#f4cdd2', [-0.322, 0.382, 0.528, 0.82]],
+		['03-you-complete-me', '#f4cdd2', [-0.352, 0.352, 0.528, 0.82]],
 		['04-grass-is-greener', '#0d131e', [-0.41, 0.414, 0.527, 0.84]],
 		['05-well-ordered', '#f5f0e3', [-0.319, 0.376, 0.425, 0.838]],
-		['06-halting-problem', '#133074', [-0.409, 0.493, 0.439, 0.815]],
+		['06-halting-problem', '#133074', [-0.451, 0.451, 0.439, 0.815]],
 		['07-planar-on-a-t-shirt', '#2e0208', [-0.522, 0.556, 0.327, 0.762]],
-		['08-old-mcdonald-had-a-form', '#0f4099', [-0.473, 0.371, 0.482, 0.843]]
+		['08-old-mcdonald-had-a-form', '#0f4099', [-0.422, 0.422, 0.482, 0.843]]
 	];
 	// Root-anchored, so moving this page (as into the (site) group) can't make
 	// the glob silently match nothing.
