@@ -12,7 +12,7 @@ import { toonVertexShader } from './glsl/toon-vertex.ts';
 import { clock, families, heights, heightsSize, inkScale, sun, zoom } from './uniforms.ts';
 
 /** Half a grid stroke's width in pixels, before inkVary's weight. */
-const LINE_W = 0.6;
+const LINE_W = 0.5;
 
 export type ToonOptions = {
 	color?: string;

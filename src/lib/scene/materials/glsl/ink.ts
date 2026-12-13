@@ -8,7 +8,10 @@
 // (y, 0.82 to 1) at a world point. It is fixed to the world, so it holds still
 // while the page scrolls, and two faces that share an edge see the same value
 // there, so the line stays whole.
-export const INK_ALPHA = 0.72;
+//
+// 2026-12-13: lightened from 0.72 (and the grid strokes thinned, LINE_W in
+// toon.ts, 0.6 to 0.5): the owner found the lines heavy at every width.
+export const INK_ALPHA = 0.58;
 
 export const inkGlsl = /* glsl */ `
 float inkHash( vec3 p ) {
