@@ -138,6 +138,8 @@ export function createPageWorld(
 
 	// --- Layout ---
 	let getLayout: (() => Layout) | null = null;
+	/** The page's height when the world was last laid out round it. */
+	let laidOutHeight = 0;
 	/** Lay the world out round the page: where everything stands, then the terrain round it. */
 	const layoutWorld = () => {
 		terrain.rules.reset();
@@ -158,6 +160,7 @@ export function createPageWorld(
 			) + 12;
 		terrain.buildFloor(pageRows);
 		menu.build();
+		laidOutHeight = document.documentElement.scrollHeight;
 	};
 	const layoutWorldConstantHeight = () => {
 		const layout = getLayout?.() ?? { spots: [] };
@@ -323,6 +326,19 @@ export function createPageWorld(
 	const sizeObserver = new ResizeObserver(resize);
 	sizeObserver.observe(canvas);
 	resize();
+	// The page can grow after the world is laid out, with no resize: the
+	// gallery's Instagram reels load late and add over a thousand pixels. The
+	// text below them then sat off its boards, and past the old foot of the
+	// page there was no floor, only white. So when the page's height changes,
+	// lay the world out again.
+	const onPageHeight = () => {
+		if (!getLayout) return;
+		if (document.documentElement.scrollHeight === laidOutHeight) return;
+		layoutWorld();
+		wake();
+	};
+	const pageObserver = new ResizeObserver(onPageHeight);
+	pageObserver.observe(document.body);
 	// A new resolution with no change of size (another screen) resizes no
 	// element, so it is watched for itself.
 	let resolution: MediaQueryList | null = null;
@@ -364,6 +380,7 @@ export function createPageWorld(
 			removeEventListener('pointermove', onPointer);
 			document.documentElement.removeEventListener('pointerleave', onLeave);
 			sizeObserver.disconnect();
+			pageObserver.disconnect();
 			resolution?.removeEventListener('change', onResolution);
 			homeClock?.clockwork.dispose();
 			sun.value.set(...LIGHT_DIR).normalize();
