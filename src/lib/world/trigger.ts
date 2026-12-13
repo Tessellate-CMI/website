@@ -134,7 +134,10 @@ export function createTrigger(options: TriggerOptions): Trigger {
 		const W = view?.width || innerWidth;
 		const H = view?.height || innerHeight;
 		const ppu = phone ? PANEL_PPU : Math.max(worldPpu(W, H), SCALE.min) * SCALE.k;
-		const dpr = Math.min(devicePixelRatio || 1, 2);
+		// Drawn at twice the screen's resolution (up to 3 device pixels to the
+		// CSS pixel) and scaled down by the browser: at the screen's own
+		// resolution its small gear teeth and letters came out jagged.
+		const dpr = Math.min((devicePixelRatio || 1) * 2, 3);
 		const size = machine?.resize(ppu, dpr) ?? { w: Math.round(17 * ppu), h: Math.round(25 * ppu) };
 		BW = size.w;
 		BH = size.h;
