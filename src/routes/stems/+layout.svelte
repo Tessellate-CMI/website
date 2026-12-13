@@ -10,7 +10,7 @@
 
 <svelte:head>
 	<title>STEMS · Tessellate</title>
-	<link rel="icon" href={asset('stems/favicon.png')} />
+	<link rel="icon" type="image/png" href={asset('favicon.png')} />
 </svelte:head>
 
 <a
