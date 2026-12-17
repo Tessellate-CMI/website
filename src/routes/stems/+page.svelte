@@ -32,6 +32,10 @@
 				>
 					Registrations for STEMS 2027 open soon
 				</p>
+				<p class="mt-1 text-center font-medium md:text-xl">
+					Exam: <span class="font-semibold">13–14 March</span> · Camp:
+					<span class="font-semibold">9–13 April</span> <span class="text-base">(tentative)</span>
+				</p>
 				<a
 					href="https://www.instagram.com/tessellate_cmi/"
 					target="_blank"
@@ -65,7 +69,7 @@
 				</p>
 				<p class="mt-4">
 					STEMS 2027 will be held <span class="font-semibold">offline</span>, with tentative dates
-					in the <span class="font-semibold">second or third week of March</span>. The papers will
+					<span class="font-semibold">13–14 March</span>. The papers will
 					be in Mathematics, Physics and (theoretical) Computer Science. The list of centres will be
 					released soon, and will change with registrations. Its questions are unconventional,
 					unlike those of both standardised examinations and olympiads, and promote academic
@@ -79,8 +83,12 @@
 			<div
 				class=" bg-pista/10 p-6 md:text-lg lg:min-h-[40vh] lg:w-2/3 flex w-full flex-col justify-center"
 			>
+				<p class="mb-4">
+					The tentative dates for STEMS camp are going to be
+					<span class="font-semibold">9–13 April</span>.
+				</p>
 				About 35-40 of the best scorers across the three disciplines of STEMS will be selected for a
-				3-day, fully-funded camp at CMI. Past students selected for this camp include various
+				5-day, fully-funded camp at CMI. Past students selected for this camp include various
 				medalists at the IMO, IOI and few of the brightest school and college students across India.
 			</div>
 			<div
