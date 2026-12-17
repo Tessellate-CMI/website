@@ -1,5 +1,6 @@
 <script>
 	import PastYearStuff from '#lib/stems/components/PastYearStuff.svelte';
+	import { asset } from '$app/paths';
 </script>
 
 <div class="mt-5 flex w-full flex-col">
@@ -10,6 +11,13 @@
 			Resources
 		</div>
 	</div>
+	<PastYearStuff
+		year={'2026'}
+		folder={asset('stems/past-papers')}
+		physics={['A', 'B']}
+		maths={['A', 'B', 'C']}
+		cs={['A', 'B']}
+	/>
 	<PastYearStuff
 		year={'2025-Solutions'}
 		physics={['A', 'B']}

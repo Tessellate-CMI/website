@@ -1,5 +1,7 @@
 <script>
 	export let year = '2024';
+	// Where the PDFs live. Older years are on the CDN; newer ones can be served from static/.
+	export let folder = 'https://cdn.tessellate.cmi.ac.in/stems/PastPapers';
 	/**
 	 * @type {string[]}
 	 */
@@ -27,8 +29,7 @@
 						<a
 							class="underline underline-offset-4 hover:no-underline"
 							target="_blank"
-							href="https://cdn.tessellate.cmi.ac.in/stems/PastPapers/STEMS{year}-Maths-Category{category}.pdf"
-							>Category {category}</a
+							href="{folder}/STEMS{year}-Maths-Category{category}.pdf">Category {category}</a
 						>
 					</li>
 				{/each}
@@ -42,8 +43,7 @@
 						<a
 							class="underline underline-offset-4 hover:no-underline"
 							target="_blank"
-							href="https://cdn.tessellate.cmi.ac.in/stems/PastPapers/STEMS{year}-Physics-Category{category}.pdf"
-							>Category {category}</a
+							href="{folder}/STEMS{year}-Physics-Category{category}.pdf">Category {category}</a
 						>
 					</li>
 				{/each}
@@ -57,8 +57,7 @@
 						<a
 							class="underline underline-offset-4 hover:no-underline"
 							target="_blank"
-							href="https://cdn.tessellate.cmi.ac.in/stems/PastPapers/STEMS{year}-CS-Category{category}.pdf"
-							>Category {category}</a
+							href="{folder}/STEMS{year}-CS-Category{category}.pdf">Category {category}</a
 						>
 					</li>
 				{/each}
