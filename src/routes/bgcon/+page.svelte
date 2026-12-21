@@ -1,7 +1,13 @@
 <script lang="ts">
 	// BGCon's booklet, shown with pdf.js (the library under Firefox's PDF
-	// viewer) and our own toolbar. There is no download or print button, and
-	// nothing links to the PDF file itself.
+	// viewer) and our own controls. There is no download or print button,
+	// and nothing links to the PDF file itself.
+	//
+	// It looks like the rest of the site: the room's aqua with the logo
+	// tessellated faintly over it (the loading screen's wallpaper), each
+	// page a board with an ink outline and a pink edge, and the controls on
+	// small white plates floating over it. The page number is split-flap
+	// tiles, like the names in the menu tower.
 	//
 	// pdf.js is large, so it is loaded only here, once the page is open.
 	// The booklet lives in static/bgcon/booklet.pdf and is kept out of git:
@@ -12,18 +18,26 @@
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import type { PDFViewer, EventBus } from 'pdfjs-dist/web/pdf_viewer.mjs';
+	import wallpaper from '#lib/assets/loader/pattern.svg?url';
 
 	const bookletUrl = asset('bgcon/booklet.pdf');
+	const title = "CMIBGCon '27 · Rules of play";
 
 	// Narrower than this, the page is laid out for a phone.
 	const phoneWidth = 880;
 
-	// The boxes pdf.js draws into (the scrolling box and the page column),
-	// and the search field.
+	// The room kept clear round a fitted page, in CSS pixels: above it for
+	// the top plates, below it for the page flipper, and at the sides.
+	// The style below reads them as --room-top, --room-bottom, --room-side.
+	const wideRoom = { top: 76, bottom: 92, side: 32 };
+	const phoneRoom = { top: 64, bottom: 80, side: 12 };
+	let room = $state(wideRoom);
+
+	// The scrolling box and the page column pdf.js draws into, and the
+	// search field.
 	let scrollBox: HTMLDivElement;
 	let pageColumn: HTMLDivElement;
-	let searchBox: HTMLInputElement;
-	let thumbnailStrip: HTMLOListElement | undefined = $state();
+	let searchBox: HTMLInputElement | undefined = $state();
 
 	let viewer: PDFViewer | null = null;
 	let eventBus: EventBus | null = null;
@@ -34,28 +48,28 @@
 	let failed = $state(false);
 	let pageCount = $state(0);
 	let pageNumber = $state(1);
-	let pageInput = $state('1');
 	let zoomPercent = $state(100);
 	// 'page' (the whole page fits the window), 'width' (the page's width
 	// does), or '' once zoomed by hand.
 	let fit = $state('');
+	let searching = $state(false);
 	let searchText = $state('');
 	let searchResult = $state('');
-	let showThumbnails = $state(false);
-	let thumbnailsDrawn = false;
-	let thumbnailUrls: string[] = $state([]);
-	let pageNumbers = $derived([...Array(pageCount).keys()].map((index) => index + 1));
 
-	// The PDF itself, kept for drawing thumbnails, and the download of it.
+	// The page number as two-digit tiles: page 3 of 8 is 03 of 08.
+	let pageDigits = $derived(String(pageNumber).padStart(2, '0').split(''));
+	let countDigits = $derived(String(pageCount).padStart(2, '0').split(''));
+
+	// The PDF and the download of it, and its page size at 100% in CSS
+	// pixels. Every page of the booklet is the same size.
 	let pdfDocument: import('pdfjs-dist').PDFDocumentProxy | null = null;
 	let loadingTask: import('pdfjs-dist').PDFDocumentLoadingTask | null = null;
-	// The first page's size at 100%, in CSS pixels. Every page of the booklet
-	// is this size.
 	let pageWidth = 0;
 	let pageHeight = 0;
 
 	onMount(() => {
 		const stopEverything = new AbortController();
+		room = window.innerWidth < phoneWidth ? phoneRoom : wideRoom;
 		openBooklet(stopEverything.signal);
 		return () => {
 			stopEverything.abort();
@@ -97,8 +111,6 @@
 			});
 			eventBus.on('pagechanging', (event: { pageNumber: number }) => {
 				pageNumber = event.pageNumber;
-				pageInput = String(event.pageNumber);
-				showCurrentThumbnail();
 			});
 			eventBus.on('scalechanging', (event: { scale: number }) => {
 				zoomPercent = Math.round(event.scale * 100);
@@ -113,7 +125,7 @@
 				'updatefindcontrolstate',
 				(event: { state: number; matchesCount: { current: number; total: number } }) => {
 					// 1 is "not found" in pdf.js's FindState.
-					if (event.state === 1) searchResult = 'No matches';
+					if (event.state === 1) searchResult = 'None';
 					else showSearchCount(event.matchesCount);
 				}
 			);
@@ -128,6 +140,7 @@
 			const firstPage = (await pdfDocument.getPage(1)).getViewport({ scale: 96 / 72 });
 			pageWidth = firstPage.width;
 			pageHeight = firstPage.height;
+
 			viewer.setDocument(pdfDocument);
 			linkService.setDocument(pdfDocument);
 			pageCount = pdfDocument.numPages;
@@ -143,10 +156,11 @@
 		}
 	}
 
-	// When the window or the thumbnail strip changes the room the pages
-	// have, a fitted page is fitted again (a hand-picked zoom stays).
+	// When the window changes size, a fitted page is fitted again (a
+	// hand-picked zoom stays).
 	function keepFitWhenResized(signal: AbortSignal) {
 		const observer = new ResizeObserver(() => {
+			room = window.innerWidth < phoneWidth ? phoneRoom : wideRoom;
 			if (!fit) return;
 			setFit(fit);
 			showPage(pageNumber);
@@ -155,10 +169,52 @@
 		signal.addEventListener('abort', () => observer.disconnect());
 	}
 
-	function showSearchCount(matchesCount: { current: number; total: number }) {
-		if (!searchText) searchResult = '';
-		else if (matchesCount.total === 0) searchResult = 'No matches';
-		else searchResult = `${matchesCount.current} of ${matchesCount.total}`;
+	// Zooms so the whole page ('page') or its width ('width') fits between
+	// the plates. (pdf.js's own fitting knows nothing of them.)
+	function setFit(value: string) {
+		if (!viewer || !pageWidth) return;
+		// clientWidth leaves out the scrollbar's room on both sides, which is
+		// always kept. offsetHeight, not clientHeight: a sideways scrollbar
+		// may show for a moment while the old zoom is still on.
+		const widthScale = (scrollBox.clientWidth - 2 * room.side) / pageWidth;
+		const heightScale = (scrollBox.offsetHeight - room.top - room.bottom) / pageHeight;
+		viewer.currentScale = value === 'page' ? Math.min(widthScale, heightScale) : widthScale;
+		fit = value;
+	}
+	// One button: the whole page, or the page's width.
+	function toggleFit() {
+		setFit(fit === 'page' ? 'width' : 'page');
+		showPage(pageNumber);
+	}
+
+	// Scrolls to a page: one that fits whole is centred between the plates,
+	// a taller one starts just under the top plates.
+	function showPage(number: number) {
+		const page = pageColumn.children[number - 1] as HTMLElement | undefined;
+		if (!page) return;
+		const pageTop = page.offsetTop + page.clientTop;
+		const spare = scrollBox.offsetHeight - room.top - room.bottom - page.clientHeight;
+		scrollBox.scrollTop = pageTop - room.top - Math.max(0, spare / 2);
+	}
+
+	function goToPage(number: number) {
+		if (!viewer || number < 1 || number > pageCount) return;
+		showPage(number);
+	}
+	function previousPage() {
+		goToPage(pageNumber - 1);
+	}
+	function nextPage() {
+		goToPage(pageNumber + 1);
+	}
+
+	function zoomIn() {
+		fit = '';
+		viewer?.increaseScale();
+	}
+	function zoomOut() {
+		fit = '';
+		viewer?.decreaseScale();
 	}
 
 	// Two fingers on a phone zoom around the point between them.
@@ -199,67 +255,11 @@
 		});
 	}
 
-	function zoomIn() {
-		fit = '';
-		viewer?.increaseScale();
+	function showSearchCount(matchesCount: { current: number; total: number }) {
+		if (!searchText) searchResult = '';
+		else if (matchesCount.total === 0) searchResult = 'None';
+		else searchResult = `${matchesCount.current} / ${matchesCount.total}`;
 	}
-	function zoomOut() {
-		fit = '';
-		viewer?.decreaseScale();
-	}
-
-	// The room kept round a fitted page.
-	function pageMargin() {
-		return window.innerWidth < phoneWidth ? 12 : 24;
-	}
-
-	// Zooms so the whole page ('page') or its width ('width') fits the
-	// window, with an even margin round it. (pdf.js's own fitting leaves
-	// none.)
-	function setFit(value: string) {
-		if (!viewer || !pageWidth) return;
-		const margin = pageMargin();
-		// clientWidth leaves out the scrollbar's room on both sides, which is
-		// always kept. offsetHeight, not clientHeight: a sideways scrollbar
-		// may show for a moment while the old zoom is still on.
-		const widthScale = (scrollBox.clientWidth - 2 * margin) / pageWidth;
-		const heightScale = (scrollBox.offsetHeight - 2 * margin) / pageHeight;
-		viewer.currentScale = value === 'page' ? Math.min(widthScale, heightScale) : widthScale;
-		fit = value;
-	}
-	// One button: the whole page, or the page's width.
-	function toggleFit() {
-		setFit(fit === 'page' ? 'width' : 'page');
-		showPage(pageNumber);
-	}
-
-	// Scrolls to a page with a little room above it; a page that fits the
-	// window whole is centred in it.
-	function showPage(number: number) {
-		const page = pageColumn.children[number - 1] as HTMLElement | undefined;
-		if (!page) return;
-		const pageTop = page.offsetTop + page.clientTop;
-		const room = Math.max(pageMargin(), (scrollBox.clientHeight - page.clientHeight) / 2);
-		scrollBox.scrollTop = pageTop - room;
-	}
-
-	function goToPage(number: number) {
-		if (!viewer || number < 1 || number > pageCount) return;
-		showPage(number);
-	}
-	function previousPage() {
-		goToPage(pageNumber - 1);
-	}
-	function nextPage() {
-		goToPage(pageNumber + 1);
-	}
-	function onPageInput(event: SubmitEvent) {
-		event.preventDefault();
-		const number = Number(pageInput);
-		if (Number.isInteger(number) && number >= 1 && number <= pageCount) goToPage(number);
-		else pageInput = String(pageNumber);
-	}
-
 	function search(findPrevious = false, again = false) {
 		if (!eventBus) return;
 		if (!searchText) searchResult = '';
@@ -274,58 +274,29 @@
 			matchDiacritics: false
 		});
 	}
+	async function openSearch() {
+		searching = true;
+		// Wait for the field to be drawn before putting the cursor in it.
+		await Promise.resolve();
+		searchBox?.focus();
+		searchBox?.select();
+	}
+	function closeSearch() {
+		searching = false;
+		searchText = '';
+		search();
+	}
 	function onSearchKey(event: KeyboardEvent) {
 		if (event.key === 'Enter') {
 			event.preventDefault();
 			search(event.shiftKey, true);
 		}
-		if (event.key === 'Escape') {
-			searchText = '';
-			search();
-			searchBox.blur();
-		}
+		if (event.key === 'Escape') closeSearch();
 	}
 
 	function toggleFullScreen() {
 		if (document.fullscreenElement) document.exitFullscreen();
 		else document.documentElement.requestFullscreen();
-	}
-
-	async function toggleThumbnails() {
-		showThumbnails = !showThumbnails;
-		if (showThumbnails && !thumbnailsDrawn) {
-			thumbnailsDrawn = true;
-			await drawThumbnails();
-		}
-	}
-
-	// Each page drawn small, once, the first time the strip opens.
-	async function drawThumbnails() {
-		if (!pdfDocument) return;
-		const urls: string[] = [];
-		for (let number = 1; number <= pdfDocument.numPages; number++) {
-			const page = await pdfDocument.getPage(number);
-			const width = 112 * window.devicePixelRatio;
-			const viewport = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
-			const canvas = document.createElement('canvas');
-			canvas.width = Math.round(viewport.width);
-			canvas.height = Math.round(viewport.height);
-			await page.render({ canvas, viewport }).promise;
-			urls.push(canvas.toDataURL('image/webp', 0.8));
-			thumbnailUrls = [...urls];
-		}
-	}
-
-	// Keeps the current page's thumbnail in sight as you read.
-	function showCurrentThumbnail() {
-		const current = thumbnailStrip?.children[pageNumber - 1];
-		current?.scrollIntoView({ block: 'nearest' });
-	}
-
-	function onThumbnailClick(number: number) {
-		goToPage(number);
-		// On a phone the strip covers the page, so it gets out of the way.
-		if (window.innerWidth < phoneWidth) showThumbnails = false;
 	}
 
 	function onKeyDown(event: KeyboardEvent) {
@@ -335,8 +306,7 @@
 		// The browser's own find only sees pages already drawn; use ours.
 		if (command && event.key === 'f') {
 			event.preventDefault();
-			searchBox.focus();
-			searchBox.select();
+			openSearch();
 			return;
 		}
 		if (command && (event.key === '=' || event.key === '+')) {
@@ -362,19 +332,21 @@
 	<link rel="icon" type="image/png" href={asset('favicon.png')} />
 </svelte:head>
 
-<!-- The toolbar's icons: 16 by 16, drawn in lines like the site's ink. -->
+<!-- The plates' icons: 16 by 16, drawn in lines like the site's ink. -->
 {#snippet icon(name: string)}
 	<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-		{#if name === 'pages'}
-			<path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" />
+		{#if name === 'back'}
+			<path d="M14 8H2M7 3 2 8l5 5" />
 		{:else if name === 'previous'}
-			<path d="M10 3 5 8l5 5" />
+			<path d="M10 2 4 8l6 6" />
 		{:else if name === 'next'}
-			<path d="m6 3 5 5-5 5" />
+			<path d="m6 2 6 6-6 6" />
 		{:else if name === 'up'}
 			<path d="m3 10 5-5 5 5" />
 		{:else if name === 'down'}
 			<path d="m3 6 5 5 5-5" />
+		{:else if name === 'close'}
+			<path d="m3 3 10 10M13 3 3 13" />
 		{:else if name === 'minus'}
 			<path d="M3 8h10" />
 		{:else if name === 'plus'}
@@ -391,145 +363,144 @@
 	</svg>
 {/snippet}
 
-<div class="booklet">
-	<header class="toolbar">
-		<div class="toolbar-left">
-			<a class="back" href={resolve('')} data-sveltekit-reload>← Tessellate</a>
+<!-- One split-flap tile: a digit cut across the middle, flipping in when
+     it changes. -->
+{#snippet tile(digit: string)}
+	<span class="tile">
+		{#key digit}<span class="tile-face">{digit}</span>{/key}
+	</span>
+{/snippet}
+
+<div
+	class="booklet"
+	style:--wallpaper="url({wallpaper})"
+	style:--room-top="{room.top}px"
+	style:--room-bottom="{room.bottom}px"
+	style:--room-side="{room.side}px"
+>
+	<div class="wallpaper" aria-hidden="true"></div>
+
+	<!-- pdf.js requires this box to be absolutely positioned. -->
+	<div class="scroll-box" bind:this={scrollBox}>
+		<div class="pdfViewer" bind:this={pageColumn}></div>
+	</div>
+
+	<!-- Top left: the way back to the fest site. -->
+	<a class="plate back" href={resolve('')} data-sveltekit-reload>
+		{@render icon('back')}<span>Tessellate</span>
+	</a>
+
+	<!-- Top middle: what this is. -->
+	<h1 class="title label">{title}</h1>
+
+	<!-- Top right: search, zoom and full screen. -->
+	<div class="tools">
+		{#if searching}
+			<div class="plate search" role="search">
+				{@render icon('search')}
+				<input
+					bind:this={searchBox}
+					bind:value={searchText}
+					oninput={() => search()}
+					onkeydown={onSearchKey}
+					type="search"
+					placeholder="Search the booklet"
+					aria-label="Search the booklet"
+				/>
+				<span class="search-count label" aria-live="polite">{searchResult}</span>
+				<button
+					onclick={() => search(true, true)}
+					disabled={!searchText}
+					aria-label="Previous match"
+					title="Previous match">{@render icon('up')}</button
+				>
+				<button
+					onclick={() => search(false, true)}
+					disabled={!searchText}
+					aria-label="Next match"
+					title="Next match">{@render icon('down')}</button
+				>
+				<button onclick={closeSearch} aria-label="Close search" title="Close search"
+					>{@render icon('close')}</button
+				>
+			</div>
+		{:else}
+			<button class="plate" onclick={openSearch} aria-label="Search the booklet" title="Search"
+				>{@render icon('search')}</button
+			>
+		{/if}
+
+		<div class="plate zoom">
+			<button onclick={zoomOut} aria-label="Zoom out" title="Zoom out"
+				>{@render icon('minus')}</button
+			>
+			<span class="zoom-value label" aria-live="polite">{zoomPercent}%</span>
+			<button onclick={zoomIn} aria-label="Zoom in" title="Zoom in">{@render icon('plus')}</button>
 			<button
-				class="icon"
-				onclick={toggleThumbnails}
-				aria-pressed={showThumbnails}
-				aria-label="Page thumbnails"
-				title="Page thumbnails">{@render icon('pages')}</button
+				onclick={toggleFit}
+				aria-label={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
+				title={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
+				>{@render icon(fit === 'page' ? 'fit-width' : 'fit-page')}</button
 			>
 		</div>
 
-		<nav class="toolbar-middle" aria-label="Pages">
+		<button
+			class="plate full-screen"
+			onclick={toggleFullScreen}
+			aria-label="Full screen"
+			title="Full screen">{@render icon('full-screen')}</button
+		>
+	</div>
+
+	<!-- Bottom middle: the page flipper. -->
+	{#if !loading && !failed}
+		<nav class="plate flipper" aria-label="Pages">
 			<button
-				class="icon"
 				onclick={previousPage}
 				disabled={pageNumber <= 1}
 				aria-label="Previous page"
 				title="Previous page">{@render icon('previous')}</button
 			>
-			<form class="page-jump" onsubmit={onPageInput}>
-				<input
-					bind:value={pageInput}
-					onfocus={(event) => event.currentTarget.select()}
-					inputmode="numeric"
-					aria-label="Page number"
-				/>
-				<span class="page-count">of {pageCount || '–'}</span>
-			</form>
+			<span class="counter" aria-live="polite">
+				<span class="visually-hidden">Page {pageNumber} of {pageCount}</span>
+				<span class="tiles" aria-hidden="true">
+					{#each pageDigits as digit, index (index)}{@render tile(digit)}{/each}
+				</span>
+				<span class="of label" aria-hidden="true">of</span>
+				<span class="tiles small" aria-hidden="true">
+					{#each countDigits as digit, index (index)}{@render tile(digit)}{/each}
+				</span>
+			</span>
 			<button
-				class="icon"
 				onclick={nextPage}
-				disabled={pageCount === 0 || pageNumber >= pageCount}
+				disabled={pageNumber >= pageCount}
 				aria-label="Next page"
 				title="Next page">{@render icon('next')}</button
 			>
 		</nav>
+	{/if}
 
-		<div class="toolbar-right">
-			<div class="zoom">
-				<button class="icon" onclick={zoomOut} aria-label="Zoom out" title="Zoom out"
-					>{@render icon('minus')}</button
-				>
-				<span class="zoom-value" aria-live="polite">{zoomPercent}%</span>
-				<button class="icon" onclick={zoomIn} aria-label="Zoom in" title="Zoom in"
-					>{@render icon('plus')}</button
-				>
-				<button
-					class="icon"
-					onclick={toggleFit}
-					aria-label={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
-					title={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
-					>{@render icon(fit === 'page' ? 'fit-width' : 'fit-page')}</button
-				>
-			</div>
-
-			<div class="find">
-				<label class="search-field">
-					{@render icon('search')}
-					<input
-						bind:this={searchBox}
-						bind:value={searchText}
-						oninput={() => search()}
-						onkeydown={onSearchKey}
-						type="search"
-						placeholder="Search"
-						aria-label="Search the booklet"
-					/>
-				</label>
-				{#if searchText}
-					<span class="find-count" aria-live="polite">{searchResult}</span>
-					<button
-						class="icon"
-						onclick={() => search(true, true)}
-						aria-label="Previous match"
-						title="Previous match">{@render icon('up')}</button
-					>
-					<button
-						class="icon"
-						onclick={() => search(false, true)}
-						aria-label="Next match"
-						title="Next match">{@render icon('down')}</button
-					>
-				{/if}
-			</div>
-
-			<button
-				class="icon full-screen"
-				onclick={toggleFullScreen}
-				aria-label="Full screen"
-				title="Full screen">{@render icon('full-screen')}</button
-			>
+	<!-- Opening: the loading screen's hairline. -->
+	{#if loading}
+		<div class="status">
+			<p class="label">Opening the booklet</p>
+			<div class="progress"><span style:transform="scaleX({loadedPercent / 100})"></span></div>
 		</div>
-	</header>
-
-	<div class="body" class:with-thumbnails={showThumbnails}>
-		{#if showThumbnails}
-			<ol class="thumbnails" bind:this={thumbnailStrip} aria-label="Pages">
-				{#each pageNumbers as number (number)}
-					<li>
-						<button
-							class:current={pageNumber === number}
-							onclick={() => onThumbnailClick(number)}
-							aria-label="Page {number}"
-							aria-current={pageNumber === number ? 'page' : undefined}
-						>
-							{#if thumbnailUrls[number - 1]}
-								<img src={thumbnailUrls[number - 1]} alt="" />
-							{:else}
-								<span class="thumbnail-placeholder"></span>
-							{/if}
-							<span class="thumbnail-number">{number}</span>
-						</button>
-					</li>
-				{/each}
-			</ol>
-		{/if}
-
-		<!-- pdf.js requires this box to be absolutely positioned. -->
-		<div class="scroll-box" bind:this={scrollBox}>
-			<div class="pdfViewer" bind:this={pageColumn}></div>
+	{/if}
+	{#if failed}
+		<div class="status">
+			<p class="plate message">The booklet couldn't be opened. Try reloading the page.</p>
 		</div>
-
-		{#if loading}
-			<div class="status">
-				<p>Opening the booklet</p>
-				<div class="progress"><div style="width: {loadedPercent}%"></div></div>
-			</div>
-		{/if}
-		{#if failed}
-			<div class="status">
-				<p>The booklet couldn't be opened. Try reloading the page.</p>
-			</div>
-		{/if}
-	</div>
+	{/if}
 </div>
 
 <style>
+	@font-face {
+		font-family: 'FUNGIS';
+		src: url('../../lib/assets/fonts/fungis-heavy.woff2') format('woff2');
+		font-weight: 900;
+		font-display: swap;
+	}
 	@font-face {
 		font-family: 'Neue Konstant Grotesk';
 		src: url('../../lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
@@ -552,177 +523,58 @@
 		}
 	}
 
+	/* The site's palette and measures (routes/layout.css). */
 	.booklet {
 		--ink: #1a1a1a;
 		--paper: #ffffff;
 		--pink: #ff8694;
 		--blush: #ffe0e2;
 		--aqua: #c1efed;
+		--display: 'FUNGIS', 'Arial Black', system-ui, sans-serif;
+		--sans: 'Neue Konstant Grotesk', system-ui, sans-serif;
 		--line: 1.5px;
-		--control: 2.25rem;
-		/* The room round a fitted page: pageMargin() in the script. */
-		--page-margin: 24px;
+		--ease: cubic-bezier(0.16, 1, 0.3, 1);
+		--plate: 2.5rem;
+		--edge: 1.25rem;
 
 		position: fixed;
 		inset: 0;
-		display: flex;
-		flex-direction: column;
+		overflow: hidden;
+		background: var(--aqua);
 		color: var(--ink);
-		font-family: 'Neue Konstant Grotesk', system-ui, sans-serif;
-		font-size: 0.95rem;
-		line-height: 1;
+		font-family: var(--sans);
 		-webkit-font-smoothing: antialiased;
 	}
 
-	/* --- Toolbar: three columns, so the page controls sit in the middle. --- */
-
-	.toolbar {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		align-items: center;
-		gap: 1rem;
-		padding: 0.6rem 1rem;
-		background: var(--paper);
-		border-bottom: var(--line) solid var(--ink);
-		position: relative;
-		z-index: 3;
-	}
-	.toolbar-left,
-	.toolbar-middle,
-	.toolbar-right,
-	.zoom,
-	.find {
-		display: flex;
-		align-items: center;
-	}
-	.toolbar-left {
-		gap: 1rem;
-	}
-	.toolbar-middle {
-		gap: 0.5rem;
-	}
-	.toolbar-right {
-		justify-self: end;
-		gap: 1rem;
-	}
-	.zoom,
-	.find {
-		gap: 0.25rem;
+	/* The loading screen's wallpaper, still: texture, not picture.
+	   (One voxel of it is 8px; its tile is 22.52 by 39 voxels.) */
+	.wallpaper {
+		position: absolute;
+		inset: 0;
+		background: var(--wallpaper) 0 0 / calc(8px * 22.52) calc(8px * 39) repeat;
+		/* Fainter than on the loading screen: the pages are read over it. */
+		opacity: 0.08;
+		pointer-events: none;
 	}
 
-	.back {
-		color: var(--ink);
-		text-decoration: none;
-		white-space: nowrap;
-		padding: 0.4rem 0;
-	}
-	.back:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-
-	button,
-	input {
-		font: inherit;
-		color: var(--ink);
-		background: var(--paper);
-		border: var(--line) solid var(--ink);
-		border-radius: 0;
-		height: var(--control);
+	.label {
 		margin: 0;
+		font-size: 0.72rem;
+		font-weight: 400;
+		letter-spacing: 0.2em;
+		line-height: 1.4;
+		text-transform: uppercase;
 	}
-	button {
-		cursor: pointer;
-	}
-	button.icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: var(--control);
-		padding: 0;
-	}
-	button:hover:not(:disabled),
-	button[aria-pressed='true'] {
-		background: var(--blush);
-	}
-	button:disabled {
-		cursor: default;
-		border-color: #c8c8c8;
-		color: #b0b0b0;
-	}
-	svg {
-		display: block;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 1.5;
-		stroke-linecap: square;
-	}
-
-	button:focus-visible,
-	input:focus-visible,
-	a:focus-visible {
-		outline: 2px solid var(--pink);
-		outline-offset: 2px;
-	}
-
-	.page-jump {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0;
-	}
-	.page-jump input {
-		width: 2.75rem;
-		padding: 0;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
-	.page-count {
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
 		white-space: nowrap;
-		min-width: 2.5rem;
 	}
 
-	.zoom-value {
-		min-width: 3.5rem;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.search-field {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		height: var(--control);
-		padding: 0 0.6rem;
-		border: var(--line) solid var(--ink);
-		background: var(--paper);
-		cursor: text;
-	}
-	.search-field:focus-within {
-		outline: 2px solid var(--pink);
-		outline-offset: 2px;
-	}
-	.search-field input {
-		border: none;
-		height: auto;
-		width: 10rem;
-		padding: 0;
-		outline: none;
-	}
-	.find-count {
-		min-width: 5.5rem;
-		text-align: center;
-		color: #555;
-		white-space: nowrap;
-		font-variant-numeric: tabular-nums;
-	}
-
-	/* --- The pages. --- */
-
-	.body {
-		position: relative;
-		flex: 1;
-	}
+	/* --- The pages: boards in the room. --- */
 
 	.scroll-box {
 		position: absolute;
@@ -733,91 +585,234 @@
 		/* Room for the scrollbar on both sides, so the pages stay centred. */
 		scrollbar-gutter: stable both-edges;
 	}
-	.with-thumbnails .scroll-box {
-		left: 10rem;
-	}
-
-	/* pdf.js keeps a clear border round each page for spacing; the outline
-	   and the pink shadow go on the page itself, inside it. */
-	/* The gap between pages is wider than the margin round a fitted page,
-	   so the page before never peeps in at the top. */
+	/* pdf.js puts a 9px clear border round each page. The column starts and
+	   ends clear of the plates, and the gap between pages is wider than the
+	   room above a page, so the page before never peeps out under the top
+	   plates (and pdf.js counts the right page as current). */
 	.scroll-box :global(.pdfViewer) {
-		/* pdf.js puts a 9px clear border round each page; with it, the
-		   first page starts the same distance down as a fitted page. */
-		padding: calc(var(--page-margin) - 9px) 0;
+		padding: calc(var(--room-top) - 9px) 0 calc(var(--room-bottom) - 9px);
 	}
 	.scroll-box :global(.pdfViewer .page) {
-		margin: 0 auto 1.5rem;
+		margin: 0 auto calc(var(--room-top) + 8px);
 	}
+	.scroll-box :global(.pdfViewer .page:last-child) {
+		margin-bottom: 0;
+	}
+	/* Each page a board: outlined in ink, with a pink edge under it. */
 	.scroll-box :global(.pdfViewer .page .canvasWrapper) {
 		box-shadow:
 			0 0 0 var(--line) var(--ink),
-			0 6px 0 var(--line) var(--pink);
+			0 7px 0 var(--line) var(--pink),
+			0 7px 0 calc(var(--line) * 2) var(--ink);
 	}
 
-	/* --- Thumbnails. --- */
+	/* --- Plates: white, outlined in ink, ink when pressed. --- */
 
-	.thumbnails {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: 0;
-		z-index: 2;
-		width: 10rem;
-		margin: 0;
-		padding: 1rem 0 0;
-		list-style: none;
-		overflow-y: auto;
-		background: var(--paper);
-		border-right: var(--line) solid var(--ink);
-		scrollbar-width: thin;
-	}
-	.thumbnails li {
+	.plate {
 		display: flex;
-		justify-content: center;
-		margin-bottom: 1rem;
-	}
-	.thumbnails button {
-		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: 0.4rem;
-		height: auto;
+		height: var(--plate);
+		background: var(--paper);
+		border: var(--line) solid var(--ink);
+		color: var(--ink);
+	}
+	.plate button,
+	button.plate {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: calc(var(--plate) - 2 * var(--line));
+		height: 100%;
+		margin: 0;
 		padding: 0;
 		border: none;
+		border-radius: 0;
 		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		transition:
+			background 0.2s,
+			color 0.2s;
 	}
-	.thumbnails button:hover:not(:disabled) {
-		background: none;
+	button.plate {
+		width: var(--plate);
+		height: var(--plate);
+		border: var(--line) solid var(--ink);
+		background: var(--paper);
 	}
-	.thumbnails img,
-	.thumbnail-placeholder {
-		display: block;
-		width: 112px;
-		aspect-ratio: 885 / 1351;
-		box-shadow: 0 0 0 1px var(--ink);
-	}
-	.thumbnail-placeholder {
-		background: var(--aqua);
-	}
-	.thumbnails button:hover img {
-		box-shadow:
-			0 0 0 1px var(--ink),
-			0 4px 0 1px var(--blush);
-	}
-	.thumbnails button.current img,
-	.thumbnails button.current .thumbnail-placeholder {
-		box-shadow:
-			0 0 0 var(--line) var(--ink),
-			0 4px 0 var(--line) var(--pink);
-	}
-	.thumbnail-number {
-		font-size: 0.85rem;
-		padding: 0.2rem 0.5rem;
-	}
-	.current .thumbnail-number {
+	.plate button:hover:not(:disabled),
+	button.plate:hover {
 		background: var(--ink);
 		color: var(--paper);
+	}
+	.plate button:disabled {
+		color: rgb(26 26 26 / 0.25);
+		cursor: default;
+	}
+	svg {
+		display: block;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.5;
+		stroke-linecap: square;
+	}
+	button:focus-visible,
+	a:focus-visible,
+	input:focus-visible {
+		outline: 2px solid var(--pink);
+		outline-offset: 3px;
+	}
+
+	/* The way back: like the site's buttons, ink on hover. */
+	.back {
+		position: absolute;
+		top: var(--edge);
+		left: var(--edge);
+		z-index: 2;
+		gap: 0.6rem;
+		padding: 0 1rem 0 0.8rem;
+		font-size: 0.74rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition:
+			background 0.2s,
+			color 0.2s;
+	}
+	.back:hover {
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	.title {
+		position: absolute;
+		top: var(--edge);
+		left: 50%;
+		z-index: 1;
+		height: var(--plate);
+		display: flex;
+		align-items: center;
+		transform: translateX(-50%);
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	.tools {
+		position: absolute;
+		top: var(--edge);
+		right: var(--edge);
+		z-index: 2;
+		display: flex;
+		gap: 0.6rem;
+	}
+	.zoom-value {
+		min-width: 3.6rem;
+		text-align: center;
+		letter-spacing: 0.1em;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.search {
+		gap: 0.25rem;
+		padding-left: 0.75rem;
+	}
+	.search input {
+		width: 13rem;
+		height: 100%;
+		margin: 0 0 0 0.35rem;
+		padding: 0;
+		border: none;
+		outline: none;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 0.95rem;
+	}
+	.search input::-webkit-search-cancel-button {
+		display: none;
+	}
+	.search-count {
+		min-width: 3.5rem;
+		text-align: right;
+		padding-right: 0.25rem;
+		letter-spacing: 0.1em;
+		color: rgb(26 26 26 / 0.62);
+		font-variant-numeric: tabular-nums;
+	}
+
+	/* --- The page flipper: split-flap tiles between two arrows. --- */
+
+	.flipper {
+		position: absolute;
+		bottom: var(--edge);
+		left: 50%;
+		z-index: 2;
+		transform: translateX(-50%);
+		height: 3.25rem;
+		gap: 0.25rem;
+	}
+	.flipper button {
+		width: 3rem;
+	}
+	.counter {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0 0.5rem;
+	}
+	.tiles {
+		display: flex;
+		gap: 3px;
+	}
+	.tile {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 1.65rem;
+		height: 2.25rem;
+		overflow: hidden;
+		background: var(--ink);
+		color: var(--paper);
+		font-family: var(--display);
+		font-weight: 900;
+		font-size: 1.45rem;
+		line-height: 1;
+		perspective: 120px;
+	}
+	/* The cut across the middle of a split-flap tile. */
+	.tile::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 50%;
+		height: 1px;
+		background: rgb(255 255 255 / 0.35);
+	}
+	.tile-face {
+		display: block;
+		padding-top: 0.12em;
+		animation: flap 0.35s var(--ease);
+	}
+	@keyframes flap {
+		from {
+			transform: rotateX(-90deg);
+		}
+	}
+	.tiles.small .tile {
+		width: 1.2rem;
+		height: 1.65rem;
+		font-size: 1.05rem;
+		background: var(--paper);
+		color: var(--ink);
+		box-shadow: inset 0 0 0 var(--line) var(--ink);
+	}
+	.tiles.small .tile::after {
+		background: rgb(26 26 26 / 0.3);
+	}
+	.of {
+		letter-spacing: 0.14em;
 	}
 
 	/* --- Opening and failure. --- */
@@ -832,86 +827,74 @@
 		gap: 1rem;
 		pointer-events: none;
 	}
-	.status p {
-		margin: 0;
-	}
 	.progress {
-		width: min(16rem, 60vw);
+		width: min(140px, 40vw);
 		height: var(--line);
-		background: rgb(26 26 26 / 0.15);
+		background: rgb(26 26 26 / 0.18);
 	}
-	.progress div {
+	.progress span {
+		display: block;
 		height: 100%;
 		background: var(--ink);
-		transition: width 0.2s;
+		transform-origin: left;
+		transition: transform 0.5s var(--ease);
+	}
+	.message {
+		height: auto;
+		margin: 0;
+		padding: 1rem 1.25rem;
 	}
 
-	/* --- In between: the search field narrows, then the zoom figure goes,
-	   so the right-hand side never pushes the page controls off centre. --- */
+	/* --- The title steps aside for an open search, and on narrower
+	   screens goes before it meets the plates. --- */
 
-	@media (max-width: 1240px) {
-		.search-field input {
-			width: 6.5rem;
-		}
-		.find-count {
-			min-width: 4.5rem;
-		}
+	.booklet:has(.search) .title {
+		display: none;
 	}
-	@media (max-width: 1060px) {
-		.zoom-value {
+	@media (max-width: 1180px) {
+		.title {
 			display: none;
 		}
-		.search-field input {
-			width: 4.5rem;
-		}
 	}
 
-	/* --- Phones: two rows, pages above search. Zooming is by pinching, and
-	   iPhones don't let a page go full screen, so those buttons go. --- */
+	/* --- Phones: back and search at the top, the flipper at the bottom.
+	   Zooming is by pinching, and iPhones don't let a page go full screen,
+	   so those plates go. An open search takes the whole top row. --- */
 
 	@media (max-width: 880px) {
 		.booklet {
-			--page-margin: 12px;
+			--edge: 0.75rem;
 		}
-		.toolbar {
-			grid-template-columns: auto 1fr;
-			row-gap: 0.6rem;
-			column-gap: 0.75rem;
-			padding: 0.5rem 0.75rem;
-		}
-		.toolbar-left {
-			gap: 0.75rem;
-		}
-		.toolbar-middle {
-			justify-self: end;
-		}
-		.toolbar-right {
-			grid-column: 1 / -1;
-			justify-self: stretch;
-		}
-		.toolbar .zoom,
-		.toolbar .full-screen {
+		.tools .zoom,
+		.tools .full-screen {
 			display: none;
 		}
-		.find {
-			flex: 1;
+		.tools:has(.search) {
+			left: var(--edge);
 		}
-		.search-field {
+		.search {
 			flex: 1;
-		}
-		.search-field input {
-			width: 100%;
 			min-width: 0;
 		}
-		.find-count {
+		.search input {
+			flex: 1;
+			width: auto;
 			min-width: 0;
-			padding: 0 0.25rem;
 		}
-		.with-thumbnails .scroll-box {
-			left: 0;
+		.search-count {
+			min-width: 0;
 		}
-		.thumbnails {
-			box-shadow: 6px 0 0 rgb(26 26 26 / 0.12);
+		.booklet:has(.search) .back {
+			display: none;
+		}
+		.wallpaper {
+			background-size: calc(6px * 22.52) calc(6px * 39);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tile-face {
+			animation: none;
 		}
 	}
 </style>
