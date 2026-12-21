@@ -1,13 +1,13 @@
 <script lang="ts">
-	// BGCon's booklet, shown with pdf.js (the library under Firefox's PDF
+	// BGCon's rulebook, shown with pdf.js (the library under Firefox's PDF
 	// viewer) and our own controls. There is no download or print button,
 	// and nothing links to the PDF file itself.
 	//
-	// It looks like the rest of the site: the room's aqua with the logo
-	// tessellated faintly over it (the loading screen's wallpaper), each
-	// page a board with an ink outline and a pink edge, and the controls on
-	// small white plates floating over it. The page number is split-flap
-	// tiles, like the names in the menu tower.
+	// It is read like the real thing: the book lies open on a game table's
+	// green felt, a spread at a time (the cover alone, then pages 2 and 3,
+	// 4 and 5, ...), with the spine's shadow down the middle. The controls
+	// are parchment and gold, in the booklet's own colours. A phone shows
+	// one page at a time and turns it with a swipe.
 	//
 	// pdf.js is large, so it is loaded only here, once the page is open.
 	// The booklet lives in static/bgcon/booklet.pdf and is kept out of git:
@@ -18,20 +18,25 @@
 	import { onMount } from 'svelte';
 	import { asset, resolve } from '$app/paths';
 	import type { PDFViewer, EventBus } from 'pdfjs-dist/web/pdf_viewer.mjs';
-	import wallpaper from '#lib/assets/loader/pattern.svg?url';
 
 	const bookletUrl = asset('bgcon/booklet.pdf');
-	const title = "CMIBGCon '27 · Rules of play";
 
-	// Narrower than this, the page is laid out for a phone.
+	// Narrower than this, one page at a time; wider, two.
 	const phoneWidth = 880;
 
-	// The room kept clear round a fitted page, in CSS pixels: above it for
-	// the top plates, below it for the page flipper, and at the sides.
-	// The style below reads them as --room-top, --room-bottom, --room-side.
-	const wideRoom = { top: 76, bottom: 92, side: 32 };
-	const phoneRoom = { top: 64, bottom: 80, side: 12 };
-	let room = $state(wideRoom);
+	// The room kept clear round the book, in CSS pixels: above it for the
+	// title and the top plates, below it for the page plaque, at the sides
+	// for the turning arrows.
+	const wideRoom = { top: 84, bottom: 96, side: 96 };
+	const phoneRoom = { top: 68, bottom: 84, side: 14 };
+	let room = wideRoom;
+
+	// pdf.js's names for its layouts (ScrollMode.PAGE: one page or spread
+	// at a time; SpreadMode.EVEN: pages side by side, the first alone, as
+	// in a book; SpreadMode.NONE: one page).
+	const scrollOneAtATime = 3;
+	const spreadsFromPageTwo = 2;
+	const singlePages = 0;
 
 	// The scrolling box and the page column pdf.js draws into, and the
 	// search field.
@@ -48,17 +53,25 @@
 	let failed = $state(false);
 	let pageCount = $state(0);
 	let pageNumber = $state(1);
+	let twoPages = $state(true);
 	let zoomPercent = $state(100);
-	// 'page' (the whole page fits the window), 'width' (the page's width
-	// does), or '' once zoomed by hand.
-	let fit = $state('');
+	// True while the book fits the window; false once zoomed by hand.
+	let fitted = $state(true);
 	let searching = $state(false);
 	let searchText = $state('');
 	let searchResult = $state('');
 
-	// The page number as two-digit tiles: page 3 of 8 is 03 of 08.
-	let pageDigits = $derived(String(pageNumber).padStart(2, '0').split(''));
-	let countDigits = $derived(String(pageCount).padStart(2, '0').split(''));
+	// The pages in view: on a spread the even page is on the left, so
+	// page 3 shows as "2–3"; the cover and an odd last page stand alone.
+	let leftPage = $derived(
+		twoPages && pageNumber > 1 && pageNumber % 2 === 1 ? pageNumber - 1 : pageNumber
+	);
+	let lastPageInView = $derived(
+		twoPages && leftPage > 1 ? Math.min(leftPage + 1, pageCount) : leftPage
+	);
+	let pagesInView = $derived(
+		lastPageInView > leftPage ? `Pages ${leftPage}–${lastPageInView}` : `Page ${leftPage}`
+	);
 
 	// The PDF and the download of it, and its page size at 100% in CSS
 	// pixels. Every page of the booklet is the same size.
@@ -69,7 +82,6 @@
 
 	onMount(() => {
 		const stopEverything = new AbortController();
-		room = window.innerWidth < phoneWidth ? phoneRoom : wideRoom;
 		openBooklet(stopEverything.signal);
 		return () => {
 			stopEverything.abort();
@@ -100,17 +112,21 @@
 				viewer: pageColumn,
 				eventBus,
 				linkService,
-				findController
+				findController,
+				removePageBorders: true
 			});
 			linkService.setViewer(viewer);
 
 			eventBus.on('pagesinit', () => {
-				// A phone shows the page's full width; a wider screen the whole page.
-				setFit(window.innerWidth < phoneWidth ? 'width' : 'page');
-				showPage(1);
+				viewer!.scrollMode = scrollOneAtATime;
+				chooseLayout();
+				fitBook();
 			});
 			eventBus.on('pagechanging', (event: { pageNumber: number }) => {
 				pageNumber = event.pageNumber;
+				// A spread may be a page wider or narrower than the last one
+				// (the cover stands alone), so it is centred again.
+				centreBook();
 			});
 			eventBus.on('scalechanging', (event: { scale: number }) => {
 				zoomPercent = Math.round(event.scale * 100);
@@ -147,6 +163,7 @@
 			loading = false;
 
 			listenForPinches(pdfjs.TouchManager, signal);
+			listenForSwipes(signal);
 			scrollBox.addEventListener('wheel', zoomOnCtrlWheel, { passive: false, signal });
 			keepFitWhenResized(signal);
 		} catch (error) {
@@ -156,65 +173,67 @@
 		}
 	}
 
-	// When the window changes size, a fitted page is fitted again (a
-	// hand-picked zoom stays).
+	// Two pages side by side on a wide screen, one on a phone.
+	function chooseLayout() {
+		if (!viewer) return;
+		twoPages = window.innerWidth >= phoneWidth;
+		room = twoPages ? wideRoom : phoneRoom;
+		viewer.spreadMode = twoPages ? spreadsFromPageTwo : singlePages;
+	}
+
+	// Zooms so a whole spread (or, on a phone, a whole page) fits between
+	// the plates. The cover is fitted as half a spread, so the book keeps
+	// one size as it opens.
+	function fitBook() {
+		if (!viewer || !pageWidth) return;
+		const bookWidth = twoPages ? 2 * pageWidth : pageWidth;
+		// clientWidth, not offsetWidth: it leaves out the scrollbar's room.
+		const widthScale = (scrollBox.clientWidth - 2 * room.side) / bookWidth;
+		const heightScale = (scrollBox.offsetHeight - room.top - room.bottom) / pageHeight;
+		viewer.currentScale = Math.min(widthScale, heightScale);
+		fitted = true;
+		centreBook();
+	}
+
+	// Puts the book in the middle of the room between the plates (or just
+	// under the top plates, once it is zoomed taller than that).
+	function centreBook() {
+		const spread = pageColumn.firstElementChild as HTMLElement | null;
+		if (!spread) return;
+		const spare = scrollBox.offsetHeight - room.top - room.bottom - spread.offsetHeight;
+		pageColumn.style.paddingTop = `${room.top + Math.max(0, spare / 2)}px`;
+		pageColumn.style.paddingBottom = `${room.bottom}px`;
+	}
+
+	// When the window changes size, the layout is chosen again and a fitted
+	// book is fitted again (a hand-picked zoom stays).
 	function keepFitWhenResized(signal: AbortSignal) {
 		const observer = new ResizeObserver(() => {
-			room = window.innerWidth < phoneWidth ? phoneRoom : wideRoom;
-			if (!fit) return;
-			setFit(fit);
-			showPage(pageNumber);
+			chooseLayout();
+			if (fitted) fitBook();
+			else centreBook();
 		});
 		observer.observe(scrollBox);
 		signal.addEventListener('abort', () => observer.disconnect());
 	}
 
-	// Zooms so the whole page ('page') or its width ('width') fits between
-	// the plates. (pdf.js's own fitting knows nothing of them.)
-	function setFit(value: string) {
-		if (!viewer || !pageWidth) return;
-		// clientWidth leaves out the scrollbar's room on both sides, which is
-		// always kept. offsetHeight, not clientHeight: a sideways scrollbar
-		// may show for a moment while the old zoom is still on.
-		const widthScale = (scrollBox.clientWidth - 2 * room.side) / pageWidth;
-		const heightScale = (scrollBox.offsetHeight - room.top - room.bottom) / pageHeight;
-		viewer.currentScale = value === 'page' ? Math.min(widthScale, heightScale) : widthScale;
-		fit = value;
-	}
-	// One button: the whole page, or the page's width.
-	function toggleFit() {
-		setFit(fit === 'page' ? 'width' : 'page');
-		showPage(pageNumber);
-	}
-
-	// Scrolls to a page: one that fits whole is centred between the plates,
-	// a taller one starts just under the top plates.
-	function showPage(number: number) {
-		const page = pageColumn.children[number - 1] as HTMLElement | undefined;
-		if (!page) return;
-		const pageTop = page.offsetTop + page.clientTop;
-		const spare = scrollBox.offsetHeight - room.top - room.bottom - page.clientHeight;
-		scrollBox.scrollTop = pageTop - room.top - Math.max(0, spare / 2);
-	}
-
-	function goToPage(number: number) {
-		if (!viewer || number < 1 || number > pageCount) return;
-		showPage(number);
-	}
 	function previousPage() {
-		goToPage(pageNumber - 1);
+		viewer?.previousPage();
 	}
 	function nextPage() {
-		goToPage(pageNumber + 1);
+		viewer?.nextPage();
 	}
 
 	function zoomIn() {
-		fit = '';
+		fitted = false;
 		viewer?.increaseScale();
 	}
 	function zoomOut() {
-		fit = '';
+		fitted = false;
 		viewer?.decreaseScale();
+	}
+	function zoomToFit() {
+		fitBook();
 	}
 
 	// Two fingers on a phone zoom around the point between them.
@@ -232,7 +251,7 @@
 				panX: number,
 				panY: number
 			) => {
-				fit = '';
+				fitted = false;
 				viewer?.updateScale({
 					scaleFactor: distance / previousDistance,
 					origin,
@@ -243,11 +262,38 @@
 		});
 	}
 
-	// Ctrl (or ⌘) and the scroll wheel zoom the booklet, not the whole page.
+	// One finger swiped sideways turns the page, as long as the page is not
+	// zoomed in (then a swipe moves round the page instead).
+	function listenForSwipes(signal: AbortSignal) {
+		let startX = 0;
+		let startY = 0;
+		scrollBox.addEventListener(
+			'touchstart',
+			(event) => {
+				startX = event.touches[0].clientX;
+				startY = event.touches[0].clientY;
+			},
+			{ passive: true, signal }
+		);
+		scrollBox.addEventListener(
+			'touchend',
+			(event) => {
+				if (!fitted || event.touches.length > 0) return;
+				const movedX = event.changedTouches[0].clientX - startX;
+				const movedY = event.changedTouches[0].clientY - startY;
+				if (Math.abs(movedX) < 50 || Math.abs(movedY) > Math.abs(movedX)) return;
+				if (movedX < 0) nextPage();
+				else previousPage();
+			},
+			{ passive: true, signal }
+		);
+	}
+
+	// Ctrl (or ⌘) and the scroll wheel zoom the book, not the whole page.
 	function zoomOnCtrlWheel(event: WheelEvent) {
 		if (!viewer || !(event.ctrlKey || event.metaKey)) return;
 		event.preventDefault();
-		fit = '';
+		fitted = false;
 		viewer.updateScale({
 			scaleFactor: Math.exp(-event.deltaY / 300),
 			origin: [event.clientX, event.clientY],
@@ -258,7 +304,7 @@
 	function showSearchCount(matchesCount: { current: number; total: number }) {
 		if (!searchText) searchResult = '';
 		else if (matchesCount.total === 0) searchResult = 'None';
-		else searchResult = `${matchesCount.current} / ${matchesCount.total}`;
+		else searchResult = `${matchesCount.current} of ${matchesCount.total}`;
 	}
 	function search(findPrevious = false, again = false) {
 		if (!eventBus) return;
@@ -320,8 +366,8 @@
 			return;
 		}
 		if (typing || command) return;
-		if (event.key === 'ArrowLeft') previousPage();
-		if (event.key === 'ArrowRight') nextPage();
+		if (event.key === 'ArrowLeft' || event.key === 'PageUp') previousPage();
+		if (event.key === 'ArrowRight' || event.key === 'PageDown') nextPage();
 	}
 </script>
 
@@ -332,7 +378,7 @@
 	<link rel="icon" type="image/png" href={asset('favicon.png')} />
 </svelte:head>
 
-<!-- The plates' icons: 16 by 16, drawn in lines like the site's ink. -->
+<!-- The plates' icons: 16 by 16, drawn in lines. -->
 {#snippet icon(name: string)}
 	<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
 		{#if name === 'back'}
@@ -351,10 +397,8 @@
 			<path d="M3 8h10" />
 		{:else if name === 'plus'}
 			<path d="M3 8h10M8 3v10" />
-		{:else if name === 'fit-width'}
-			<path d="M1 8h14M4 5 1 8l3 3M12 5l3 3-3 3" />
-		{:else if name === 'fit-page'}
-			<path d="M4 1.5h8v13H4zM8 4v8M6 6l2-2 2 2M6 10l2 2 2-2" />
+		{:else if name === 'fit'}
+			<path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4M5 5h6v6H5z" />
 		{:else if name === 'full-screen'}
 			<path d="M1 5V1h4M11 1h4v4M15 11v4h-4M5 15H1v-4" />
 		{:else if name === 'search'}
@@ -363,25 +407,9 @@
 	</svg>
 {/snippet}
 
-<!-- One split-flap tile: a digit cut across the middle, flipping in when
-     it changes. -->
-{#snippet tile(digit: string)}
-	<span class="tile">
-		{#key digit}<span class="tile-face">{digit}</span>{/key}
-	</span>
-{/snippet}
-
-<div
-	class="booklet"
-	style:--wallpaper="url({wallpaper})"
-	style:--room-top="{room.top}px"
-	style:--room-bottom="{room.bottom}px"
-	style:--room-side="{room.side}px"
->
-	<div class="wallpaper" aria-hidden="true"></div>
-
+<div class="table">
 	<!-- pdf.js requires this box to be absolutely positioned. -->
-	<div class="scroll-box" bind:this={scrollBox}>
+	<div class="scroll-box" class:two-pages={twoPages} bind:this={scrollBox}>
 		<div class="pdfViewer" bind:this={pageColumn}></div>
 	</div>
 
@@ -391,7 +419,11 @@
 	</a>
 
 	<!-- Top middle: what this is. -->
-	<h1 class="title label">{title}</h1>
+	<h1 class="title">
+		<span class="rule" aria-hidden="true"></span>
+		CMIBGCon '27 · Rules of Play
+		<span class="rule" aria-hidden="true"></span>
+	</h1>
 
 	<!-- Top right: search, zoom and full screen. -->
 	<div class="tools">
@@ -404,10 +436,10 @@
 					oninput={() => search()}
 					onkeydown={onSearchKey}
 					type="search"
-					placeholder="Search the booklet"
-					aria-label="Search the booklet"
+					placeholder="Search the rules…"
+					aria-label="Search the rules"
 				/>
-				<span class="search-count label" aria-live="polite">{searchResult}</span>
+				<span class="search-count" aria-live="polite">{searchResult}</span>
 				<button
 					onclick={() => search(true, true)}
 					disabled={!searchText}
@@ -425,7 +457,7 @@
 				>
 			</div>
 		{:else}
-			<button class="plate" onclick={openSearch} aria-label="Search the booklet" title="Search"
+			<button class="plate" onclick={openSearch} aria-label="Search the rules" title="Search"
 				>{@render icon('search')}</button
 			>
 		{/if}
@@ -434,13 +466,13 @@
 			<button onclick={zoomOut} aria-label="Zoom out" title="Zoom out"
 				>{@render icon('minus')}</button
 			>
-			<span class="zoom-value label" aria-live="polite">{zoomPercent}%</span>
+			<span class="zoom-value" aria-live="polite">{zoomPercent}%</span>
 			<button onclick={zoomIn} aria-label="Zoom in" title="Zoom in">{@render icon('plus')}</button>
 			<button
-				onclick={toggleFit}
-				aria-label={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
-				title={fit === 'page' ? 'Fit the page width' : 'Fit the whole page'}
-				>{@render icon(fit === 'page' ? 'fit-width' : 'fit-page')}</button
+				onclick={zoomToFit}
+				disabled={fitted}
+				aria-label="Fit the book to the window"
+				title="Fit the book to the window">{@render icon('fit')}</button
 			>
 		</div>
 
@@ -452,176 +484,173 @@
 		>
 	</div>
 
-	<!-- Bottom middle: the page flipper. -->
 	{#if !loading && !failed}
-		<nav class="plate flipper" aria-label="Pages">
-			<button
-				onclick={previousPage}
-				disabled={pageNumber <= 1}
-				aria-label="Previous page"
-				title="Previous page">{@render icon('previous')}</button
+		<!-- In the margins: the big arrows that turn the page. -->
+		<button
+			class="turn turn-back"
+			onclick={previousPage}
+			disabled={leftPage <= 1}
+			aria-label="Previous page"
+		>
+			<svg viewBox="0 0 24 48" aria-hidden="true"><path d="M20 4 4 24l16 20" /></svg>
+		</button>
+		<button
+			class="turn turn-on"
+			onclick={nextPage}
+			disabled={lastPageInView >= pageCount}
+			aria-label="Next page"
+		>
+			<svg viewBox="0 0 24 48" aria-hidden="true"><path d="m4 4 16 20L4 44" /></svg>
+		</button>
+
+		<!-- Bottom middle: which pages are open. -->
+		<nav class="plate plaque" aria-label="Pages">
+			<button onclick={previousPage} disabled={leftPage <= 1} aria-label="Previous page"
+				>{@render icon('previous')}</button
 			>
-			<span class="counter" aria-live="polite">
-				<span class="visually-hidden">Page {pageNumber} of {pageCount}</span>
-				<span class="tiles" aria-hidden="true">
-					{#each pageDigits as digit, index (index)}{@render tile(digit)}{/each}
-				</span>
-				<span class="of label" aria-hidden="true">of</span>
-				<span class="tiles small" aria-hidden="true">
-					{#each countDigits as digit, index (index)}{@render tile(digit)}{/each}
-				</span>
+			<span class="pages-in-view" aria-live="polite">
+				{pagesInView} <span class="of">of {pageCount}</span>
 			</span>
-			<button
-				onclick={nextPage}
-				disabled={pageNumber >= pageCount}
-				aria-label="Next page"
-				title="Next page">{@render icon('next')}</button
+			<button onclick={nextPage} disabled={lastPageInView >= pageCount} aria-label="Next page"
+				>{@render icon('next')}</button
 			>
 		</nav>
 	{/if}
 
-	<!-- Opening: the loading screen's hairline. -->
+	<!-- Opening: a gold hairline filling as the book loads. -->
 	{#if loading}
 		<div class="status">
-			<p class="label">Opening the booklet</p>
+			<p>Opening the rulebook</p>
 			<div class="progress"><span style:transform="scaleX({loadedPercent / 100})"></span></div>
 		</div>
 	{/if}
 	{#if failed}
 		<div class="status">
-			<p class="plate message">The booklet couldn't be opened. Try reloading the page.</p>
+			<p class="plate message">The rulebook couldn't be opened. Try reloading the page.</p>
 		</div>
 	{/if}
 </div>
 
 <style>
-	@font-face {
-		font-family: 'FUNGIS';
-		src: url('../../lib/assets/fonts/fungis-heavy.woff2') format('woff2');
-		font-weight: 900;
-		font-display: swap;
-	}
-	@font-face {
-		font-family: 'Neue Konstant Grotesk';
-		src: url('../../lib/assets/fonts/NeueKonstantGrotesk-Book.otf') format('opentype');
-		font-weight: 400;
-		font-display: swap;
-	}
-
 	:global(html),
 	:global(body) {
 		margin: 0;
 		height: 100%;
 		overflow: hidden;
-		background: #c1efed;
+		background: #15291f;
 	}
 
-	/* Printing shows nothing: the booklet is for reading here. */
+	/* Printing shows nothing: the rulebook is for reading here. */
 	@media print {
 		:global(body) {
 			display: none;
 		}
 	}
 
-	/* The site's palette and measures (routes/layout.css). */
-	.booklet {
-		--ink: #1a1a1a;
-		--paper: #ffffff;
-		--pink: #ff8694;
-		--blush: #ffe0e2;
-		--aqua: #c1efed;
-		--display: 'FUNGIS', 'Arial Black', system-ui, sans-serif;
-		--sans: 'Neue Konstant Grotesk', system-ui, sans-serif;
-		--line: 1.5px;
-		--ease: cubic-bezier(0.16, 1, 0.3, 1);
+	/* The booklet's colours: leather, parchment and gold, on green felt. */
+	.table {
+		--felt: #1f3d30;
+		--felt-dark: #0f2018;
+		--parchment: #f2e6c9;
+		--parchment-deep: #e6d3a8;
+		--brown: #3b2716;
+		--gold: #c9a44c;
+		--gold-dark: #8c6b2a;
+		--serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 		--plate: 2.5rem;
 		--edge: 1.25rem;
 
 		position: fixed;
 		inset: 0;
 		overflow: hidden;
-		background: var(--aqua);
-		color: var(--ink);
-		font-family: var(--sans);
-		-webkit-font-smoothing: antialiased;
+		color: var(--parchment);
+		font-family: var(--serif);
+		/* Felt: a fine grain over green, darker towards the edges. */
+		background:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+			radial-gradient(ellipse at 50% 45%, var(--felt) 35%, var(--felt-dark) 100%);
 	}
 
-	/* The loading screen's wallpaper, still: texture, not picture.
-	   (One voxel of it is 8px; its tile is 22.52 by 39 voxels.) */
-	.wallpaper {
-		position: absolute;
-		inset: 0;
-		background: var(--wallpaper) 0 0 / calc(8px * 22.52) calc(8px * 39) repeat;
-		/* Fainter than on the loading screen: the pages are read over it. */
-		opacity: 0.08;
-		pointer-events: none;
-	}
-
-	.label {
-		margin: 0;
-		font-size: 0.72rem;
-		font-weight: 400;
-		letter-spacing: 0.2em;
-		line-height: 1.4;
-		text-transform: uppercase;
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-	}
-
-	/* --- The pages: boards in the room. --- */
+	/* --- The book. --- */
 
 	.scroll-box {
 		position: absolute;
 		inset: 0;
 		overflow: auto;
 		scrollbar-width: thin;
-		scrollbar-color: var(--ink) transparent;
-		/* Room for the scrollbar on both sides, so the pages stay centred. */
+		scrollbar-color: var(--gold-dark) transparent;
+		/* Room for the scrollbar on both sides, so the book stays centred. */
 		scrollbar-gutter: stable both-edges;
 	}
-	/* pdf.js puts a 9px clear border round each page. The column starts and
-	   ends clear of the plates, and the gap between pages is wider than the
-	   room above a page, so the page before never peeps out under the top
-	   plates (and pdf.js counts the right page as current). */
-	.scroll-box :global(.pdfViewer) {
-		padding: calc(var(--room-top) - 9px) 0 calc(var(--room-bottom) - 9px);
-	}
-	.scroll-box :global(.pdfViewer .page) {
-		margin: 0 auto calc(var(--room-top) + 8px);
-	}
-	.scroll-box :global(.pdfViewer .page:last-child) {
-		margin-bottom: 0;
-	}
-	/* Each page a board: outlined in ink, with a pink edge under it. */
-	.scroll-box :global(.pdfViewer .page .canvasWrapper) {
+
+	/* A spread: two pages meeting at the spine, lying on the felt. */
+	.scroll-box :global(.pdfViewer .spread) {
+		display: flex;
+		justify-content: center;
+		width: fit-content;
+		margin: 0 auto;
 		box-shadow:
-			0 0 0 var(--line) var(--ink),
-			0 7px 0 var(--line) var(--pink),
-			0 7px 0 calc(var(--line) * 2) var(--ink);
+			0 2px 3px rgb(0 0 0 / 0.35),
+			0 18px 40px rgb(0 0 0 / 0.45);
+	}
+	/* Until pdf.js has drawn a page, it shows as plain parchment, not white. */
+	.scroll-box :global(.pdfViewer .spread .page),
+	.scroll-box :global(.pdfViewer .page) {
+		margin: 0 auto;
+		background-color: #dcc595;
+	}
+	/* One page alone (a phone, or the cover): it gets the shadow itself. */
+	.scroll-box:not(.two-pages) :global(.pdfViewer > .page),
+	.scroll-box :global(.pdfViewer .spread .page:only-child) {
+		box-shadow:
+			0 2px 3px rgb(0 0 0 / 0.35),
+			0 18px 40px rgb(0 0 0 / 0.45);
+	}
+	/* The spine: each page darkens towards the fold. */
+	.scroll-box :global(.spread .page:first-child:not(:only-child)::after),
+	.scroll-box :global(.spread .page:last-child:not(:only-child)::after) {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 9%;
+		pointer-events: none;
+		z-index: 1;
+	}
+	.scroll-box :global(.spread .page:first-child:not(:only-child)::after) {
+		right: 0;
+		background: linear-gradient(to left, rgb(40 20 5 / 0.45), rgb(40 20 5 / 0.12) 35%, transparent);
+	}
+	.scroll-box :global(.spread .page:last-child:not(:only-child)::after) {
+		left: 0;
+		background: linear-gradient(
+			to right,
+			rgb(40 20 5 / 0.45),
+			rgb(40 20 5 / 0.12) 35%,
+			transparent
+		);
 	}
 
-	/* --- Plates: white, outlined in ink, ink when pressed. --- */
+	/* --- Plates: parchment, edged with a double gold rule. --- */
 
 	.plate {
 		display: flex;
 		align-items: center;
 		height: var(--plate);
-		background: var(--paper);
-		border: var(--line) solid var(--ink);
-		color: var(--ink);
+		background: var(--parchment);
+		color: var(--brown);
+		border: 1px solid var(--gold-dark);
+		box-shadow:
+			inset 0 0 0 2px var(--parchment),
+			inset 0 0 0 3px rgb(140 107 42 / 0.55),
+			0 4px 12px rgb(0 0 0 / 0.35);
 	}
 	.plate button,
 	button.plate {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: calc(var(--plate) - 2 * var(--line));
+		width: calc(var(--plate) - 2px);
 		height: 100%;
 		margin: 0;
 		padding: 0;
@@ -631,23 +660,21 @@
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
-		transition:
-			background 0.2s,
-			color 0.2s;
+		transition: background 0.2s;
 	}
 	button.plate {
 		width: var(--plate);
 		height: var(--plate);
-		border: var(--line) solid var(--ink);
-		background: var(--paper);
+		border: 1px solid var(--gold-dark);
+		background: var(--parchment);
+		color: var(--brown);
 	}
 	.plate button:hover:not(:disabled),
 	button.plate:hover {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--parchment-deep);
 	}
 	.plate button:disabled {
-		color: rgb(26 26 26 / 0.25);
+		color: rgb(59 39 22 / 0.28);
 		cursor: default;
 	}
 	svg {
@@ -655,47 +682,61 @@
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.5;
-		stroke-linecap: square;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 	button:focus-visible,
 	a:focus-visible,
 	input:focus-visible {
-		outline: 2px solid var(--pink);
+		outline: 2px solid var(--gold);
 		outline-offset: 3px;
 	}
 
-	/* The way back: like the site's buttons, ink on hover. */
 	.back {
 		position: absolute;
 		top: var(--edge);
 		left: var(--edge);
 		z-index: 2;
-		gap: 0.6rem;
-		padding: 0 1rem 0 0.8rem;
-		font-size: 0.74rem;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
+		gap: 0.55rem;
+		padding: 0 1rem 0 0.85rem;
+		font-variant: small-caps;
+		font-size: 1rem;
+		letter-spacing: 0.08em;
 		text-decoration: none;
-		transition:
-			background 0.2s,
-			color 0.2s;
+		transition: background 0.2s;
 	}
 	.back:hover {
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--parchment-deep);
 	}
 
+	/* The title, in gold on the felt, between two hairlines. */
 	.title {
 		position: absolute;
 		top: var(--edge);
 		left: 50%;
 		z-index: 1;
-		height: var(--plate);
 		display: flex;
 		align-items: center;
+		gap: 0.9rem;
+		height: var(--plate);
+		margin: 0;
 		transform: translateX(-50%);
+		color: var(--gold);
+		font-size: 0.95rem;
+		font-weight: 400;
+		font-variant: small-caps;
+		letter-spacing: 0.22em;
 		white-space: nowrap;
 		pointer-events: none;
+	}
+	.title .rule {
+		display: block;
+		width: 2.5rem;
+		height: 1px;
+		background: linear-gradient(to right, transparent, var(--gold));
+	}
+	.title .rule:last-child {
+		background: linear-gradient(to left, transparent, var(--gold));
 	}
 
 	.tools {
@@ -707,112 +748,117 @@
 		gap: 0.6rem;
 	}
 	.zoom-value {
-		min-width: 3.6rem;
+		min-width: 3.4rem;
 		text-align: center;
-		letter-spacing: 0.1em;
 		font-variant-numeric: tabular-nums;
+		font-size: 0.9rem;
 	}
 
 	.search {
-		gap: 0.25rem;
-		padding-left: 0.75rem;
+		gap: 0.2rem;
+		padding-left: 0.8rem;
 	}
 	.search input {
 		width: 13rem;
 		height: 100%;
-		margin: 0 0 0 0.35rem;
+		margin: 0 0 0 0.4rem;
 		padding: 0;
 		border: none;
 		outline: none;
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-size: 0.95rem;
+		font-size: 1rem;
+	}
+	.search input::placeholder {
+		color: rgb(59 39 22 / 0.5);
+		font-style: italic;
 	}
 	.search input::-webkit-search-cancel-button {
 		display: none;
 	}
 	.search-count {
-		min-width: 3.5rem;
+		min-width: 4rem;
+		padding-right: 0.3rem;
 		text-align: right;
-		padding-right: 0.25rem;
-		letter-spacing: 0.1em;
-		color: rgb(26 26 26 / 0.62);
-		font-variant-numeric: tabular-nums;
+		font-size: 0.85rem;
+		font-style: italic;
+		color: rgb(59 39 22 / 0.7);
+		white-space: nowrap;
 	}
 
-	/* --- The page flipper: split-flap tiles between two arrows. --- */
+	/* --- Turning the page. --- */
 
-	.flipper {
+	/* The big arrows: tall strips down each side, the arrow gold on the felt. */
+	.turn {
+		position: absolute;
+		top: 50%;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 4.5rem;
+		height: 12rem;
+		margin-top: -6rem;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--gold);
+		cursor: pointer;
+		opacity: 0.75;
+		transition:
+			opacity 0.2s,
+			transform 0.2s;
+	}
+	.turn svg {
+		width: 1.4rem;
+		height: 2.8rem;
+		stroke-width: 2;
+	}
+	.turn-back {
+		left: 0.75rem;
+	}
+	.turn-on {
+		right: 0.75rem;
+	}
+	.turn:hover:not(:disabled) {
+		opacity: 1;
+	}
+	.turn-back:hover:not(:disabled) {
+		transform: translateX(-3px);
+	}
+	.turn-on:hover:not(:disabled) {
+		transform: translateX(3px);
+	}
+	.turn:disabled {
+		opacity: 0.15;
+		cursor: default;
+	}
+
+	.plaque {
 		position: absolute;
 		bottom: var(--edge);
 		left: 50%;
 		z-index: 2;
 		transform: translateX(-50%);
-		height: 3.25rem;
-		gap: 0.25rem;
+		height: 2.75rem;
 	}
-	.flipper button {
-		width: 3rem;
+	.plaque button {
+		width: 2.75rem;
 	}
-	.counter {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
+	.pages-in-view {
+		min-width: 9.5rem;
 		padding: 0 0.5rem;
-	}
-	.tiles {
-		display: flex;
-		gap: 3px;
-	}
-	.tile {
-		position: relative;
-		display: grid;
-		place-items: center;
-		width: 1.65rem;
-		height: 2.25rem;
-		overflow: hidden;
-		background: var(--ink);
-		color: var(--paper);
-		font-family: var(--display);
-		font-weight: 900;
-		font-size: 1.45rem;
-		line-height: 1;
-		perspective: 120px;
-	}
-	/* The cut across the middle of a split-flap tile. */
-	.tile::after {
-		content: '';
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 50%;
-		height: 1px;
-		background: rgb(255 255 255 / 0.35);
-	}
-	.tile-face {
-		display: block;
-		padding-top: 0.12em;
-		animation: flap 0.35s var(--ease);
-	}
-	@keyframes flap {
-		from {
-			transform: rotateX(-90deg);
-		}
-	}
-	.tiles.small .tile {
-		width: 1.2rem;
-		height: 1.65rem;
+		text-align: center;
+		font-variant: small-caps;
 		font-size: 1.05rem;
-		background: var(--paper);
-		color: var(--ink);
-		box-shadow: inset 0 0 0 var(--line) var(--ink);
-	}
-	.tiles.small .tile::after {
-		background: rgb(26 26 26 / 0.3);
+		letter-spacing: 0.06em;
+		white-space: nowrap;
 	}
 	.of {
-		letter-spacing: 0.14em;
+		font-style: italic;
+		font-variant: normal;
+		letter-spacing: 0;
+		color: rgb(59 39 22 / 0.65);
 	}
 
 	/* --- Opening and failure. --- */
@@ -827,46 +873,56 @@
 		gap: 1rem;
 		pointer-events: none;
 	}
+	.status p {
+		margin: 0;
+		color: var(--gold);
+		font-variant: small-caps;
+		letter-spacing: 0.2em;
+	}
 	.progress {
-		width: min(140px, 40vw);
-		height: var(--line);
-		background: rgb(26 26 26 / 0.18);
+		width: min(160px, 40vw);
+		height: 1px;
+		background: rgb(201 164 76 / 0.25);
 	}
 	.progress span {
 		display: block;
 		height: 100%;
-		background: var(--ink);
+		background: var(--gold);
 		transform-origin: left;
-		transition: transform 0.5s var(--ease);
+		transition: transform 0.4s ease-out;
 	}
-	.message {
+	.status .message {
 		height: auto;
-		margin: 0;
 		padding: 1rem 1.25rem;
+		color: var(--brown);
+		font-variant: normal;
+		letter-spacing: 0;
 	}
 
 	/* --- The title steps aside for an open search, and on narrower
 	   screens goes before it meets the plates. --- */
 
-	.booklet:has(.search) .title {
+	.table:has(.search) .title {
 		display: none;
 	}
-	@media (max-width: 1180px) {
+	@media (max-width: 1240px) {
 		.title {
 			display: none;
 		}
 	}
 
-	/* --- Phones: back and search at the top, the flipper at the bottom.
-	   Zooming is by pinching, and iPhones don't let a page go full screen,
-	   so those plates go. An open search takes the whole top row. --- */
+	/* --- Phones: one page at a time, turned by swiping or the plaque's
+	   arrows. Zooming is by pinching, and iPhones don't let a page go full
+	   screen, so those plates go, and so do the arrows in the margins. An
+	   open search takes the whole top row. --- */
 
 	@media (max-width: 880px) {
-		.booklet {
+		.table {
 			--edge: 0.75rem;
 		}
 		.tools .zoom,
-		.tools .full-screen {
+		.tools .full-screen,
+		.turn {
 			display: none;
 		}
 		.tools:has(.search) {
@@ -884,17 +940,8 @@
 		.search-count {
 			min-width: 0;
 		}
-		.booklet:has(.search) .back {
+		.table:has(.search) .back {
 			display: none;
-		}
-		.wallpaper {
-			background-size: calc(6px * 22.52) calc(6px * 39);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.tile-face {
-			animation: none;
 		}
 	}
 </style>
