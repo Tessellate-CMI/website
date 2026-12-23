@@ -9,6 +9,8 @@ export type FestEvent = {
 	isNew?: boolean;
 	// Its times are in schedule.ts (each slot names its event's slug).
 	registerUrl?: string;
+	/** A page of its own, outside the world like STEMS. */
+	link?: { href: `/${string}`; label: string };
 };
 
 // From the 2027 pitch deck. The home page shows nothing from here yet.
@@ -71,7 +73,8 @@ export const events: FestEvent[] = [
 		title: 'CMIBGC: Board Game Convention',
 		category: 'Gaming',
 		isNew: true,
-		description: 'A convention for heavyweight board gaming, with tournaments across institutions.'
+		description: 'A convention for heavyweight board gaming, with tournaments across institutions.',
+		link: { href: '/bgcon', label: 'Click for more information!' }
 	},
 	{
 		slug: 'poker',

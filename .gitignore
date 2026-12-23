@@ -26,6 +26,3 @@ test-results
 playwright-report
 lighthouse
 .lighthouseci
-
-# The BGCon booklet: the repo is public, so it stays out of git.
-/static/bgcon/booklet.pdf

@@ -2,6 +2,8 @@
 	// The events of one category (events.ts), as a list: each event's name,
 	// when it is on (from the timetable, schedule.ts, once it has times), and
 	// what it is. The timetable's entries lead here by the event's slug.
+	import { resolve } from '$app/paths';
+	import type { Path } from '$app/types';
 	import { events, type FestEvent } from '#lib/content/events.ts';
 	import { dayLabel, slotsOf, timeRange } from '#lib/content/schedule.ts';
 
@@ -37,6 +39,16 @@
 						>{event.items.join(' · ')}</span
 					>{/if}</span
 			>
+			{#if event.link}
+				<!-- Loaded afresh, as its page is outside the world. -->
+				<span
+					><a
+						class="label ul"
+						href={resolve(event.link.href.slice(1) as Path)}
+						data-sveltekit-reload>{event.link.label} →</a
+					></span
+				>
+			{/if}
 		</li>
 	{/each}
 </ul>
