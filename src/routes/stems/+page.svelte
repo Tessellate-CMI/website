@@ -32,7 +32,7 @@
 				>
 					Registrations for STEMS 2027 open soon
 				</p>
-				<p class="mt-1 text-center font-medium md:text-xl">
+				<p class="mt-1 font-medium md:text-xl text-center">
 					Exam: <span class="font-semibold">13–14 March</span> · Camp:
 					<span class="font-semibold">9–13 April</span> <span class="text-base">(tentative)</span>
 				</p>
@@ -69,12 +69,12 @@
 				</p>
 				<p class="mt-4">
 					STEMS 2027 will be held <span class="font-semibold">offline</span>, with tentative dates
-					<span class="font-semibold">13–14 March</span>. The papers will
-					be in Mathematics, Physics and (theoretical) Computer Science. The list of centres will be
-					released soon, and will change with registrations. Its questions are unconventional,
-					unlike those of both standardised examinations and olympiads, and promote academic
-					creativity over rote learning, increasing the interest and awareness of mathematical
-					sciences amongst the students.
+					<span class="font-semibold">13–14 March</span>. The papers will be in Mathematics, Physics
+					and (theoretical) Computer Science. The list of centres will be released soon, and will
+					change with registrations. Its questions are unconventional, unlike those of both
+					standardised examinations and olympiads, and promote academic creativity over rote
+					learning, increasing the interest and awareness of mathematical sciences amongst the
+					students.
 				</p>
 			</div>
 		</div>
@@ -87,9 +87,9 @@
 					The tentative dates for STEMS camp are going to be
 					<span class="font-semibold">9–13 April</span>.
 				</p>
-				About 35-40 of the best scorers across the three disciplines of STEMS will be selected for a
-				5-day, fully-funded camp at CMI. Past students selected for this camp include various
-				medalists at the IMO, IOI and few of the brightest school and college students across India.
+				About 35-40 of the best scorers across the three disciplines of STEMS will be selected for a 5-day,
+				fully-funded camp at CMI. Past students selected for this camp include various medalists at the
+				IMO, IOI and few of the brightest school and college students across India.
 			</div>
 			<div
 				class="bg-sea-green py-4 font-heading text-6xl font-semibold text-white lg:w-1/3 lg:px-4 lg:py-0 lg:text-7xl flex w-full items-center justify-center"

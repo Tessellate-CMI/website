@@ -1,6 +1,10 @@
 <script>
 	import PastYearStuff from '#lib/stems/components/PastYearStuff.svelte';
 	import { asset } from '$app/paths';
+
+	// The 2026 papers are on this site; the older ones are on the CDN.
+	// @ts-expect-error -- this is a folder, and asset()'s types only know files
+	const papers2026 = asset('stems/past-papers');
 </script>
 
 <div class="mt-5 flex w-full flex-col">
@@ -13,7 +17,7 @@
 	</div>
 	<PastYearStuff
 		year={'2026'}
-		folder={asset('stems/past-papers')}
+		folder={papers2026}
 		physics={['A', 'B']}
 		maths={['A', 'B', 'C']}
 		cs={['A', 'B']}
