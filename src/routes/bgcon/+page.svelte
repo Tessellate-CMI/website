@@ -898,7 +898,10 @@
 
 		position: fixed;
 		inset: 0;
+		/* clip, because a hidden box can still be scrolled by the browser (to
+		   show a focused button, say), which pushes the book off centre. */
 		overflow: hidden;
+		overflow: clip;
 		color: var(--parchment);
 		font-family: var(--lettering);
 		/* A board's hexagons, brightest behind the book, on dark leather brown. */
@@ -1104,7 +1107,7 @@
 		/* Over any card, however many times one has been picked up. */
 		z-index: 1000;
 		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		grid-template-columns: 1fr minmax(0, auto) 1fr;
 		align-items: center;
 		height: var(--top);
 		padding: 0 1.25rem;
@@ -1306,7 +1309,9 @@
 	.searching .pages {
 		display: flex;
 	}
-	@media (max-width: 1400px) {
+	/* 1400px at the usual text size. In em, so that larger text, set in the
+	   browser, gets the short bar on wider windows too. */
+	@media (max-width: 87.5em) {
 		.sections {
 			display: none;
 		}
