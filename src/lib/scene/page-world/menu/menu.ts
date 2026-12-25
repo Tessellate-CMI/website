@@ -116,6 +116,8 @@ export function createMenu(deps: MenuDeps) {
 	let lastDrive = 0;
 	/** Resolves the running open or close once nothing of the menu moves. */
 	let settled: (() => void) | undefined;
+	/** When the menu came to stand still, for the names that turn over (see flip.ts). */
+	let stoodAt = Infinity;
 	/** The name pointed at, and this page's. */
 	let hot = -1;
 	let current = -1;
@@ -249,6 +251,7 @@ export function createMenu(deps: MenuDeps) {
 			p,
 			options.menu.labels,
 			options.menu.nameTone,
+			{ words: options.menu.callouts ?? [], still: reduced },
 			home.scroll
 		);
 		if (home.centreNames) centreNames(home, tower);
@@ -321,6 +324,14 @@ export function createMenu(deps: MenuDeps) {
 			n.holder.matrix.setPosition(at.copy(n.base).addScaledVector(n.normal, n.push));
 		});
 		return moving;
+	};
+
+	/** Turn over the names with a callout. Returns true while one is turning. */
+	const turnNames = (now: number) => {
+		let turning = false;
+		for (const n of tower?.names ?? [])
+			if (n.flip?.update(now, now >= stoodAt, hot >= 0)) turning = true;
+		return turning;
 	};
 
 	/** Raise or lower the tower. Returns true while anything of the menu moves. */
@@ -403,7 +414,8 @@ export function createMenu(deps: MenuDeps) {
 	/**
 	 * Move the menu for time t (seconds). Returns true while anything of it
 	 * (or the page's trip, `tripping`) is moving; once nothing is, the running
-	 * open or close resolves.
+	 * open or close resolves. (Not for a name turning over: that goes on for as
+	 * long as the menu stands.)
 	 */
 	const update = (t: number, tripping: boolean) => {
 		const moving = drive(t) || tripping;
@@ -412,7 +424,7 @@ export function createMenu(deps: MenuDeps) {
 			settled = undefined;
 			done();
 		}
-		return moving;
+		return turnNames(t) || moving;
 	};
 
 	/** Lower (or raise) what goes down for the tower. Run after everything else has moved. */
@@ -579,6 +591,7 @@ export function createMenu(deps: MenuDeps) {
 			up = true;
 			band.set(1, 0);
 			await settle();
+			stoodAt = deps.now();
 			return { labels: nameLabels() };
 		},
 		close(quick = reduced) {
@@ -595,6 +608,7 @@ export function createMenu(deps: MenuDeps) {
 				props = [];
 				stacksDown = [];
 				up = false;
+				stoodAt = Infinity;
 				wake();
 			});
 		},

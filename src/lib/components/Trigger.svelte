@@ -14,7 +14,11 @@
 	let button: HTMLButtonElement;
 	let trigger: Trigger | undefined;
 
-	const pages = navLinks.map((l) => ({ href: resolve(l.href.slice(1) as Path), label: l.label }));
+	const pages = navLinks.map((l) => ({
+		href: resolve(l.href.slice(1) as Path),
+		// What a screen reader says: the callout too, where there is one.
+		label: 'callout' in l ? `${l.label}: ${l.callout}` : l.label
+	}));
 	// Pages outside the world (STEMS) are loaded afresh: a page change would
 	// carry the world's stylesheet into them.
 	const outside = new Set<string>(

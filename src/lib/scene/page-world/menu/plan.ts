@@ -10,7 +10,7 @@ import { portraitOf } from '../portrait.ts';
 import type { Terrain } from '../terrain.ts';
 import type { Box, PageWorldOptions } from '../types.ts';
 import type { View } from '../view.ts';
-import { BIG_ROW, CAP, GEAR, NAME_PAD, ROW } from './constants.ts';
+import { BIG_ROW, CAP, GEAR, NAME_PAD, NOTE_ROW, ROW } from './constants.ts';
 
 /**
  * The tower: a block of grid cubes `depth` cells along i, `width` cells along
@@ -107,17 +107,20 @@ export function planMenuHome(
 	if (!options.menu) return null;
 	const labels = options.menu.labels.map((l) => l.toUpperCase());
 	const widest = Math.max(...labels.map(nameWidth));
+	// A callout that does not turn has a line of its own (see NOTE_ROW).
+	const notes = options.reducedMotion ? (options.menu.callouts ?? []).filter(Boolean).length : 0;
+	const rows = labels.length + notes * NOTE_ROW;
 	let at = options.menu.at ?? 0;
 	if (options.menuFit && riseAt !== null)
-		return coveringTheScreen(view, labels.length, widest, riseAt / view.height);
+		return coveringTheScreen(view, rows, widest, riseAt / view.height);
 	// Phones (and the home page's portrait, and every page beside it at those
 	// widths): the bunker is built for the wide layout, so the tower stands
 	// half a screen down instead.
 	if ((portraitOf(options) || options.menuFit || options.menuMidScreen) && at === 'showcase')
 		at = 0.5;
-	if (at === 'showcase') return inTheBunker(options, view, labels.length, widest);
-	if (options.menuFit) return coveringTheScreen(view, labels.length, widest, at);
-	return onADais(options, view, terrain, keep, labels.length, widest, at);
+	if (at === 'showcase') return inTheBunker(options, view, rows, widest);
+	if (options.menuFit) return coveringTheScreen(view, rows, widest, at);
+	return onADais(options, view, terrain, keep, rows, widest, at);
 }
 
 /**

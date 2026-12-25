@@ -13,7 +13,7 @@ import type { Kit } from '../kit.ts';
 import { corners } from '../screen-shapes.ts';
 import type { View } from '../view.ts';
 import { GEAR } from './constants.ts';
-import { buildNameTiles, type Name } from './name-tiles.ts';
+import { buildNameTiles, type Callouts, type Name } from './name-tiles.ts';
 import type { Parts } from './parts.ts';
 import type { TowerPlan } from './plan.ts';
 
@@ -54,6 +54,7 @@ export function buildTower(
 	plan: TowerPlan,
 	labels: string[],
 	nameTone: string | undefined,
+	callouts: Callouts,
 	homeScroll: number
 ): BuiltTower {
 	const { i: ci, j: cj, depth, width, height: H } = plan;
@@ -84,7 +85,7 @@ export function buildTower(
 	parts.part(mergeGeometries(pieces)!, kit.materials.white, riser);
 	for (const p of pieces) p.dispose();
 
-	const names = buildNameTiles(parts, riser, labels, plan, height, nameTone);
+	const names = buildNameTiles(parts, riser, labels, plan, height, nameTone, callouts);
 	if (plan.cover) centreNames(names, view, homeScroll);
 
 	// The gear, half sunk in front of the rack.

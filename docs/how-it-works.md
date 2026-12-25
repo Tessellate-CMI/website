@@ -217,6 +217,7 @@ Opening, step by step:
    boards, the page's name on the wall) goes down into the floor (`menu/clearing.ts`).
    The trigger's gears turn tooth for tooth with the tower's gear (`menu.teeth()`).
 4. `open()` resolves with where each name is on screen; the trigger lays a link over each.
+5. A name with a `callout` (`site.ts`) starts turning over to it and back (`menu/flip.ts`).
 
 Picking a page: the next page opens with the tower already standing, then lowers it.
 Links inside a page work the same way (`SiteFrame.svelte` sends them through the

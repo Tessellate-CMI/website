@@ -59,6 +59,7 @@ export async function buildWorld(
 
 	const heads = $$('[data-head]');
 	const labels = navLinks.map((l) => l.label);
+	const callouts = navLinks.map((l) => ('callout' in l ? l.callout : undefined));
 	const world = createPageWorld(canvas, {
 		title: spec.title,
 		number: spec.number,
@@ -91,6 +92,7 @@ export async function buildWorld(
 		menu: {
 			origin: menuOrigin,
 			labels,
+			callouts,
 			nameTone: 'aqua',
 			at: 'showcase'
 		}

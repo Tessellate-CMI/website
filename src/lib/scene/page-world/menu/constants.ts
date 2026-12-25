@@ -94,6 +94,25 @@ export const TILES = {
 };
 
 /**
+ * A row with a callout turns over to it while any row is pointed at. It waits
+ * until the pointer has been on the rows for `settleOn` seconds, or off them
+ * for `settleOff`, and at least `rest` after its last turn. Until the menu is
+ * first pointed at, it turns to and fro by itself, each word showing for
+ * `first` and `second` seconds. A turn takes `turn`. (See flip.ts.) With
+ * reduced motion the callout stands on small tiles under the name instead, in
+ * a line NOTE_ROW of a row tall.
+ */
+export const FLIP = {
+	first: 2.6,
+	second: 1.8,
+	turn: 0.45,
+	settleOn: 0.15,
+	settleOff: 0.4,
+	rest: 0.5
+};
+export const NOTE_ROW = 0.55;
+
+/**
  * The tiles' colour schemes (options.menu.nameTone): the number's tile, its
  * numerals, the letters' tiles and the letters. All from the palette, and
  * flat, so the face's shade does not darken them.

@@ -108,6 +108,12 @@ each letter is a tile.
 `outside: true` marks a page outside the 3D world (STEMS). It is loaded as a fresh page
 rather than reached through the tower.
 
+`callout: 'Register'` makes a page's row (its number too) turn over to that word, on
+pink tiles, while any row of the menu is pointed at. Until then it turns to and fro by
+itself. Use letters only (the 3D lettering has no `!`), about eight at most. Take it out
+when registration closes. Visitors who ask for reduced motion see the word standing
+under the name instead.
+
 Adding a page to the menu also needs a page to exist: see
 [Recipes: add a page](recipes.md#add-a-page).
 

@@ -106,6 +106,8 @@ export type PageWorldOptions = {
 	menu?: {
 		origin(): { x: number; y: number };
 		labels: string[];
+		/** A word some of the names turn over to, by their place in `labels`. */
+		callouts?: (string | undefined)[];
 		/** The name tiles' colours (see NAME_TONES in menu/constants.ts). */
 		nameTone?: string;
 		/**
