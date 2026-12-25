@@ -223,7 +223,8 @@
 			linkService.setDocument(pdfDocument);
 			pageCount = pdfDocument.numPages;
 			loading = false;
-			takePictures(signal);
+			takePictures();
+			signal.addEventListener('abort', () => pictureRound++);
 
 			listenForPinches(pdfjs.TouchManager, signal);
 			listenForSwipes(signal);
@@ -324,7 +325,23 @@
 		pageColumn.style.paddingTop = `${room.top + Math.round(Math.max(0, spare / 2))}px`;
 		pageColumn.style.paddingBottom = `${room.bottom}px`;
 		if (fitted) scrollBox.scrollTo(0, 0);
+		settleOnPixels(spread);
 		placeCardsSoon();
+	}
+
+	// Centred, the book may lie a fraction of a screen pixel off: its pages blur,
+	// and jump a pixel as the turning paper takes their place. This moves it to
+	// the nearest whole one.
+	function settleOnPixels(spread: HTMLElement) {
+		pageColumn.style.left = pageColumn.style.top = '0';
+		const page = spread.matches('.page') ? spread : (spread.querySelector('.page') ?? spread);
+		// Measured from the scrolling box, which may still be sliding in.
+		const box = scrollBox.getBoundingClientRect();
+		const { left, top } = page.getBoundingClientRect();
+		const sharpness = window.devicePixelRatio;
+		const offBy = (place: number) => Math.round(place * sharpness) / sharpness - place;
+		pageColumn.style.left = `${offBy(left - box.left + scrollBox.offsetLeft)}px`;
+		pageColumn.style.top = `${offBy(top - box.top + scrollBox.offsetTop)}px`;
 	}
 
 	// Puts the loose cards back on their pages, once pdf.js has finished
@@ -338,13 +355,20 @@
 	// When the window changes size, the layout is chosen again and a fitted
 	// book is fitted again (a hand-picked zoom stays).
 	function keepFitWhenResized(signal: AbortSignal) {
+		let resting: ReturnType<typeof setTimeout>;
 		const observer = new ResizeObserver(() => {
 			chooseLayout();
 			if (fitted) fitBook();
 			else centreBook();
+			// The pages are a new size, so their pictures are too.
+			clearTimeout(resting);
+			resting = setTimeout(takePictures, 300);
 		});
 		observer.observe(scrollBox);
-		signal.addEventListener('abort', () => observer.disconnect());
+		signal.addEventListener('abort', () => {
+			observer.disconnect();
+			clearTimeout(resting);
+		});
 	}
 
 	// These count in whole spreads. pdf.js's own nextPage() goes from page 4
@@ -366,16 +390,19 @@
 		const from = openSpread();
 		pageBefore = leftPage;
 		const forward = page > leftPage;
+		const stillness = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const paperTurns = fitted && !stillness && pageTurner.canTurn();
+		// Before pdf.js hears of the new page, or it starts drawing it at once and
+		// the paper stutters as it lifts.
+		paperMoving = paperTurns;
 		viewer.currentPageNumber = page;
 		centreBook();
+		if (!paperTurns) return;
 
-		const stillness = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		const book = pageColumn.firstElementChild;
-		if (!fitted || stillness || !book) return;
+		const book = pageColumn.firstElementChild!;
 		const { width, height } = ordinaryPage;
 		const box = book.getBoundingClientRect();
 		const middleX = box.left + box.width / 2;
-		paperMoving = true;
 		pageTurner.turn({
 			from,
 			to: openSpread(),
@@ -389,15 +416,8 @@
 				top: box.top + (box.height - height) / 2,
 				width,
 				height
-			},
-			crop: cropOf(2, ordinaryPage),
-			coverCrop: cropOf(1, coverPage)
+			}
 		});
-	}
-	// How much bigger a printed page is than it is on screen, cropped by pdf.js.
-	function cropOf(number: number, onScreen: { width: number; height: number }) {
-		const printed = viewer!.getPageView(number - 1);
-		return { x: printed.width / onScreen.width, y: printed.height / onScreen.height };
 	}
 	function paperLanded(turned: boolean) {
 		paperMoving = false;
@@ -410,30 +430,48 @@
 		return { left: leftPage, right: lastPageInView > leftPage ? lastPageInView : null };
 	}
 
-	// A picture of every page, for the turning paper. They are drawn one by
-	// one once the book is open; a page turned before its picture is ready
-	// turns as plain parchment.
+	// A picture of every page, for the turning paper: the very pixels pdf.js puts
+	// on screen, or the page would blur as it lifts and sharpen as it lands. They
+	// are drawn one by one once the book is open, and again when its size
+	// changes; a page turned before its picture is ready turns as plain
+	// parchment.
 	const pictures: HTMLCanvasElement[] = [];
-	async function takePictures(signal: AbortSignal) {
+	// Each round of drawing has a number, so a new one stops the one before.
+	let pictureRound = 0;
+	async function takePictures() {
+		const round = ++pictureRound;
+		const waitUntil = async (ready: () => boolean) => {
+			while (!ready() && round === pictureRound) {
+				await new Promise((done) => setTimeout(done, 100));
+			}
+			return round === pictureRound;
+		};
 		// The page being looked at comes first.
-		while (!isDrawn(pageNumber) && !signal.aborted) {
-			await new Promise((done) => setTimeout(done, 100));
-		}
-		// As sharp as the pages on screen, so nothing blurs as a page lifts.
-		const shownWidth = (viewer?.getPageView(1)?.width ?? 600) * window.devicePixelRatio;
-		const pictureWidth = Math.min(1400, Math.round(shownWidth));
-		for (let number = 1; number <= pageCount; number++) {
-			if (signal.aborted || !pdfDocument) return;
-			while (paperMoving) await new Promise((done) => setTimeout(done, 100));
-			const page = await pdfDocument.getPage(number);
-			const viewport = page.getViewport({
-				scale: pictureWidth / page.getViewport({ scale: 1 }).width
-			});
+		if (!(await waitUntil(() => isDrawn(pageNumber)))) return;
+		// Then those nearest it, which are turned to first.
+		const nearest = Array.from({ length: pageCount }, (_, i) => i + 1).sort(
+			(a, b) => Math.abs(a - pageNumber) - Math.abs(b - pageNumber)
+		);
+		for (const number of nearest) {
+			// Only a book that fits the window has its pages turned.
+			if (!(await waitUntil(() => !paperMoving && fitted))) return;
+			const page = await pdfDocument!.getPage(number);
+			if (round !== pictureRound) return;
+			// pdf.js cuts a page to whole pixels, then draws it to fill them.
+			const shown = number === 1 ? coverPage : ordinaryPage;
 			const canvas = document.createElement('canvas');
-			canvas.width = Math.round(viewport.width);
-			canvas.height = Math.round(viewport.height);
-			await page.render({ canvas, viewport }).promise;
+			canvas.width = Math.round(shown.width * window.devicePixelRatio);
+			canvas.height = Math.round(shown.height * window.devicePixelRatio);
+			if (pictures[number]?.width === canvas.width && pictures[number].height === canvas.height)
+				continue;
+			await page.render({
+				canvas,
+				viewport: viewer!.getPageView(number - 1).viewport,
+				transform: [canvas.width / shown.width, 0, 0, canvas.height / shown.height, 0, 0]
+			}).promise;
+			if (!(await waitUntil(() => !paperMoving))) return;
 			pictures[number] = canvas;
+			pageTurner.getReady(number);
 		}
 	}
 	function isDrawn(page: number) {
