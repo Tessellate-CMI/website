@@ -8,6 +8,8 @@ export type MainEvent = {
 	slug: string;
 	title: string;
 	description: string;
+	/** The event's own page, outside the world, linked under its description. */
+	link?: { href: string; label: string };
 };
 
 export const mainEvents: MainEvent[] = [
@@ -29,7 +31,8 @@ export const mainEvents: MainEvent[] = [
 	{
 		slug: 'board-games',
 		title: 'CMIBGC: Board Game Con',
-		description: 'Board games all day'
+		description: 'Board games all day',
+		link: { href: '/bgcon', label: 'See the rulebook' }
 	},
 	{
 		slug: 'fermithon',

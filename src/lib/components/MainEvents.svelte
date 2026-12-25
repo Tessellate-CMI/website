@@ -1,7 +1,9 @@
 <script lang="ts">
 	// A list of main events (mainEvents.ts), one to a row: each by its name,
 	// with a few words about it. Each row carries its slug as its id, which is
-	// where the schedule's links lead.
+	// where the schedule's links lead. One with a page of its own links to it.
+	import { resolve } from '$app/paths';
+	import type { Path } from '$app/types';
 	import type { MainEvent } from '#lib/content/mainEvents.ts';
 
 	let { list }: { list: MainEvent[] } = $props();
@@ -13,7 +15,17 @@
 			<span class="h3">{event.title}</span>
 			{#if event.description.trim()}
 				<span class="dash muted" aria-hidden="true">—</span>
-				<span class="label muted">{event.description}</span>
+				<span class="about">
+					<span class="label muted">{event.description}</span>
+					{#if event.link}
+						<!-- Loaded afresh, as its page is outside the world. -->
+						<a
+							class="label ul"
+							href={resolve(event.link.href.slice(1) as Path)}
+							data-sveltekit-reload>{event.link.label} →</a
+						>
+					{/if}
+				</span>
 			{/if}
 		</li>
 	{/each}
@@ -40,9 +52,15 @@
 		font-size: 1.15rem;
 	}
 
-	.main-events li > .label {
+	.main-events .about {
+		display: flex;
 		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
 		min-width: 0;
+	}
+
+	.main-events .about .label {
 		white-space: normal;
 	}
 
