@@ -840,7 +840,7 @@
 	     and the last page. -->
 	{#if !loading && !failed}
 		<p class="credit" class:cards-below={leftPage > 1 && lastPageInView < pageCount}>
-			Rulebook design by Chiraayu Sneha Nanda
+			Registrations are now live!!!
 		</p>
 	{/if}
 
