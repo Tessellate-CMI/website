@@ -41,9 +41,9 @@ export const eventPages = {
 		rightWall: 'QUIZ',
 		phoneWall: 'QUIZ',
 		body: [
-			'The Tessellate Open Quiz returns, with Anurag Pathak of Mindforge Knowledge Solutions as quizmaster. The questions are curated by Anurag and Naman Jain, founder of Mindforge and a question setter for Kaun Banega Crorepati.',
-			'Expect everything from history and science to sport and popular culture, with clever connections, unexpected discoveries and plenty of “I should’ve got that!” moments.',
-			'Team up with fellow quizzers or go lone wolf, and join us for an evening of good old-fashioned quizzing.'
+			'The Tessellate Open Quiz returns with Anurag Pathak of Mindforge Knowledge Solutions as our quizmaster! The questions are jointly curated by Anurag and Naman Jain, founder of Mindforge and a question setter for Kaun Banega Crorepati.',
+			'Expect questions spanning science and technology, music, entertainment, literature and arts (MELA), sports, current affairs, brands and business, and geography. In keeping with the occasion, the quiz will also feature a special India-centric round to mark Republic Day.',
+			'Team up with fellow quizzers or go lone wolf for an evening of clever connections, unexpected discoveries, and plenty of “I should’ve got that!” moments.'
 		],
 		registerUrl: ''
 	},
