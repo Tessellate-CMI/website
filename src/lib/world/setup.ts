@@ -61,7 +61,7 @@ export async function buildWorld(
 
 	const heads = $$('[data-head]');
 	const labels = navLinks.map((l) => l.label);
-	const callouts = navLinks.map((l) => ('callout' in l ? l.callout : undefined));
+	const callouts = navLinks.map((l) => (l as { callout?: string }).callout);
 	const onlyRightWall = isPhone() && !!spec.phoneTitle;
 	const world = createPageWorld(canvas, {
 		title: onlyRightWall ? spec.phoneTitle! : spec.title,

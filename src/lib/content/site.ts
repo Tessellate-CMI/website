@@ -15,11 +15,11 @@ export const site = {
 // `outside`: a page outside the world, with its own look and no menu (STEMS);
 // it is reached by loading it afresh, not by a page change in the world.
 // `callout`: a word the page's row in the menu keeps turning over to. Letters
-// only; take it out when registration closes.
+// only. (None has one now.)
 export const navLinks = [
 	{ href: '/', label: 'Home' },
 	{ href: '/about', label: 'About' },
-	{ href: '/events', label: 'Events', callout: 'Register' },
+	{ href: '/events', label: 'Events' },
 	{ href: '/stems', label: 'STEMS', outside: true },
 	{ href: '/gallery', label: 'Gallery' },
 	{ href: '/merch', label: 'Merch' },
