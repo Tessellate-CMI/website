@@ -49,8 +49,8 @@
 
 	// The room kept clear round the book, in CSS pixels. At the sides of a
 	// wide window it is for the turning arrows and the tucked cards; below,
-	// for the bookmark, or on a phone the cards.
-	const wideRoom = { top: 14, bottom: 44, side: 130 };
+	// for the bookmark and the news of the passes, or on a phone the cards.
+	const wideRoom = { top: 14, bottom: 112, side: 130 };
 	const phoneRoom = { top: 12, bottom: 72, side: 14 };
 	let room = wideRoom;
 	// How far the leather cover shows round the pages, in pixels.
@@ -874,11 +874,16 @@
 		</button>
 	{/if}
 
-	<!-- On a phone there is room for it only where no card lies: under the cover
-	     and the last page. -->
-	{#if !loading && !failed}
-		<p class="credit" class:cards-below={leftPage > 1 && lastPageInView < pageCount}>
-			Registrations are now live!!!
+	<!-- Under the book, while the whole of it is in view. On a phone there is
+	     room for it only where no card lies: under the cover and the last page. -->
+	{#if !loading && !failed && fitted}
+		<p class="passes" class:cards-below={leftPage > 1 && lastPageInView < pageCount}>
+			{#if lastPageInView < pageCount}
+				Passes are now live!
+				<strong>Go to the last page to book your passes</strong>
+			{:else}
+				<strong>Passes are now live!</strong>
+			{/if}
 		</p>
 	{/if}
 
@@ -1296,14 +1301,22 @@
 		}
 	}
 
-	.credit {
+	.passes {
 		position: absolute;
-		bottom: 0.9rem;
-		left: 1.25rem;
+		right: 0;
+		bottom: 0.8rem;
+		left: 0;
 		margin: 0;
-		color: rgb(246 232 200 / 0.6);
-		font-size: 0.85rem;
+		font-size: 1.2rem;
+		line-height: 1.25;
+		text-align: center;
 		pointer-events: none;
+	}
+	.passes strong {
+		display: block;
+		color: var(--gold);
+		font-size: 2rem;
+		line-height: 1.1;
 	}
 
 	/* --- Opening and failure. --- */
@@ -1402,13 +1415,15 @@
 		.section-names {
 			font-size: 1.05rem;
 		}
-		.credit {
-			right: 0;
-			bottom: 5rem;
-			left: 0;
-			text-align: center;
+		.passes {
+			bottom: 4.2rem;
+			font-size: 1rem;
 		}
-		.credit.cards-below {
+		/* As big as fits on one line. */
+		.passes strong {
+			font-size: min(4.9vw, 1.9rem);
+		}
+		.passes.cards-below {
 			display: none;
 		}
 		.tools .zoom,
