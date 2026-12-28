@@ -96,8 +96,19 @@ One line per slot. Times are IST, 24-hour `'HH:MM'`:
 ```
 
 `event` is the slug from `events.ts`. Use `part` to tell sessions of one event apart
-(Prelims and Finals), or `title` to give a slot its own name (the two concerts). The
+(Board round and Finals), or `title` to give a slot its own name (the two concerts). The
 order of lines does not matter.
+
+## Events with their own page (`eventPages.ts`)
+
+The Integration Bee, the quiz and the chess tournament each have a simple page
+(`/integration-bee`, `/quiz`, `/chess`): a 3D name and one white board. Their words are
+in `src/lib/content/eventPages.ts`; the times come from `schedule.ts`. When registration
+opens, paste the form's address into the event's `registerUrl`: a Register button takes
+the place of "Registrations will open soon."
+
+The "Learn more" links to them are the `link` of each event in `events.ts` (Events page)
+and `mainEvents.ts` (home page).
 
 ## The menu (`site.ts`, `navLinks`)
 

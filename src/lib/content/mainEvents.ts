@@ -8,8 +8,8 @@ export type MainEvent = {
 	slug: string;
 	title: string;
 	description: string;
-	/** The event's own page, outside the world, linked under its description. */
-	link?: { href: string; label: string };
+	/** The event's own page, linked under its description. `outside`: it is outside the world. */
+	link?: { href: string; label: string; outside?: boolean };
 };
 
 export const mainEvents: MainEvent[] = [
@@ -21,18 +21,20 @@ export const mainEvents: MainEvent[] = [
 	{
 		slug: 'integration-bee',
 		title: 'CMI Integration Bee',
-		description: 'Race through fiendish integrals'
+		description: 'Race through fiendish integrals',
+		link: { href: '/integration-bee', label: 'Learn more' }
 	},
 	{
 		slug: 'chess',
 		title: 'CMI Chess Tournament',
-		description: 'Over-the-board battles'
+		description: 'Over-the-board battles',
+		link: { href: '/chess', label: 'Learn more' }
 	},
 	{
 		slug: 'board-games',
 		title: 'CMIBGC: Board Game Con',
 		description: 'Board games all day',
-		link: { href: '/bgcon', label: 'See the rulebook' }
+		link: { href: '/bgcon', label: 'Read the rules', outside: true }
 	},
 	{
 		slug: 'fermithon',
@@ -52,7 +54,8 @@ export const mainEvents: MainEvent[] = [
 	{
 		slug: 'quiz',
 		title: 'The CMI Quiz',
-		description: 'Trivia from seasoned quiz-heads'
+		description: 'Trivia from seasoned quiz-heads',
+		link: { href: '/quiz', label: 'Learn more' }
 	},
 	{
 		slug: 'concerts',

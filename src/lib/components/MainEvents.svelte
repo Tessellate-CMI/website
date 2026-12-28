@@ -18,11 +18,11 @@
 				<span class="about">
 					<span class="label muted">{event.description}</span>
 					{#if event.link}
-						<!-- Loaded afresh, as its page is outside the world. -->
+						<!-- A page outside the world is loaded afresh. -->
 						<a
 							class="label ul"
 							href={resolve(event.link.href.slice(1) as Path)}
-							data-sveltekit-reload>{event.link.label} →</a
+							data-sveltekit-reload={event.link.outside ? '' : 'off'}>{event.link.label} →</a
 						>
 					{/if}
 				</span>

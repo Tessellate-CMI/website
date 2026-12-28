@@ -182,7 +182,7 @@ export function createPageWorld(
 		// The opening's lettering: what a narrow window slides to keep in view.
 		const lettering = options.hero
 			? [...room.wallWords, ...room.wordYear.values(), ...stand.showcase]
-			: [room.titleWord];
+			: room.wallWords;
 		const across = fitOpening(
 			view,
 			fullWidth,
@@ -371,6 +371,19 @@ export function createPageWorld(
 			});
 			stand.group.updateWorldMatrix(true, true);
 			return anchors;
+		},
+		nameBox() {
+			// Measured where it stands at rest, not sunk for the menu tower.
+			return menu.atRest(() => {
+				const box = new THREE.Box3();
+				const boxes = room.wallWords.map((word) => view.pageBox(box.setFromObject(word)));
+				return {
+					x0: Math.min(...boxes.map((b) => b.x0)),
+					y0: Math.min(...boxes.map((b) => b.y0)),
+					x1: Math.max(...boxes.map((b) => b.x1)),
+					y1: Math.max(...boxes.map((b) => b.y1))
+				};
+			});
 		},
 		headingSize: headings.size,
 		fitHeading: headings.fitTo,

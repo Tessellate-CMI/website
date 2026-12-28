@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import type { Path } from '$app/types';
 	import { events, type FestEvent } from '#lib/content/events.ts';
-	import { dayLabel, slotsOf, timeRange } from '#lib/content/schedule.ts';
+	import { slotLabel, slotsOf } from '#lib/content/schedule.ts';
 
 	let { category }: { category: FestEvent['category'] } = $props();
 
@@ -14,10 +14,7 @@
 			.filter((e) => e.category === category)
 			.map((e) => ({
 				...e,
-				when: slotsOf(e.slug).map(
-					(s) =>
-						`${s.part ?? s.title ?? ''}${s.part || s.title ? ': ' : ''}${dayLabel(s.date)}, ${timeRange(s.from, s.to)}`
-				)
+				when: slotsOf(e.slug).map(slotLabel)
 			}))
 	);
 </script>
@@ -40,12 +37,12 @@
 					>{/if}</span
 			>
 			{#if event.link}
-				<!-- Loaded afresh, as its page is outside the world. -->
+				<!-- A page outside the world is loaded afresh. -->
 				<span
 					><a
 						class="label ul"
 						href={resolve(event.link.href.slice(1) as Path)}
-						data-sveltekit-reload>{event.link.label} →</a
+						data-sveltekit-reload={event.link.outside ? '' : 'off'}>{event.link.label} →</a
 					></span
 				>
 			{/if}

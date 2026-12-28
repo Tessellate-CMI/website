@@ -22,6 +22,8 @@ export type WorldSpec = {
 	title: string;
 	/** Against the left wall, ending at the corner, as TESSE does on the home page. */
 	number?: string;
+	/** On phones, the name on the right-hand wall instead of `number` and `title`. */
+	phoneTitle?: string;
 	/** The home page: the logo on its stand, the 2027, the clock and the day blocks. */
 	hero?: boolean;
 	/** Each [data-station] spot's exhibit, in page order. */
@@ -60,17 +62,19 @@ export async function buildWorld(
 	const heads = $$('[data-head]');
 	const labels = navLinks.map((l) => l.label);
 	const callouts = navLinks.map((l) => ('callout' in l ? l.callout : undefined));
+	const onlyRightWall = isPhone() && !!spec.phoneTitle;
 	const world = createPageWorld(canvas, {
-		title: spec.title,
-		number: spec.number,
+		title: onlyRightWall ? spec.phoneTitle! : spec.title,
+		number: onlyRightWall ? undefined : spec.number,
 		hero: spec.hero,
 		stations: spec.stations,
 		countdownTo: spec.countdownTo,
 		viewWidth: 140,
 		minPxPerUnit: MIN_PX_PER_UNIT,
-		// Its board reaches 18 px past the text (as `box` below).
+		// Its board reaches 18 px past the text (as `box` below). (An event's
+		// page puts its board under the name instead, wherever that stands.)
 		openingLine: () => {
-			const lead = document.querySelector('.opening:not(.home) .lead');
+			const lead = document.querySelector('.opening:not(.home, .event-page) .lead');
 			if (!lead) return null;
 			const r = lead.getBoundingClientRect();
 			return {

@@ -9,8 +9,8 @@ export type FestEvent = {
 	isNew?: boolean;
 	// Its times are in schedule.ts (each slot names its event's slug).
 	registerUrl?: string;
-	/** A page of its own, outside the world like STEMS. */
-	link?: { href: `/${string}`; label: string };
+	/** A page of its own. `outside`: it is outside the world, like STEMS. */
+	link?: { href: `/${string}`; label: string; outside?: boolean };
 };
 
 // From the 2027 pitch deck. The home page shows nothing from here yet.
@@ -19,7 +19,8 @@ export const events: FestEvent[] = [
 		slug: 'integration-bee',
 		title: 'CMI Integration Bee',
 		category: 'Signature',
-		description: 'Our signature contest, and one of the hardest integration bees in the world.'
+		description: 'Our signature contest, and one of the hardest integration bees in the world.',
+		link: { href: '/integration-bee', label: 'Learn more' }
 	},
 	{
 		slug: 'stems',
@@ -33,7 +34,8 @@ export const events: FestEvent[] = [
 		title: 'CMI Chess Tournament',
 		category: 'Signature',
 		description:
-			'As it says, a chess tournament held at CMI. CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.'
+			'As it says, a chess tournament held at CMI. CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.',
+		link: { href: '/chess', label: 'Learn more' }
 	},
 	{
 		slug: 'fermithon',
@@ -52,7 +54,8 @@ export const events: FestEvent[] = [
 		title: 'The CMI Quiz',
 		category: 'Contests',
 		description:
-			'CMI has a monthly tradition of quiz nights, set by some of our seasoned quiz-heads. Past editions have also brought in well-known quizzers from around India.'
+			'CMI has a monthly tradition of quiz nights, set by some of our seasoned quiz-heads. Past editions have also brought in well-known quizzers from around India.',
+		link: { href: '/quiz', label: 'Learn more' }
 	},
 	{
 		slug: 'antithesis',
@@ -74,7 +77,7 @@ export const events: FestEvent[] = [
 		category: 'Gaming',
 		isNew: true,
 		description: 'A convention for heavyweight board gaming, with tournaments across institutions.',
-		link: { href: '/bgcon', label: 'Click for more information!' }
+		link: { href: '/bgcon', label: 'Click for more information!', outside: true }
 	},
 	{
 		slug: 'poker',

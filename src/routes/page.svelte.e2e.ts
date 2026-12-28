@@ -6,7 +6,10 @@ const pages = [
 	['/events', 'Events'],
 	['/gallery', 'Gallery'],
 	['/merch', 'Merch'],
-	['/visit', 'Visit']
+	['/visit', 'Visit'],
+	['/integration-bee', 'CMI Integration Bee'],
+	['/quiz', 'Tessellate Open Quiz'],
+	['/chess', 'Inter-College Team Chess960 Tournament']
 ] as const;
 
 for (const [path, name] of pages) {

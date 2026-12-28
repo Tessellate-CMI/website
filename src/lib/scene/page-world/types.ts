@@ -163,6 +163,8 @@ export type PageWorldHandle = {
 	fitHeading(n: number, room: number): void;
 	/** Home: where the clock and the day blocks are drawn, in page pixels at scroll 0. */
 	anchors(): { clock: Box; blocks: Box } | null;
+	/** Where the page's name on the walls is drawn, in page pixels at scroll 0. */
+	nameBox(): Box;
 	/** The menu tower, raised out of the floor by the trigger. */
 	menu: GridMenu;
 	destroy(): void;
