@@ -51,6 +51,13 @@ test('the timetable leads to the events’ own pages', async ({ page }) => {
 	const entry = (name: string) => page.locator('.schedule').getByRole('link', { name }).first();
 	await expect(entry('CMI Chess Tournament')).toHaveAttribute('href', /\/chess$/);
 	await expect(entry('Board Game Convention')).toHaveAttribute('href', /\/bgcon$/);
+	// Under each, the same buttons as in the lists.
+	const button = (name: string) =>
+		page.locator('.schedule li li', { hasText: name }).locator('.btn');
+	await expect(button('CMI Chess Tournament')).toHaveText('Register');
+	await expect(button('CMI Chess Tournament')).toHaveAttribute('href', /\/chess$/);
+	await expect(button('CMI Poker Tournament')).toHaveText('Learn more');
+	await expect(button('Fermithon')).toHaveCount(0);
 	// With no page of its own: to the event in the list below.
 	await expect(entry('Fermithon')).toHaveAttribute('href', '#fermithon');
 });
@@ -59,19 +66,19 @@ for (const [path, list] of [
 	['/', '.main-events'],
 	['/events', '.event-list']
 ])
-	test(`${path} has Register and Learn more beside its events`, async ({ page }) => {
+	test(`${path} leads to the events’ own pages`, async ({ page }) => {
 		await page.goto(path);
-		const chess = page.locator(`${list} #chess`);
-		await expect(chess.getByRole('link', { name: 'Register' })).toHaveAttribute('href', /rzp/);
-		await expect(chess.getByRole('link', { name: 'Learn more' })).toHaveAttribute(
-			'href',
-			/\/chess$/
-		);
-		const stems = page.locator(`${list} #stems`);
-		await expect(stems.getByRole('link', { name: 'Learn more' })).toHaveAttribute(
-			'href',
-			/\/stems$/
-		);
+		const link = (slug: string, name: string) =>
+			page.locator(`${list} #${slug}`).getByRole('link', { name });
+		await expect(link('chess', 'Register')).toHaveAttribute('href', /\/chess$/);
+		await expect(link('board-games', 'Register')).toHaveAttribute('href', /\/bgcon$/);
+		// No Register before registration opens, but the name still leads there.
+		await expect(link('stems', 'Register')).toHaveCount(0);
+		await expect(link('poker', 'Register')).toHaveCount(0);
+		// STEMS and Poker have "Learn more" in its place.
+		await expect(link('poker', 'Learn more')).toHaveAttribute('href', /\/poker$/);
+		await expect(link('stems', 'Learn more')).toHaveAttribute('href', /\/stems$/);
+		await expect(page.locator(list).getByText('Learn more')).toHaveCount(2);
 	});
 
 test('the menu trigger opens the pages, and Escape closes it', async ({ page }) => {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A list of main events (mainEvents.ts), one to a row: each by its name,
-	// with a link to its own page and, once it has one, its Register button.
+	// A list of main events (mainEvents.ts), one to a row: each by its name
+	// and, once registration is open, a Register button. Both lead to its page.
 	import EventPageLink from '#lib/components/EventPageLink.svelte';
 	import RegisterButton from '#lib/components/RegisterButton.svelte';
 	import { eventBySlug } from '#lib/content/events.ts';
@@ -14,18 +14,16 @@
 <ul class="main-events">
 	{#each rows as event (event.slug)}
 		<li id={event.slug}>
-			<div class="name">
-				<span class="h3">{event.title}</span>
+			<span class="h3 event-name">
 				{#if event.about?.page}
-					<EventPageLink
-						class="label ul"
-						page={event.about.page}
-						outside={event.about.outside}
-						label="Learn more about {event.title}">Learn more →</EventPageLink
+					<EventPageLink class="to-page" page={event.about.page} outside={event.about.outside}
+						>{event.title}</EventPageLink
 					>
+				{:else}
+					{event.title}
 				{/if}
-			</div>
-			<RegisterButton slug={event.slug} title={event.title} />
+			</span>
+			{#if event.about}<RegisterButton event={event.about} />{/if}
 		</li>
 	{/each}
 </ul>
@@ -38,7 +36,7 @@
 		line-height: 1.45;
 	}
 
-	/* The name and its link on the left, Register on the right. */
+	/* The name on the left, Register on the right. */
 	.main-events li {
 		display: flex;
 		align-items: center;
@@ -52,15 +50,9 @@
 		border-bottom: var(--line) solid var(--ink);
 	}
 
-	.main-events .name {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.35rem;
-		min-width: 0;
-	}
-
 	.main-events .h3 {
 		font-size: 1.15rem;
+		/* Room for the underline between two lines of a name. */
+		line-height: 1.2;
 	}
 </style>

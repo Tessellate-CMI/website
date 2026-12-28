@@ -1,20 +1,26 @@
 <script lang="ts">
-	// The small Register button beside an event in a list. Nothing until the
-	// event has a registration form (registerUrl in eventPages.ts).
-	import { registerUrlOf } from '#lib/content/eventPages.ts';
+	// The small Register button beside an event in a list. It leads to the
+	// event's own page, which has the form. Until registration is open there is
+	// nothing, or "Learn more" (`learnMore` in events.ts).
+	import EventPageLink from '#lib/components/EventPageLink.svelte';
+	import { registrationOpen } from '#lib/content/eventPages.ts';
+	import type { FestEvent } from '#lib/content/events.ts';
 
-	let { slug, title }: { slug: string; title: string } = $props();
-
-	const url = $derived(registerUrlOf(slug));
+	let { event }: { event: FestEvent } = $props();
 </script>
 
-{#if url}
-	<!-- eslint-disable svelte/no-navigation-without-resolve -- outside the site -->
-	<a
+{#if event.page && registrationOpen(event)}
+	<EventPageLink
 		class="btn pink small"
-		href={url}
-		target="_blank"
-		rel="noopener"
-		aria-label="Register for {title}">Register</a
+		page={event.page}
+		outside={event.outside}
+		label="Register for {event.title}">Register</EventPageLink
+	>
+{:else if event.page && event.learnMore}
+	<EventPageLink
+		class="btn small"
+		page={event.page}
+		outside={event.outside}
+		label="Learn more about {event.title}">Learn more</EventPageLink
 	>
 {/if}

@@ -80,7 +80,7 @@ One object per event:
 	description: 'Our signature contest, …',   // optional
 	items: ['FIFA', 'Tekken'],      // optional: small labels under the description
 	isNew: true,                    // optional: marks it as new this year
-	page: '/integration-bee'        // optional: its own page ("Learn more", and the timetable)
+	page: '/integration-bee'        // optional: its own page
 }
 ```
 
@@ -108,7 +108,7 @@ name and one white board. Their words are in `src/lib/content/eventPages.ts`; th
 
 **To open registration,** paste the form's address into the event's `registerUrl`. A
 Register button takes the place of "Registrations will open soon.", and one appears beside
-the event on the home and Events pages.
+the event on the home and Events pages, leading to its page.
 
 **To add fees, prizes and the like,** give the event `facts`, one row each:
 
@@ -129,8 +129,8 @@ The board grows to fit whatever is on it; there is nothing to resize.
    `phoneWall` are the 3D name: capitals A–Z and digits only.
 2. **Address.** Copy the folder `src/routes/(site)/poker`. The new folder's name is the
    page's address. In its `+page.svelte`, change `eventPages.poker` to your block's name.
-3. **Links.** Add `page: '/your-page'` to the event in `events.ts`. Its "Learn more" on
-   the home and Events pages and its entry in the timetable then lead there. Do this after
+3. **Links.** Add `page: '/your-page'` to the event in `events.ts`. Its name on the
+   home and Events pages and its entry in the timetable then lead there. Do this after
    step 2: the build fails on a link to a page that does not exist.
 4. **Test.** Add the address and the title to the list at the top of
    `src/routes/page.svelte.e2e.ts`.

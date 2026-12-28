@@ -1,8 +1,10 @@
 <script lang="ts">
 	// The fest's timetable (schedule.ts): a column for each day, its events in
 	// order, each with its time, by the event's own name, and leading to the
-	// event's own page, or to the event in the lists below if it has none. A day with nothing timed yet says so.
+	// event's own page, or to the event in the lists below if it has none. Under
+	// it is its Register button. A day with nothing timed yet says so.
 	import EventPageLink from '#lib/components/EventPageLink.svelte';
+	import RegisterButton from '#lib/components/RegisterButton.svelte';
 	import { eventBySlug } from '#lib/content/events.ts';
 	import { dayLabel, days, slotName, timeRange } from '#lib/content/schedule.ts';
 
@@ -27,6 +29,7 @@
 								<a class="name ul" href="#{slot.event}">{slotName(slot)}</a>
 							{/if}
 							{#if slot.part}<span class="label muted">{slot.part}</span>{/if}
+							{#if event}<RegisterButton {event} />{/if}
 						</li>
 					{/each}
 				</ul>

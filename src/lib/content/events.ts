@@ -10,10 +10,14 @@ export type FestEvent = {
 	isNew?: boolean;
 	// Its times are in schedule.ts (each slot names its event's slug), and its
 	// registration form in eventPages.ts.
-	/** The event's own page: its "Learn more", and where the timetable's entry leads. */
+	/** The event's own page: where its name, its Register button and the timetable lead. */
 	page?: `/${string}`;
 	/** The page is outside the world (loaded afresh), like STEMS. */
 	outside?: boolean;
+	/** Registration is open on a page that is not in eventPages.ts (the rulebook's). */
+	registerOnPage?: boolean;
+	/** Has a "Learn more" button in the place of Register until registration opens. */
+	learnMore?: boolean;
 };
 
 // From the 2027 pitch deck. The home page's main events are picked in mainEvents.ts.
@@ -32,7 +36,8 @@ export const events: FestEvent[] = [
 		description:
 			'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.',
 		page: '/stems',
-		outside: true
+		outside: true,
+		learnMore: true
 	},
 	{
 		slug: 'chess',
@@ -84,7 +89,8 @@ export const events: FestEvent[] = [
 		isNew: true,
 		description: 'A convention for heavyweight board gaming, with tournaments across institutions.',
 		page: '/bgcon',
-		outside: true
+		outside: true,
+		registerOnPage: true
 	},
 	{
 		slug: 'poker',
@@ -93,7 +99,8 @@ export const events: FestEvent[] = [
 		isNew: true,
 		description:
 			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament!',
-		page: '/poker'
+		page: '/poker',
+		learnMore: true
 	},
 	{
 		slug: 'geoguessr',
@@ -101,7 +108,7 @@ export const events: FestEvent[] = [
 		category: 'Gaming',
 		isNew: true,
 		description:
-			'Guess where you are from a street view or a photograph. A long-standing CMI tradition, now a tournament.'
+			'Guess where you are from a street view or a photograph. A long-standing CMI tradition, now a tournament. Registrations are on the spot.'
 	},
 	{
 		slug: 'video-games',

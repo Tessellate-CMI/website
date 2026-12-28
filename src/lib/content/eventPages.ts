@@ -4,6 +4,8 @@
 // The days and times come from schedule.ts. Only what is not in the timetable
 // (the online prelims) is written here.
 
+import type { FestEvent } from './events';
+
 export type EventPage = {
 	/** The event's slug in schedule.ts and events.ts. */
 	slug: string;
@@ -131,7 +133,8 @@ export const eventPages = {
 	}
 } satisfies Record<string, EventPage>;
 
-/** An event's registration form, by its slug ('' or undefined: none yet). */
-export function registerUrlOf(slug: string) {
-	return Object.values(eventPages).find((e) => e.slug === slug)?.registerUrl;
+/** Whether an event's registration is open: its page then has a way to register. */
+export function registrationOpen(event: FestEvent) {
+	const own = Object.values(eventPages).find((e) => e.slug === event.slug);
+	return !!event.registerOnPage || !!own?.registerUrl;
 }

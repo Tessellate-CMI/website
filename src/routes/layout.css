@@ -187,6 +187,20 @@ button {
 	background: var(--ink);
 	color: var(--paper);
 }
+/* An event's name in a list. Its capitals sit high in their line: the room
+   above puts them in the middle, level with the tag and button beside them. */
+.event-name {
+	padding-top: 0.25em;
+}
+/* An event's name that leads to its page. */
+.to-page {
+	text-decoration: underline;
+	text-decoration-thickness: var(--line);
+	text-underline-offset: 0.18em;
+}
+.to-page:hover {
+	text-decoration-thickness: 3px;
+}
 /* Beside an event in a list. */
 .btn.small {
 	flex: none;
@@ -205,6 +219,8 @@ button {
 		1px 1px 0 var(--ink),
 		2px 2px 0 var(--ink),
 		3px 3px 0 var(--ink);
+	/* Its side counts as part of its height, so it is centred with it. */
+	margin-bottom: 3px;
 	font-size: 0.68rem;
 	letter-spacing: 0.04em;
 	line-height: 1;
@@ -403,27 +419,28 @@ main,
 }
 .event-list .h3 {
 	font-size: 1.15rem;
-	line-height: 1.1;
+	line-height: 1.2;
 }
 .event-list .label {
 	display: block;
 	margin-top: 0.3rem;
 }
-/* Its name and times, with Register on the right. */
+/* Its name, with Register on the right. */
 .event-list .top {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
+}
+/* Taller than a one-line name, but it does not push the times away. */
+.event-list .btn {
+	margin-block: -0.4rem;
 }
 .event-list .title {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.4rem 0.6rem;
-}
-.event-list .more {
-	align-self: flex-start;
 }
 /* When it is on, right under its name: each session on a line. */
 .event-list .when {
@@ -450,11 +467,17 @@ main,
 }
 .schedule {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-	gap: 1.6rem 1.4rem;
+	/* The fest's four days, across the whole board. */
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1.6rem clamp(1.4rem, 2.5vw, 3rem);
 	margin: 1.6rem 0 0;
 	padding: 0;
 	list-style: none;
+}
+@media (max-width: 960px) {
+	.schedule {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 .schedule > li {
 	padding-top: 0.7rem;
@@ -486,6 +509,10 @@ main,
 .schedule .name {
 	align-self: flex-start;
 	line-height: 1.25;
+}
+.schedule .btn {
+	align-self: flex-start;
+	margin: 0.35rem 0 0.25rem;
 }
 .schedule > li > .label {
 	margin: 0.6rem 0 0;
