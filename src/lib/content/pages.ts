@@ -29,7 +29,13 @@
 
 import type { FestEvent } from './events';
 
-export type Link = { label: string; href: string; button?: boolean };
+export type Link = {
+	label: string;
+	href: string;
+	button?: boolean;
+	/** A page outside the world (loaded afresh), like STEMS. */
+	outside?: boolean;
+};
 
 export type Section = {
 	id: string;
@@ -112,7 +118,7 @@ export const pages = {
 				body: [
 					'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.'
 				],
-				link: { label: 'STEMS 2027 →', href: '/events', button: true }
+				link: { label: 'STEMS 2027 →', href: '/stems', button: true, outside: true }
 			},
 			{
 				id: 'team',

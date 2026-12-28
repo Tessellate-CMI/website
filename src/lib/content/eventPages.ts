@@ -31,7 +31,7 @@ export const eventPages = {
 		phoneWall: 'INT BEE',
 		body: [
 			'The CMI Integration Bee is Tessellate’s flagship calculus competition, billed as one of the toughest integration bees in the country.',
-			'It starts with prelims held online. Those who qualify come to CMI for the Board round, and the best of them go on to the Finals the next day.'
+			'It starts with prelims held online. Those who qualify come to CMI for the semi-finals, and the best of them go on to the finals the next day.'
 		],
 		earlierDates: ['Online prelims: Fri 8 Jan'],
 		facts: [

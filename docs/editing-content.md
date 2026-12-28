@@ -97,7 +97,7 @@ One line per slot. Times are IST, 24-hour `'HH:MM'`:
 ```
 
 `event` is the slug from `events.ts`. Use `part` to tell sessions of one event apart
-(Board round and Finals), or `title` to give a slot its own name (the two concerts). The
+(Semi-finals and Finals), or `title` to give a slot its own name (the two concerts). The
 order of lines does not matter.
 
 ## Events with their own page (`eventPages.ts`)

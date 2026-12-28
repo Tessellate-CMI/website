@@ -21,5 +21,9 @@
 	<a class={cls} href={link.href} target="_blank" rel="noopener">{link.label}</a>
 {:else}
 	<!-- Page addresses in the content are the site's own ('/visit'), before any base path; resolve() takes them without the leading slash ('visit'). -->
-	<a class={cls} href={resolve(link.href.slice(1) as Path)}>{link.label}</a>
+	<a
+		class={cls}
+		href={resolve(link.href.slice(1) as Path)}
+		data-sveltekit-reload={link.outside ? '' : 'off'}>{link.label}</a
+	>
 {/if}

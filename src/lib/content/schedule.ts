@@ -3,7 +3,7 @@
 //
 // The timetable is from the organisers' calendar (December 2026). Each slot
 // is one of the events in events.ts (by its slug) and goes by that event's
-// name there; `part` tells its sessions apart (Board round and Finals, say), and
+// name there; `part` tells its sessions apart (Semi-finals and Finals, say), and
 // `title` stands in for the name where a slot needs its own (the two
 // concerts). The Events page shows each event's times by its name. To add a
 // slot, copy a line; the order here does not matter.
@@ -28,7 +28,7 @@ export type Slot = {
 export const schedule: Slot[] = [
 	{ date: '2027-01-23', from: '09:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-23', from: '10:00', to: '13:00', event: 'fermithon' },
-	{ date: '2027-01-23', from: '14:30', to: '17:30', event: 'integration-bee', part: 'Board round' },
+	{ date: '2027-01-23', from: '14:30', to: '17:30', event: 'integration-bee', part: 'Semi-finals' },
 	{
 		date: '2027-01-23',
 		from: '18:30',
