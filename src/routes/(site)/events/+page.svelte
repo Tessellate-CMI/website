@@ -42,7 +42,7 @@
 
 {#each page.categories as c, n (c.category)}
 	<Section
-		section={{ id: c.category, head: c.head, title: c.title, body: [c.intro] }}
+		section={{ id: c.category, head: c.head, title: c.title, body: c.intro ? [c.intro] : [] }}
 		station={!!STATIONS[c.category]}
 	>
 		<EventList category={c.category} />

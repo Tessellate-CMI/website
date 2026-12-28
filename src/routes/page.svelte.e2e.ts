@@ -9,7 +9,9 @@ const pages = [
 	['/visit', 'Visit'],
 	['/integration-bee', 'CMI Integration Bee'],
 	['/quiz', 'Tessellate Open Quiz'],
-	['/chess', 'Inter-College Team Chess960 Tournament']
+	['/chess', 'Inter-College Team Chess960 Tournament'],
+	['/poker', 'CMI Poker Tournament'],
+	['/cube-open', 'CMI Cube Open']
 ] as const;
 
 for (const [path, name] of pages) {
@@ -43,6 +45,34 @@ test('the events page lists every event by category', async ({ page }) => {
 		await expect(page.getByRole('heading', { level: 2, name: heading })).toBeAttached();
 	await expect(page.locator('.event-list li')).toHaveCount(19);
 });
+
+test('the timetable leads to the events’ own pages', async ({ page }) => {
+	await page.goto('/events');
+	const entry = (name: string) => page.locator('.schedule').getByRole('link', { name }).first();
+	await expect(entry('CMI Chess Tournament')).toHaveAttribute('href', /\/chess$/);
+	await expect(entry('Board Game Convention')).toHaveAttribute('href', /\/bgcon$/);
+	// With no page of its own: to the event in the list below.
+	await expect(entry('Fermithon')).toHaveAttribute('href', '#fermithon');
+});
+
+for (const [path, list] of [
+	['/', '.main-events'],
+	['/events', '.event-list']
+])
+	test(`${path} has Register and Learn more beside its events`, async ({ page }) => {
+		await page.goto(path);
+		const chess = page.locator(`${list} #chess`);
+		await expect(chess.getByRole('link', { name: 'Register' })).toHaveAttribute('href', /rzp/);
+		await expect(chess.getByRole('link', { name: 'Learn more' })).toHaveAttribute(
+			'href',
+			/\/chess$/
+		);
+		const stems = page.locator(`${list} #stems`);
+		await expect(stems.getByRole('link', { name: 'Learn more' })).toHaveAttribute(
+			'href',
+			/\/stems$/
+		);
+	});
 
 test('the menu trigger opens the pages, and Escape closes it', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 800 });

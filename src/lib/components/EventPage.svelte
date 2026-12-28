@@ -38,6 +38,16 @@
 				<p>{paragraph}</p>
 			{/each}
 		</div>
+		{#if event.facts}
+			<dl class="facts">
+				{#each event.facts as fact (fact.label)}
+					<div>
+						<dt class="label muted">{fact.label}</dt>
+						<dd>{fact.value}</dd>
+					</div>
+				{/each}
+			</dl>
+		{/if}
 		{#if event.registerUrl}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside the site -->
 			<a class="btn pink" href={event.registerUrl} target="_blank" rel="noopener">Register</a>
@@ -89,6 +99,32 @@
 		margin: 0.8rem 0 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	/* A row each: the label on the left, what it says on the right. */
+	.facts {
+		margin: 0 0 1.4rem;
+		border-bottom: var(--line) solid var(--ink);
+	}
+
+	.facts div {
+		display: grid;
+		grid-template-columns: 12rem 1fr;
+		gap: 0.2rem 1rem;
+		align-items: baseline;
+		padding-block: 0.6rem;
+		border-top: var(--line) solid var(--ink);
+	}
+
+	.facts dd {
+		margin: 0;
+	}
+
+	@media (max-width: 599px) {
+		/* The label above instead. */
+		.facts div {
+			grid-template-columns: 1fr;
+		}
 	}
 
 	.soon {

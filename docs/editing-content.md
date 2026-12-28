@@ -77,22 +77,23 @@ One object per event:
 	slug: 'integration-bee',        // a short id; the timetable refers to it
 	title: 'CMI Integration Bee',
 	category: 'Signature',          // Signature | Contests | Gaming | Sports | Stage
-	description: 'Our signature contest, …',
+	description: 'Our signature contest, …',   // optional
 	items: ['FIFA', 'Tekken'],      // optional: small labels under the description
-	isNew: true                     // optional: marks it as new this year
+	isNew: true,                    // optional: marks it as new this year
+	page: '/integration-bee'        // optional: its own page ("Learn more", and the timetable)
 }
 ```
 
 The Events page lists them by category, in this file's order. Each category's heading
-and intro are in `pages.ts` (`events.categories`). The home page's "big four" list shows
-the `Signature` events.
+and intro are in `pages.ts` (`events.categories`). The home page's list is in
+`mainEvents.ts`: names only, its links come from here.
 
 ## Timetable (`schedule.ts`)
 
 One line per slot. Times are IST, 24-hour `'HH:MM'`:
 
 ```ts
-{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'cube-open', part: 'Part 1' }
+{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'integration-bee', part: 'Finals' }
 ```
 
 `event` is the slug from `events.ts`. Use `part` to tell sessions of one event apart
@@ -101,14 +102,38 @@ order of lines does not matter.
 
 ## Events with their own page (`eventPages.ts`)
 
-The Integration Bee, the quiz and the chess tournament each have a simple page
-(`/integration-bee`, `/quiz`, `/chess`): a 3D name and one white board. Their words are
-in `src/lib/content/eventPages.ts`; the times come from `schedule.ts`. When registration
-opens, paste the form's address into the event's `registerUrl`: a Register button takes
-the place of "Registrations will open soon."
+The Integration Bee, the quiz, the Cube Open, and the chess and poker tournaments each
+have a simple page (`/integration-bee`, `/quiz`, `/cube-open`, `/chess`, `/poker`): a 3D
+name and one white board. Their words are in `src/lib/content/eventPages.ts`; the times come from `schedule.ts`.
 
-The "Learn more" links to them are the `link` of each event in `events.ts` (Events page)
-and `mainEvents.ts` (home page).
+**To open registration,** paste the form's address into the event's `registerUrl`. A
+Register button takes the place of "Registrations will open soon.", and one appears beside
+the event on the home and Events pages.
+
+**To add fees, prizes and the like,** give the event `facts`, one row each:
+
+```ts
+facts: [
+	{ label: 'Entry fee', value: '₹350' },
+	{ label: 'Prize fund', value: '₹20,000' }
+],
+```
+
+The board grows to fit whatever is on it; there is nothing to resize.
+
+**To add a page for another event:**
+
+1. **Words.** In `eventPages.ts`, copy the `poker` block, paste it under itself, and
+   change its name (`poker:`) and everything in it. `slug` must be the event's slug in
+   `events.ts` and `schedule.ts`: the dates are found by it. `leftWall`, `rightWall` and
+   `phoneWall` are the 3D name: capitals A–Z and digits only.
+2. **Address.** Copy the folder `src/routes/(site)/poker`. The new folder's name is the
+   page's address. In its `+page.svelte`, change `eventPages.poker` to your block's name.
+3. **Links.** Add `page: '/your-page'` to the event in `events.ts`. Its "Learn more" on
+   the home and Events pages and its entry in the timetable then lead there. Do this after
+   step 2: the build fails on a link to a page that does not exist.
+4. **Test.** Add the address and the title to the list at the top of
+   `src/routes/page.svelte.e2e.ts`.
 
 ## The menu (`site.ts`, `navLinks`)
 

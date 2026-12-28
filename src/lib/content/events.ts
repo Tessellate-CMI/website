@@ -2,32 +2,37 @@ export type FestEvent = {
 	slug: string;
 	title: string;
 	category: 'Signature' | 'Contests' | 'Gaming' | 'Sports' | 'Stage';
-	description: string;
+	/** Leave it out if there is nothing particular to say. */
+	description?: string;
 	/** Shown as small labels under the description, e.g. the games in a gaming event. */
 	items?: string[];
 	/** New in this edition. */
 	isNew?: boolean;
-	// Its times are in schedule.ts (each slot names its event's slug).
-	registerUrl?: string;
-	/** A page of its own. `outside`: it is outside the world, like STEMS. */
-	link?: { href: `/${string}`; label: string; outside?: boolean };
+	// Its times are in schedule.ts (each slot names its event's slug), and its
+	// registration form in eventPages.ts.
+	/** The event's own page: its "Learn more", and where the timetable's entry leads. */
+	page?: `/${string}`;
+	/** The page is outside the world (loaded afresh), like STEMS. */
+	outside?: boolean;
 };
 
-// From the 2027 pitch deck. The home page shows nothing from here yet.
+// From the 2027 pitch deck. The home page's main events are picked in mainEvents.ts.
 export const events: FestEvent[] = [
 	{
 		slug: 'integration-bee',
 		title: 'CMI Integration Bee',
 		category: 'Signature',
 		description: 'Our signature contest, and one of the hardest integration bees in the world.',
-		link: { href: '/integration-bee', label: 'Learn more' }
+		page: '/integration-bee'
 	},
 	{
 		slug: 'stems',
 		title: 'STEMS',
 		category: 'Signature',
 		description:
-			'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.'
+			'An India-wide, now offline contest in Mathematics, Computer Science, and Physics for high school and undergrad students. ~10 people from each subject are invited to a 5-day camp at CMI. Many alumni of the Camp have further participated in IMO, IOI, IPhO and IOAA.',
+		page: '/stems',
+		outside: true
 	},
 	{
 		slug: 'chess',
@@ -35,7 +40,7 @@ export const events: FestEvent[] = [
 		category: 'Signature',
 		description:
 			'As it says, a chess tournament held at CMI. CMI has hosted FIDE-rated tournaments that drew 150 to 180 players, and has several highly rated players of its own.',
-		link: { href: '/chess', label: 'Learn more' }
+		page: '/chess'
 	},
 	{
 		slug: 'fermithon',
@@ -47,7 +52,8 @@ export const events: FestEvent[] = [
 		slug: 'cube-open',
 		title: 'CMI Cube Open',
 		category: 'Contests',
-		description: 'A speedcubing competition at CMI, which has hosted WCA competitions in the past.'
+		description: 'A speedcubing competition at CMI, which has hosted WCA competitions in the past.',
+		page: '/cube-open'
 	},
 	{
 		slug: 'quiz',
@@ -55,7 +61,7 @@ export const events: FestEvent[] = [
 		category: 'Contests',
 		description:
 			'CMI has a monthly tradition of quiz nights, set by some of our seasoned quiz-heads. Past editions have also brought in well-known quizzers from around India.',
-		link: { href: '/quiz', label: 'Learn more' }
+		page: '/quiz'
 	},
 	{
 		slug: 'antithesis',
@@ -77,7 +83,8 @@ export const events: FestEvent[] = [
 		category: 'Gaming',
 		isNew: true,
 		description: 'A convention for heavyweight board gaming, with tournaments across institutions.',
-		link: { href: '/bgcon', label: 'Click for more information!', outside: true }
+		page: '/bgcon',
+		outside: true
 	},
 	{
 		slug: 'poker',
@@ -85,7 +92,8 @@ export const events: FestEvent[] = [
 		category: 'Gaming',
 		isNew: true,
 		description:
-			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament!'
+			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament!',
+		page: '/poker'
 	},
 	{
 		slug: 'geoguessr',
@@ -99,21 +107,18 @@ export const events: FestEvent[] = [
 		slug: 'video-games',
 		title: 'Video Gaming',
 		category: 'Gaming',
-		description: 'Tournaments across four games.',
 		items: ['FIFA', 'Tetris', 'Counter-Strike', 'Keep Talking and Nobody Explodes']
 	},
 	{
 		slug: 'cmi-vs-imsc',
 		title: 'CMI vs IMSc',
 		category: 'Sports',
-		description: 'The two institutes settle it on the field.',
 		items: ['Tug of war', 'Football', 'Volleyball']
 	},
 	{
 		slug: 'tournaments',
 		title: 'Sports Tournaments',
 		category: 'Sports',
-		description: 'Open tournaments through the fest.',
 		items: ['Football', 'Volleyball', 'Badminton']
 	},
 	{
@@ -149,3 +154,8 @@ export const events: FestEvent[] = [
 		description: 'The customary last event: a CMI special DJ night to wrap it all up.'
 	}
 ];
+
+/** An event, by its slug. */
+export function eventBySlug(slug: string) {
+	return events.find((e) => e.slug === slug);
+}

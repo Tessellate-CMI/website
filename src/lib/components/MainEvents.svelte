@@ -1,32 +1,31 @@
 <script lang="ts">
 	// A list of main events (mainEvents.ts), one to a row: each by its name,
-	// with a few words about it. Each row carries its slug as its id, which is
-	// where the schedule's links lead. One with a page of its own links to it.
-	import { resolve } from '$app/paths';
-	import type { Path } from '$app/types';
+	// with a link to its own page and, once it has one, its Register button.
+	import EventPageLink from '#lib/components/EventPageLink.svelte';
+	import RegisterButton from '#lib/components/RegisterButton.svelte';
+	import { eventBySlug } from '#lib/content/events.ts';
 	import type { MainEvent } from '#lib/content/mainEvents.ts';
 
 	let { list }: { list: MainEvent[] } = $props();
+
+	const rows = $derived(list.map((e) => ({ ...e, about: eventBySlug(e.slug) })));
 </script>
 
 <ul class="main-events">
-	{#each list as event (event.slug)}
+	{#each rows as event (event.slug)}
 		<li id={event.slug}>
-			<span class="h3">{event.title}</span>
-			{#if event.description.trim()}
-				<span class="dash muted" aria-hidden="true">—</span>
-				<span class="about">
-					<span class="label muted">{event.description}</span>
-					{#if event.link}
-						<!-- A page outside the world is loaded afresh. -->
-						<a
-							class="label ul"
-							href={resolve(event.link.href.slice(1) as Path)}
-							data-sveltekit-reload={event.link.outside ? '' : 'off'}>{event.link.label} →</a
-						>
-					{/if}
-				</span>
-			{/if}
+			<div class="name">
+				<span class="h3">{event.title}</span>
+				{#if event.about?.page}
+					<EventPageLink
+						class="label ul"
+						page={event.about.page}
+						outside={event.about.outside}
+						label="Learn more about {event.title}">Learn more →</EventPageLink
+					>
+				{/if}
+			</div>
+			<RegisterButton slug={event.slug} title={event.title} />
 		</li>
 	{/each}
 </ul>
@@ -39,43 +38,29 @@
 		line-height: 1.45;
 	}
 
+	/* The name and its link on the left, Register on the right. */
 	.main-events li {
 		display: flex;
-		align-items: baseline;
-		column-gap: 0.75rem;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
 		padding-block: 0.75rem;
 		border-top: var(--line) solid var(--ink);
-		border-bottom: 0;
-	}
-
-	.main-events .h3 {
-		font-size: 1.15rem;
-	}
-
-	.main-events .about {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		align-items: flex-start;
-		min-width: 0;
-	}
-
-	.main-events .about .label {
-		white-space: normal;
 	}
 
 	.main-events li:last-child {
 		border-bottom: var(--line) solid var(--ink);
 	}
 
-	/* A narrow screen has no room for both, so the description goes below. */
-	@media (max-width: 40rem) {
-		.main-events li {
-			flex-direction: column;
-		}
+	.main-events .name {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.35rem;
+		min-width: 0;
+	}
 
-		.main-events .dash {
-			display: none;
-		}
+	.main-events .h3 {
+		font-size: 1.15rem;
 	}
 </style>

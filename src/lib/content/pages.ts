@@ -47,7 +47,7 @@ export const pages = {
 		// Beside the clock in the scene.
 		clock: {
 			label: '23–26 January 2027 · Chennai Mathematical Institute',
-			lede: 'Four days of talks, contests, games, sport and music at CMI, put together by its students.'
+			lede: 'Four days of talks, contests, games, sport and music at CMI!'
 		},
 		sections: [
 			{
@@ -67,7 +67,7 @@ export const pages = {
 				head: 'WHAT’S ON',
 				title: 'What’s on',
 				body: [
-					'Nineteen events across four days, including talks on cutting-edge research, fun, timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, concerts and short films, with a DJ night!'
+					'Take part in nineteen events across four days, including talks on cutting-edge research, fun timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, concerts, short films and a DJ night!'
 				],
 				link: { label: 'All Events →', href: '/events', button: true }
 			},
@@ -90,9 +90,9 @@ export const pages = {
 			{
 				id: 'made-by-us',
 				head: 'MADE BY US',
-				title: 'A fest built by people who like hard problems',
+				title: 'A fest built by the students of CMI',
 				body: [
-					'Tessellate is CMI’s annual fest, and has been running for more than thirteen years (it used to be called Fiesta). Our community comes together for a four-day marathon of events, and past editions have drawn more than 600 people.'
+					'Tessellate is CMI’s annual fest, and has been running for more than thirteen years (previously known as Fiesta). Our community comes together for a four-day marathon of events, and past editions have drawn more than 600 people.'
 				]
 			},
 			{
@@ -162,7 +162,7 @@ export const pages = {
 						email: 'mandarpa.ug2024@cmi.ac.in'
 					},
 					{ name: 'Animikha Datta Dhar', role: 'GeoGuessr', email: 'animikha.ug2024@cmi.ac.in' },
-					{ name: 'Arjun Maneesh Agrawal', role: 'Quiz', email: 'arjuna.ug2024@cmi.ac.in' },
+					{ name: 'Arjun Maneesh Agarwal', role: 'Quiz', email: 'arjuna.ug2024@cmi.ac.in' },
 					{ name: 'John Tom Elavathingal', role: 'Quiz', email: 'john@cmi.ac.in' }
 				]
 			}
@@ -174,7 +174,7 @@ export const pages = {
 
 	events: {
 		number: '03',
-		lede: 'Nineteen events over 23–26 January (with some extra), from the Integration Bee to the DJ night.',
+		lede: 'Nineteen events over 23–26 January (and a few extras), from the Integration Bee to the DJ night.',
 		// Before the categories: the timetable from schedule.ts, a column a day.
 		// {dates} becomes the fest's dates.
 		schedule: {
@@ -194,19 +194,19 @@ export const pages = {
 				category: 'Contests',
 				head: 'CONTESTS',
 				title: 'Contests',
-				intro: 'Hard problems, against the clock and each other.'
+				intro:
+					'Hard, interesting problems and a lot of (fun-spirited) competition against the clock!'
 			},
 			{
 				category: 'Gaming',
 				head: 'GAMING',
 				title: 'Gaming',
-				intro: 'Board games, poker, GeoGuessr and four video games.'
+				intro: 'A lot of on-screen and on-the-table gaming.'
 			},
 			{
 				category: 'Sports',
 				head: 'SPORTS',
-				title: 'Sports',
-				intro: 'CMI against IMSc on the field, and open tournaments.'
+				title: 'Sports'
 			},
 			{
 				category: 'Stage',
@@ -215,7 +215,7 @@ export const pages = {
 				intro:
 					'Talks, concerts, short films, dance and music, and a CMI special DJ night to wrap it all up.'
 			}
-		] satisfies { category: Category; head: string; title: string; intro: string }[],
+		] satisfies { category: Category; head: string; title: string; intro?: string }[],
 		// Under the last category.
 		outro: 'And many smaller events besides.'
 	},

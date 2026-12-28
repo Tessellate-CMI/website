@@ -169,7 +169,8 @@ button {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.6em;
-	padding: 0.85em 1.15em 0.8em;
+	/* More above than below: the font's capitals sit high in their line. */
+	padding: 1.02em 1.15em 0.63em;
 	border: var(--line) solid var(--ink);
 	background: var(--paper);
 	font-size: 0.74rem;
@@ -186,18 +187,27 @@ button {
 	background: var(--ink);
 	color: var(--paper);
 }
-/* New this year: a small pink plate. */
-.tag {
-	display: inline-block;
-	margin-left: 0.4em;
-	padding: 0.15em 0.45em 0.1em;
-	border: var(--line) solid var(--ink);
-	background: var(--pink);
-	font-family: var(--sans);
-	font-size: 0.62rem;
+/* Beside an event in a list. */
+.btn.small {
+	flex: none;
+	padding: 0.81em 0.85em 0.44em;
+	font-size: 0.66rem;
 	letter-spacing: 0.14em;
-	vertical-align: 0.25em;
-	text-transform: uppercase;
+}
+/* New this year: a small block in the lettering of the names, standing out
+   to the lower right as the 3D words do. */
+.tag {
+	/* More above than below: the font's capitals sit high in their line. */
+	padding: 0.45em 0.5em 0.07em;
+	border: var(--line) solid var(--ink);
+	background: var(--aqua);
+	box-shadow:
+		1px 1px 0 var(--ink),
+		2px 2px 0 var(--ink),
+		3px 3px 0 var(--ink);
+	font-size: 0.68rem;
+	letter-spacing: 0.04em;
+	line-height: 1;
 	white-space: nowrap;
 }
 
@@ -399,12 +409,28 @@ main,
 	display: block;
 	margin-top: 0.3rem;
 }
+/* Its name and times, with Register on the right. */
+.event-list .top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+.event-list .title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.6rem;
+}
+.event-list .more {
+	align-self: flex-start;
+}
 /* When it is on, right under its name: each session on a line. */
 .event-list .when {
 	display: flex;
 	flex-direction: column;
 	gap: 0.15rem;
-	margin: 0.05rem 0 0.2rem;
+	margin: 0.45rem 0 0.2rem;
 }
 .event-list .when .label {
 	margin-top: 0;

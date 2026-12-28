@@ -1,66 +1,51 @@
-// What the Events page lists, in the order it lists it. To reorder, move a
-// block; to add or remove an event, add or delete one.
+// The main events on the home page, in the order it lists them. To reorder, move
+// a block; to add or remove an event, add or delete one.
 //
-// The descriptions are dummy text for now, four or five words each.
+// "Learn more" and Register come from the event's `page` (events.ts) and
+// `registerUrl` (eventPages.ts).
 
 export type MainEvent = {
-	/** The row's id: the same slug as in schedule.ts, so that its links land here. */
+	/** The event's slug in events.ts. */
 	slug: string;
 	title: string;
-	description: string;
-	/** The event's own page, linked under its description. `outside`: it is outside the world. */
-	link?: { href: string; label: string; outside?: boolean };
 };
 
 export const mainEvents: MainEvent[] = [
 	{
 		slug: 'stems',
-		title: 'STEMS',
-		description: 'An elite contest and a transformative camp'
+		title: 'STEMS'
 	},
 	{
 		slug: 'integration-bee',
-		title: 'CMI Integration Bee',
-		description: 'Race through fiendish integrals',
-		link: { href: '/integration-bee', label: 'Learn more' }
+		title: 'CMI Integration Bee'
 	},
 	{
 		slug: 'chess',
-		title: 'CMI Chess Tournament',
-		description: 'Over-the-board battles',
-		link: { href: '/chess', label: 'Learn more' }
+		title: 'CMI Chess Tournament'
 	},
 	{
 		slug: 'board-games',
-		title: 'CMIBGC: Board Game Con',
-		description: 'Board games all day',
-		link: { href: '/bgcon', label: 'Read the rules', outside: true }
+		title: 'CMIBGC: Board Game Con'
 	},
 	{
 		slug: 'fermithon',
-		title: 'Fermithon',
-		description: 'Estimate the seemingly impossible'
+		title: 'Fermithon'
 	},
 	{
 		slug: 'cube-open',
-		title: 'CMI Cube Open',
-		description: 'Speedcubing against the clock'
+		title: 'CMI Cube Open'
 	},
 	{
 		slug: 'poker',
-		title: 'CMI Poker Tournament',
-		description: 'Cards and bluffs'
+		title: 'CMI Poker Tournament'
 	},
 	{
 		slug: 'quiz',
-		title: 'The CMI Quiz',
-		description: 'Trivia from seasoned quiz-heads',
-		link: { href: '/quiz', label: 'Learn more' }
+		title: 'The CMI Quiz'
 	},
 	{
 		slug: 'concerts',
-		title: 'Concerts',
-		description: 'Live music, classical and commercial'
+		title: 'Concerts'
 	}
 ];
 

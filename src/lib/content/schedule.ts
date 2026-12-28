@@ -3,12 +3,12 @@
 //
 // The timetable is from the organisers' calendar (December 2026). Each slot
 // is one of the events in events.ts (by its slug) and goes by that event's
-// name there; `part` tells its sessions apart (Part 1 and Part 2, say), and
+// name there; `part` tells its sessions apart (Board round and Finals, say), and
 // `title` stands in for the name where a slot needs its own (the two
 // concerts). The Events page shows each event's times by its name. To add a
 // slot, copy a line; the order here does not matter.
 
-import { events } from './events';
+import { eventBySlug } from './events';
 
 /** The fest's first and last day. */
 export const fest = { from: '2027-01-23', to: '2027-01-26' };
@@ -37,23 +37,21 @@ export const schedule: Slot[] = [
 		title: 'Commercial Concert'
 	},
 
-	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'cube-open', part: 'Part 1' },
 	{ date: '2027-01-24', from: '09:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'integration-bee', part: 'Finals' },
-	{ date: '2027-01-24', from: '13:30', to: '16:30', event: 'cube-open', part: 'Part 2' },
 	{ date: '2027-01-24', from: '19:30', to: '21:30', event: 'geoguessr' },
 
 	{ date: '2027-01-25', from: '17:00', to: '22:00', event: 'poker' },
 
 	{ date: '2027-01-26', from: '06:00', to: '08:00', event: 'concerts', title: 'Classical Concert' },
-	{ date: '2027-01-26', from: '09:30', to: '12:30', event: 'chess', part: 'Part 1' },
-	{ date: '2027-01-26', from: '13:30', to: '18:00', event: 'chess', part: 'Part 2' },
-	{ date: '2027-01-26', from: '19:00', to: '21:00', event: 'quiz' }
+	{ date: '2027-01-26', from: '09:00', to: '17:00', event: 'chess' },
+	{ date: '2027-01-26', from: '09:30', to: '16:00', event: 'cube-open' },
+	{ date: '2027-01-26', from: '18:30', to: '21:00', event: 'quiz' }
 ];
 
 /** A slot's name: its own, or its event's (events.ts). */
 export function slotName(slot: Slot) {
-	return slot.title ?? events.find((e) => e.slug === slot.event)?.title ?? slot.event;
+	return slot.title ?? eventBySlug(slot.event)?.title ?? slot.event;
 }
 
 // --- Formatting -------------------------------------------------------------------
