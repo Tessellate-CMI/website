@@ -6,6 +6,8 @@ import type { Box, PageWorldHandle } from '#lib/scene/page-world.ts';
 
 /** The gap between the note and the clock, in pixels. */
 const GAP = 28;
+/** The least gap between the note's text and the ribbon (its board reaches 18 px past the text). */
+const RIBBON_GAP = 40;
 /** How much lower the note stands than it would, in day-block heights (they scale with the world). */
 const DROP = 0.6;
 
@@ -24,8 +26,16 @@ export function placeHomeNotes(world: PageWorldHandle, opening: HTMLElement) {
 
 	const clockNote = opening.querySelector<HTMLElement>('.clock-note')!;
 	const drop = DROP * (anchors.blocks.y1 - anchors.blocks.y0);
-	const end = placeBeside(clockNote, anchors.clock, left, right, drop);
-	opening.style.height = `${Math.max(end, anchors.clock.y1) + 80}px`;
+	let end = placeBeside(clockNote, anchors.clock, left, right, drop);
+	// Clear of the registrations ribbon, which runs across under the clock.
+	const x = clockNote.offsetLeft;
+	const by = world.ribbon(x - RIBBON_GAP, x + clockNote.offsetWidth + RIBBON_GAP);
+	if (by && end + RIBBON_GAP > by.top && clockNote.offsetTop - RIBBON_GAP < by.foot) {
+		clockNote.style.top = `${by.foot + RIBBON_GAP}px`;
+		end = by.foot + RIBBON_GAP + clockNote.offsetHeight;
+	}
+	const foot = world.ribbon(0, innerWidth)?.foot ?? 0;
+	opening.style.height = `${Math.max(end, anchors.clock.y1, foot) + 80}px`;
 }
 
 /**

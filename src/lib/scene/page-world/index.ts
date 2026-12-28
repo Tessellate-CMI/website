@@ -14,6 +14,7 @@
 //   home-stand.ts     the home page's logo on its stand, and the 2027
 //   home-clock.ts     the home page's countdown clock and day blocks
 //   stations.ts       each section's exhibit
+//   registration-ribbon.ts   the home page's ribbon under the clock
 //   headings.ts       section headings in 3D
 //   boards.ts         the boards the text stands on
 //   logo-motion.ts    the logo (and the sun) turning to face the pointer
@@ -35,6 +36,7 @@ import { createHomeStand } from './home-stand.ts';
 import { createKit } from './kit.ts';
 import { createLogoMotion, setSun } from './logo-motion.ts';
 import { createMenu } from './menu/menu.ts';
+import { createRegistrationRibbon } from './registration-ribbon.ts';
 import { createRoom } from './room.ts';
 import { createStations } from './stations.ts';
 import { GROW_SHOWS, createTerrain } from './terrain.ts';
@@ -109,6 +111,7 @@ export function createPageWorld(
 	const stand = createHomeStand(kit, world, options, terrain, room);
 	const stations = createStations(kit, world, options, view, terrain, wake);
 	const homeClock = createHomeClock(kit, options, stand, wake);
+	const ribbon = options.hero ? createRegistrationRibbon(kit, world, options, view, terrain) : null;
 	const headings = createHeadings(kit, world, options, view, terrain);
 	const boards = createBoards(kit, world, view, terrain);
 	kit.track(boards);
@@ -143,6 +146,8 @@ export function createPageWorld(
 	/** Lay the world out round the page: where everything stands, then the terrain round it. */
 	const layoutWorld = () => {
 		terrain.rules.reset();
+		// First, as the page's note is placed clear of it.
+		ribbon?.route();
 		const layout = getLayout?.() ?? { spots: [] };
 		text.keep = layout.keep ?? [];
 		boards.build(layout.boards ?? []);
@@ -159,6 +164,7 @@ export function createPageWorld(
 					Math.SQRT2
 			) + 12;
 		terrain.buildFloor(pageRows);
+		ribbon?.build();
 		menu.build();
 		laidOutHeight = document.documentElement.scrollHeight;
 	};
@@ -288,6 +294,7 @@ export function createPageWorld(
 		if (!menu.isUp()) terrain.reveal(t, camera.center, ahead);
 		// (Still settling the canvas's lean after a scroll.)
 		let moving = terrain.update(t) || view.lean !== 0;
+		ribbon?.update(t);
 		moving = menu.update(t, tripping) || moving;
 		logoMotion?.update(dt, t, menu.holdsLogo());
 		easeFamilies(dt);
@@ -372,6 +379,7 @@ export function createPageWorld(
 			stand.group.updateWorldMatrix(true, true);
 			return anchors;
 		},
+		ribbon: (x0, x1) => ribbon?.extent(x0, x1) ?? null,
 		nameBox() {
 			// Measured where it stands at rest, not sunk for the menu tower.
 			return menu.atRest(() => {
