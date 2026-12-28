@@ -39,13 +39,13 @@ export const schedule: Slot[] = [
 
 	{ date: '2027-01-24', from: '09:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'integration-bee', part: 'Finals' },
+	{ date: '2027-01-24', from: '09:30', to: '16:00', event: 'cube-open' },
 	{ date: '2027-01-24', from: '19:30', to: '21:30', event: 'geoguessr' },
 
 	{ date: '2027-01-25', from: '17:00', to: '22:00', event: 'poker' },
 
 	{ date: '2027-01-26', from: '06:00', to: '08:00', event: 'concerts', title: 'Classical Concert' },
 	{ date: '2027-01-26', from: '09:00', to: '17:00', event: 'chess' },
-	{ date: '2027-01-26', from: '09:30', to: '16:00', event: 'cube-open' },
 	{ date: '2027-01-26', from: '18:30', to: '21:00', event: 'quiz' }
 ];
 
