@@ -33,6 +33,14 @@ import type { View } from './view.ts';
 
 export type Terrain = ReturnType<typeof createTerrain>;
 
+/** How the floor makes way for the home page's ribbon (registration-ribbon.ts). */
+export type Ledge = {
+	/** The cells right behind it (by cellIndex), and how tall their stacks stand. */
+	backs: Map<number, number>;
+	/** The tallest a stack on cell (i, j) may stand without being drawn over it. */
+	cap(i: number, j: number): number;
+};
+
 /** Seconds a cube takes to grow in once it comes into view, after a wait of up to GROW_WAIT. */
 export const GROW_TIME = 0.55;
 export const GROW_WAIT = 0.22;
@@ -204,16 +212,12 @@ export function createTerrain(
 		return inside(rules.clear, i, j);
 	};
 
-	/** How many cubes stand on floor cell (i, j). */
-	const floorHeight = (i: number, j: number) => {
-		const fixed = fixedHeight.get(cellIndex(i, j));
-		if (fixed !== undefined) return fixed;
-		// A base's margin gives way where it would reach under a board of text
-		// (it hid the board's posts and cut across its foot).
-		if (inside(rules.bases, i, j))
-			return inside(rules.cores, i, j) || roomUnderText(i, j) >= 1 ? 1 : 0;
-		const along = Math.max(room.leftCells, 3);
-		if (keptBare(i, j, along)) return 0;
+	let ledge: Ledge | null = null;
+	/** When each stack behind the ribbon stands at its full height (as `reveal`'s now). */
+	const stands = new Map<number, number>();
+
+	/** The floor's own relief at cell (i, j), before anything asks it to make way. */
+	const reliefHeight = (i: number, j: number) => {
 		// Terraces rather than confetti: a smooth relief, and the odd extra cube
 		// only ever on top of a stack, never alone on bare floor.
 		const r = noise(i * 0.085, j * 0.085, 3) * 0.85 + noise(i * 0.24, j * 0.24, 4) * 0.15;
@@ -224,7 +228,25 @@ export function createTerrain(
 			if (bump < 0.05) h += 1;
 			else if (bump > 0.94) h -= 1;
 		}
-		h = Math.min(Math.max(h, 0), 6);
+		return Math.min(Math.max(h, 0), 6);
+	};
+
+	/** How many cubes stand on floor cell (i, j). */
+	const floorHeight = (i: number, j: number) => {
+		const fixed = fixedHeight.get(cellIndex(i, j));
+		if (fixed !== undefined) return fixed;
+		if (!ledge) return freeHeight(i, j);
+		return ledge.backs.get(cellIndex(i, j)) ?? Math.min(freeHeight(i, j), ledge.cap(i, j));
+	};
+	/** The same for a cell that nothing fixed and no ribbon stands on. */
+	const freeHeight = (i: number, j: number) => {
+		// A base's margin gives way where it would reach under a board of text
+		// (it hid the board's posts and cut across its foot).
+		if (inside(rules.bases, i, j))
+			return inside(rules.cores, i, j) || roomUnderText(i, j) >= 1 ? 1 : 0;
+		const along = Math.max(room.leftCells, 3);
+		if (keptBare(i, j, along)) return 0;
+		let h = reliefHeight(i, j);
 		for (const f of rules.fronts) {
 			// Towards the camera from a station is +i and +j.
 			const di = i - f.i;
@@ -378,6 +400,8 @@ export function createTerrain(
 						stackAt(i + d, j + d - 1) > h + d - 1 ||
 						stackAt(i + d - 1, j + d) > h + d - 1;
 				if (covered || nearText(i, j, h)) continue;
+				// (A cone is up to two cubes tall on screen.)
+				if (ledge && h + 2 > ledge.cap(i, j)) continue;
 				const kind = propPools[hash(i, j, 32) < 0.5 ? 0 : 1];
 				const color = hash(i, j, 33) < 0.55 ? palette.pink : palette.aqua;
 				kind.pool.add(i * CELL + 3, -(j * CELL + 3), CELL * h, color, 0.8 + hash(i, j, 34) * 0.3);
@@ -446,6 +470,7 @@ export function createTerrain(
 		});
 		scatterProps(rows);
 		inkEdges([walls, ...floorStrips]);
+		stands.clear();
 		pending = pools().map((pool) => new Set(pool.cubes.keys()));
 		firstReveal = true;
 	};
@@ -466,13 +491,18 @@ export function createTerrain(
 				const c = pool.cubes[i];
 				if (v.set(c.x, c.y, c.z).sub(cameraCenter).dot(SCREEN_UP_V) < bottom) continue;
 				set.delete(i);
+				let wait = 0;
 				if (options.reducedMotion) pool.animate(i, 1, now, 0);
 				else {
 					const delay = firstReveal
 						? 0.1 + Math.hypot(c.x, c.y, c.z) * 0.004
 						: hash(c.x, c.y + c.z, 4) * GROW_WAIT;
 					pool.animate(i, 1, now + delay, GROW_TIME);
+					wait = delay + GROW_TIME;
 				}
+				const cell = cellIndex(Math.floor(c.x / CELL), Math.floor(-c.y / CELL));
+				if (ledge?.backs.has(cell) && pool !== walls)
+					stands.set(cell, Math.max(stands.get(cell) ?? 0, now + wait));
 			}
 		});
 		firstReveal = false;
@@ -494,6 +524,19 @@ export function createTerrain(
 		rules,
 		fix,
 		stackAt,
+		/** The relief at cell (i, j) with the home page's bare places left bare. */
+		reliefAt: (i: number, j: number) =>
+			keptBare(i, j, Math.max(room.leftCells, 3)) ? 0 : reliefHeight(i, j),
+		/** Call `f` with every cell whose height is fixed. */
+		eachFixed(f: (i: number, j: number, h: number) => void) {
+			for (const [key, h] of fixedHeight) f(Math.floor(key / 4096), key % 4096, h);
+		},
+		/** Make way for the ribbon (from the next buildFloor on). */
+		setLedge(to: Ledge | null) {
+			ledge = to;
+		},
+		/** When the stack on a cell behind the ribbon has grown in, once it has been revealed. */
+		standsAt: (cell: number) => stands.get(cell),
 		buildWalls,
 		buildFloor,
 		reveal,
