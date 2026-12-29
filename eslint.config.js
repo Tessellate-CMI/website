@@ -10,6 +10,8 @@ const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
+	// A project of its own, with its own checks.
+	{ ignores: ['stems-site/'] },
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

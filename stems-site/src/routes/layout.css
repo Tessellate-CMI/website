@@ -1,0 +1,159 @@
+@import '@fontsource/bagel-fat-one/400.css';
+
+@font-face {
+	font-family: 'Neue Konstant Grotesk';
+	src: url('../lib/assets/NeueKonstantGrotesk-Book.otf') format('opentype');
+	font-display: swap;
+	/* Its letters sit high in a line by default; this centres the capitals. */
+	ascent-override: 98%;
+	descent-override: 28%;
+	line-gap-override: 0%;
+}
+
+/* The colours are the artwork's own. */
+:root {
+	--red: #f46a48;
+	--yellow: #fef1ab;
+	--green: #c6dba8;
+	--teal: #87b5ad;
+	--steel: #949494;
+	--steel-light: #cfcfcf;
+	--ink: #464445; /* the drawn lines */
+	--text: #262425;
+	--line: 2.5px;
+	--display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+	--body: 'Neue Konstant Grotesk', system-ui, sans-serif;
+	color-scheme: only light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	scroll-behavior: smooth;
+	scroll-padding-top: 6rem;
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	background: #fff;
+	color: var(--text);
+	font: 1.0625rem/1.5 var(--body);
+	font-synthesis: none;
+	-webkit-font-smoothing: antialiased;
+	overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--display);
+	font-weight: 400;
+	line-height: 1.05;
+	text-wrap: balance;
+}
+main {
+	overflow-x: clip;
+}
+p {
+	text-wrap: pretty;
+}
+img {
+	display: block;
+	max-width: none;
+}
+a {
+	color: inherit;
+	text-underline-offset: 0.18em;
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+:focus-visible {
+	outline: 3px solid var(--text);
+	outline-offset: 3px;
+}
+::selection {
+	background: var(--yellow);
+	color: var(--text);
+}
+
+.button {
+	display: inline-block;
+	padding: 0.55em 1.25em 0.6em;
+	border: var(--line) solid var(--ink);
+	border-radius: 999px;
+	background: var(--red);
+	color: var(--text);
+	font-family: var(--display);
+	font-size: 1.15rem;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s;
+}
+.button:hover {
+	background: var(--yellow);
+}
+.button.plain {
+	background: #fff;
+}
+.button.plain:hover {
+	background: var(--yellow);
+}
+
+.field {
+	display: grid;
+	gap: 0.35rem;
+}
+.field input,
+.field select,
+.field textarea {
+	width: 100%;
+	min-height: 3rem;
+	padding: 0.6rem 0.9rem;
+	border: var(--line) solid var(--ink);
+	border-radius: 0.9rem;
+	background: #fff;
+}
+.field textarea {
+	min-height: 8rem;
+	resize: vertical;
+}
+.hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

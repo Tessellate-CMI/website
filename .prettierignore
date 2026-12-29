@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# A project of its own, with its own checks
+/stems-site/

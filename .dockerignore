@@ -26,6 +26,7 @@ lighthouse/
 
 # Not needed to build the site
 docs/
+stems-site/
 tools/
 README.md
 COPY-PROMPTS.md
