@@ -53,7 +53,7 @@ export const pages = {
 		// Beside the clock in the scene.
 		clock: {
 			label: '23–26 January 2027 · Chennai Mathematical Institute',
-			lede: 'Join us for Four days of talks, contests, games, sport and music at CMI!'
+			lede: 'Join us for four days of talks, contests, games, sport and music at CMI!'
 		},
 		sections: [
 			{
@@ -84,7 +84,7 @@ export const pages = {
 				body: [
 					'The Chennai Mathematical Institute campus in Siruseri, on the IT corridor south of the city.'
 				],
-				link: { label: 'How to get here →', href: '/visit' }
+				link: { label: 'How to get here →', href: '/visit', button: true }
 			}
 		] satisfies Section[]
 	},
@@ -109,7 +109,7 @@ export const pages = {
 					'Chennai Mathematical Institute (CMI) is one of India’s premier research institutes for the mathematical and natural sciences. Every year it admits some of the country’s most gifted students into its programmes in mathematics, physics, computer science and data science.',
 					'Our graduates go on to shape research, academia and industry, particularly in tech, quantitative finance and data-driven fields, at institutions and firms around the world.'
 				],
-				link: { label: 'How to get here →', href: '/visit' }
+				link: { label: 'How to get here →', href: '/visit', button: true }
 			},
 			{
 				id: 'stems',
@@ -124,9 +124,7 @@ export const pages = {
 				id: 'team',
 				head: 'THE TEAM',
 				title: 'The team',
-				body: [
-					'This year Tessellate also has a dedicated design team, working on its design and identity.'
-				],
+				body: ['The team that put together the fest!'],
 				link: { label: 'Want to help? Get in touch →', href: '/visit' }
 			}
 		] satisfies Section[],
@@ -194,7 +192,7 @@ export const pages = {
 				category: 'Signature',
 				head: 'SIGNATURE',
 				title: 'Signature events',
-				intro: 'The events Tessellate is known for.'
+				intro: 'Our main events.'
 			},
 			{
 				category: 'Contests',
