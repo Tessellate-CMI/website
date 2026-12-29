@@ -35,7 +35,6 @@ const ACTOR_MAKERS: ActorMaker[] = [
 	events.pieChart,
 	events.paperCrane,
 	events.hoppingMeeple,
-	events.pokerChips,
 	events.turningGlobe,
 	events.globePin,
 	events.gameController,

@@ -88,7 +88,7 @@ Two rules for the whole folder:
 | ----------------------------------- | ----------------------------------------------------------------------- |
 | `index.ts`                          | `loadExhibit`: load a `.glb`, use the scene's materials, run its actors |
 | `home-actors.ts`                    | Motions on the home and About exhibits (bars, wheel, cube, rook, …)     |
-| `event-actors.ts`                   | Motions on the Events exhibits (bean, buzzer, crane, chips, …)          |
+| `event-actors.ts`                   | Motions on the Events exhibits (bean, buzzer, crane, meeple, …)         |
 | `tee-actors.ts`                     | The tee riding in on its rail, and its print                            |
 | `model-parts.ts`                    | Finding parts by name; merging, pivoting, measuring them                |
 | `actor.ts`, `types.ts`, `timing.ts` | The actor type, the public types, easing                                |

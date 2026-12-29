@@ -646,7 +646,7 @@ def crane(at, k=1.0):
         w.location = (0, 0, ridge)
 
 
-# Gaming: board games, poker, GeoGuessr and video games.
+# Gaming: board games, GeoGuessr and video games.
 def meeple_on_tiles(at, k=1.0):
     """Board games: a meeple ('meeple') that hops along three tiles
     ('tile-0' .. 'tile-2')."""
@@ -660,24 +660,6 @@ def meeple_on_tiles(at, k=1.0):
     pts = [(x * k * 1.15, z * k * 1.15) for x, z in half + left]
     m = outline('meeple', pts, 2.6 * k, 'pink', bevel=0.35 * k)
     m.location = (x0 - step, y0, z0 + 0.8)
-
-
-def chips_and_cards(at, k=1.0):
-    """Poker: a stack of chips ('chip-0' up) that is dealt onto the table,
-    and two cards leaning on it."""
-    x0, y0, z0 = at
-    h = 0.75 * k
-    for n in range(7):
-        cylinder(f'chip-{n}', 2.4 * k, h * 0.92, (x0, y0, z0 + h / 2 + n * h), ('pink', 'white', 'aqua')[n % 3], verts=40)
-    # Dealt face up on the table in front of the stack, fanned.
-    for n, (dx, dy, turn) in enumerate(((-1.6, -5.2, 0.35), (2.6, -4.6, -0.3))):
-        card = box(f'card-{n}', (4.0 * k, 5.6 * k, 0.22), (0, 0, 0), 'white', 0.05)
-        pip = box(f'card-pip-{n}', (1.3 * k, 1.3 * k, 0.3), (0, 0, 0.05), 'pink')
-        pip.rotation_euler = (0, 0, math.pi / 4)
-        apply_all(pip)
-        c = join(f'card-{n}', [card, pip])
-        c.rotation_euler = (0, 0, turn)
-        c.location = (x0 + dx * k, y0 + dy * k, z0 + 0.11 + n * 0.25)
 
 
 def globe_and_pin(at, k=1.0):
@@ -1058,12 +1040,11 @@ def scene_contests():
 
 
 def scene_gaming():
-    """Events, Gaming: GeoGuessr's globe and the board game's meeple at the
-    back, the poker chips and the controller in front."""
+    """Events, Gaming: GeoGuessr's globe on the left, the board game's
+    meeple on the right and the controller in front."""
     reset()
-    globe_and_pin((-10, 10, 0), k=1.15)
+    globe_and_pin((-11, 0, 0), k=1.15)
     meeple_on_tiles((9, 11, 0), k=1.1)
-    chips_and_cards((-11, -9, 0), k=1.25)
     gamepad((9, -9, 0), k=1.35)
     export('gaming')
 

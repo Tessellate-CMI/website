@@ -1,4 +1,4 @@
-// The words on the events' own pages (/integration-bee, /quiz, /chess, /poker,
+// The words on the events' own pages (/integration-bee, /quiz, /chess,
 // /cube-open): one white board each, under the event's name in 3D.
 //
 // The days and times come from schedule.ts. Only what is not in the timetable
@@ -87,28 +87,6 @@ export const eventPages = {
 			}
 		],
 		registerUrl: 'https://rzp.io/rzp/wmoTj4cn'
-	},
-	poker: {
-		slug: 'poker',
-		title: 'CMI Poker Tournament',
-		leftWall: 'CMI',
-		rightWall: 'POKER',
-		phoneWall: 'POKER',
-		body: [
-			'The CMI Poker Tournament is a card-table showdown at Tessellate 2027, the annual fest of the Chennai Mathematical Institute. Growing out of regular campus poker nights, it mixes maths, table reads, and nerve for a full evening on campus (25th January).',
-			'The last five players standing after the eliminations win fixed prizes. This is strictly not a gambling event: anyone found gambling will be asked to leave the venue immediately.'
-		],
-		facts: [
-			{ label: 'Registration opens', value: '5 January 2027' },
-			{ label: 'Entry fee', value: '₹350' },
-			{ label: 'Who can play', value: 'College students only (ID will be checked)' },
-			{ label: 'Prize fund', value: '₹20,000' },
-			{
-				label: 'Prizes',
-				value: '1st ₹10,000 · 2nd ₹5,000 · 3rd ₹2,500 · 4th ₹1,500 · 5th ₹1,000'
-			}
-		],
-		registerUrl: ''
 	},
 	cubeOpen: {
 		slug: 'cube-open',

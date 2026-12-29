@@ -36,10 +36,6 @@ export const mainEvents: MainEvent[] = [
 		title: 'CMI Cube Open'
 	},
 	{
-		slug: 'poker',
-		title: 'CMI Poker Tournament'
-	},
-	{
 		slug: 'quiz',
 		title: 'The CMI Quiz'
 	},

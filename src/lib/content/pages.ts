@@ -73,7 +73,7 @@ export const pages = {
 				head: 'WHAT’S ON',
 				title: 'What’s on',
 				body: [
-					'Take part in nineteen events across four days, including talks on cutting-edge research, fun timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, a classical concert, short films and a DJ night!'
+					'Take part in eighteen events across four days, including talks on cutting-edge research, fun timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, a classical concert, short films and a DJ night!'
 				],
 				link: { label: 'All Events →', href: '/events', button: true }
 			},
@@ -158,7 +158,6 @@ export const pages = {
 						email: 'chiraayusn.ug2025@cmi.ac.in'
 					},
 					{ name: 'Arnav Nanal', role: 'Chess', email: 'arnavnh.ug2026@cmi.ac.in' },
-					{ name: 'Sania Rawat', role: 'Poker', email: 'saniar.mds2025@cmi.ac.in' },
 					{ name: 'Piyush Kumar Jha', role: 'Integration Bee', email: 'piyushj.ug2024@cmi.ac.in' },
 					{
 						name: 'Mandar Prashant Ajinthekar',
@@ -178,7 +177,7 @@ export const pages = {
 
 	events: {
 		number: '03',
-		lede: 'Nineteen events over 23–26 January (and a few extras), from the Integration Bee to the DJ night.',
+		lede: 'Eighteen events over 23–26 January (and a few extras), from the Integration Bee to the DJ night.',
 		// Before the categories: the timetable from schedule.ts, a column a day.
 		// {dates} becomes the fest's dates.
 		schedule: {

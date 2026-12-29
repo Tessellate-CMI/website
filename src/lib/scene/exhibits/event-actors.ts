@@ -78,23 +78,6 @@ export const hoppingMeeple: ActorMaker = ({ byName }) => {
 	};
 };
 
-/** Poker: the chips are dealt onto the stack one by one, stand, and are swept up again, top first. */
-export const pokerChips: ActorMaker = (parts) => {
-	const chips = numbered(parts, 'chip');
-	if (!chips.length) return null;
-	const zs = chips.map(([c]) => c.position.z);
-	const last = chips.length - 1;
-	return (t) => {
-		const u = t % 8;
-		chips.forEach(([chip], n) => {
-			const fall = span(u, 0.4 + n * 0.28, 0.75 + n * 0.28);
-			const up = span(u, 6 + (last - n) * 0.12, 6.45 + (last - n) * 0.12);
-			chip.visible = fall > 0 && up < 1;
-			chip.position.z = zs[n] + 9 * (1 - fall * fall) + 14 * up * up;
-		});
-	};
-};
-
 /** GeoGuessr: the globe turns. */
 export const turningGlobe: ActorMaker = ({ byName }) => {
 	const globe = byName('globe');

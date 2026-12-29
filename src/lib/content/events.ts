@@ -93,16 +93,6 @@ export const events: FestEvent[] = [
 		registerOnPage: true
 	},
 	{
-		slug: 'poker',
-		title: 'CMI Poker Tournament',
-		category: 'Gaming',
-		isNew: true,
-		description:
-			'After a year of regular poker nights, we are upping the ante with a full-scale inter-college tournament!',
-		page: '/poker',
-		learnMore: true
-	},
-	{
 		slug: 'geoguessr',
 		title: 'GeoGuessr Tournament',
 		category: 'Gaming',

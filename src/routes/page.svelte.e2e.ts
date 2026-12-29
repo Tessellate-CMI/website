@@ -10,7 +10,6 @@ const pages = [
 	['/integration-bee', 'CMI Integration Bee'],
 	['/quiz', 'Tessellate Open Quiz'],
 	['/chess', 'Inter-College Team Chess960 Tournament'],
-	['/poker', 'CMI Poker Tournament'],
 	['/cube-open', 'CMI Cube Open']
 ] as const;
 
@@ -43,7 +42,7 @@ test('the events page lists every event by category', async ({ page }) => {
 	await page.goto('/events');
 	for (const heading of ['Signature events', 'Contests', 'Gaming', 'Sports', 'On stage'])
 		await expect(page.getByRole('heading', { level: 2, name: heading })).toBeAttached();
-	await expect(page.locator('.event-list li')).toHaveCount(19);
+	await expect(page.locator('.event-list li')).toHaveCount(18);
 });
 
 test('the timetable leads to the events’ own pages', async ({ page }) => {
@@ -56,7 +55,6 @@ test('the timetable leads to the events’ own pages', async ({ page }) => {
 		page.locator('.schedule li li', { hasText: name }).locator('.btn');
 	await expect(button('CMI Chess Tournament')).toHaveText('Register');
 	await expect(button('CMI Chess Tournament')).toHaveAttribute('href', /\/chess$/);
-	await expect(button('CMI Poker Tournament')).toHaveText('Learn more');
 	await expect(button('Fermithon')).toHaveCount(0);
 	// With no page of its own: to the event in the list below.
 	await expect(entry('Fermithon')).toHaveAttribute('href', '#fermithon');
@@ -74,11 +72,9 @@ for (const [path, list] of [
 		await expect(link('board-games', 'Register')).toHaveAttribute('href', /\/bgcon$/);
 		// No Register before registration opens, but the name still leads there.
 		await expect(link('stems', 'Register')).toHaveCount(0);
-		await expect(link('poker', 'Register')).toHaveCount(0);
-		// STEMS and Poker have "Learn more" in its place.
-		await expect(link('poker', 'Learn more')).toHaveAttribute('href', /\/poker$/);
+		// STEMS has "Learn more" in its place.
 		await expect(link('stems', 'Learn more')).toHaveAttribute('href', /\/stems$/);
-		await expect(page.locator(list).getByText('Learn more')).toHaveCount(2);
+		await expect(page.locator(list).getByText('Learn more')).toHaveCount(1);
 	});
 
 test('the menu trigger opens the pages, and Escape closes it', async ({ page }) => {

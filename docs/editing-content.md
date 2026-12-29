@@ -102,8 +102,8 @@ order of lines does not matter.
 
 ## Events with their own page (`eventPages.ts`)
 
-The Integration Bee, the quiz, the Cube Open, and the chess and poker tournaments each
-have a simple page (`/integration-bee`, `/quiz`, `/cube-open`, `/chess`, `/poker`): a 3D
+The Integration Bee, the quiz, the Cube Open and the chess tournament each
+have a simple page (`/integration-bee`, `/quiz`, `/cube-open`, `/chess`): a 3D
 name and one white board. Their words are in `src/lib/content/eventPages.ts`; the times come from `schedule.ts`.
 
 **To open registration,** paste the form's address into the event's `registerUrl`. A
@@ -123,12 +123,12 @@ The board grows to fit whatever is on it; there is nothing to resize.
 
 **To add a page for another event:**
 
-1. **Words.** In `eventPages.ts`, copy the `poker` block, paste it under itself, and
-   change its name (`poker:`) and everything in it. `slug` must be the event's slug in
+1. **Words.** In `eventPages.ts`, copy the `chess` block, paste it under itself, and
+   change its name (`chess:`) and everything in it. `slug` must be the event's slug in
    `events.ts` and `schedule.ts`: the dates are found by it. `leftWall`, `rightWall` and
    `phoneWall` are the 3D name: capitals A–Z and digits only.
-2. **Address.** Copy the folder `src/routes/(site)/poker`. The new folder's name is the
-   page's address. In its `+page.svelte`, change `eventPages.poker` to your block's name.
+2. **Address.** Copy the folder `src/routes/(site)/chess`. The new folder's name is the
+   page's address. In its `+page.svelte`, change `eventPages.chess` to your block's name.
 3. **Links.** Add `page: '/your-page'` to the event in `events.ts`. Its name on the
    home and Events pages and its entry in the timetable then lead there. Do this after
    step 2: the build fails on a link to a page that does not exist.

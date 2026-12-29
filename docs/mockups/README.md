@@ -27,7 +27,7 @@ What the triggers share:
 
 - **Signature:** the big four.
 - **Contests:** the Fermithon's bean jar (a bean hops out to be counted), the Quiz buzzer (slammed now and then), Antithesis's slide with its turning pie chart, and the Art Jam's flapping origami crane.
-- **Gaming:** GeoGuessr's turning globe with its pin, a meeple hopping along tiles, poker chips being dealt, and a controller whose buttons are pressed.
+- **Gaming:** GeoGuessr's turning globe with its pin, a meeple hopping along tiles, and a controller whose buttons are pressed.
 - **Sports:** a volleyball played over its net, the shot into the goal, the tug-of-war rope pulled to and fro, and a shuttlecock hit up off its racket.
 - **Stage:** the concert's speakers, the talk's lectern, the film reel, and the DJ's spinning record.
 

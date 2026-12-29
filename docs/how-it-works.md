@@ -182,7 +182,7 @@ in `src/lib/assets/models/`. `page-world/stations.ts` lists them (`MODELS`), and
 `aqua`, `white`, `ink`, `text-front`, …) and inks them.
 
 **Moving parts** are separate objects named for what they are (`wheel`, `rook`, `die`,
-`chip-0`…). Each kind of motion is one function in `scene/exhibits/*-actors.ts` that looks
+`button-0`…). Each kind of motion is one function in `scene/exhibits/*-actors.ts` that looks
 for its parts by name and returns what moves them (or `null`). Every motion is worked out
 from the time alone, so the loops never drift. An exhibit rises out of its base when it
 first scrolls into view; with reduced motion everything holds one pose.

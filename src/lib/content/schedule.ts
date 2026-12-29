@@ -36,8 +36,6 @@ export const schedule: Slot[] = [
 	{ date: '2027-01-24', from: '09:30', to: '16:00', event: 'cube-open' },
 	{ date: '2027-01-24', from: '19:30', to: '21:30', event: 'geoguessr' },
 
-	{ date: '2027-01-25', from: '17:00', to: '22:00', event: 'poker' },
-
 	{ date: '2027-01-26', from: '09:00', to: '17:00', event: 'chess' },
 	{ date: '2027-01-26', from: '18:30', to: '21:00', event: 'quiz' }
 ];
