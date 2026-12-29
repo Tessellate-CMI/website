@@ -10,6 +10,19 @@
 
 	let { category }: { category: FestEvent['category'] } = $props();
 
+	// Splits a description at its links, written [words](address). Every third
+	// piece from the first is plain text; the two after it are a link's words
+	// and address.
+	function pieces(description: string) {
+		const parts = description.split(/\[(.+?)\]\((.+?)\)/);
+		const out: { text: string; href?: string }[] = [];
+		for (let i = 0; i < parts.length; i += 3) {
+			out.push({ text: parts[i] });
+			if (parts[i + 1]) out.push({ text: parts[i + 1], href: parts[i + 2] });
+		}
+		return out;
+	}
+
 	const list = $derived(
 		events
 			.filter((e) => e.category === category)
@@ -41,7 +54,15 @@
 					{#each event.when as w, n (n)}<span class="label">{w}</span>{/each}
 				</span>
 			{/if}
-			{#if event.description}<span>{event.description}</span>{/if}
+			{#if event.description}
+				<span>
+					{#each pieces(event.description) as piece, n (n)}{#if piece.href}<a
+								href={piece.href}
+								target="_blank"
+								rel="external noopener">{piece.text}</a
+							>{:else}{piece.text}{/if}{/each}
+				</span>
+			{/if}
 			{#if event.items?.length}<span class="label muted">{event.items.join(' · ')}</span>{/if}
 		</li>
 	{/each}

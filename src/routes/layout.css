@@ -417,6 +417,11 @@ main,
 .event-list li:last-child {
 	border-bottom: var(--line) solid var(--ink);
 }
+/* A link in a description. */
+.event-list li > span > a {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
 .event-list .h3 {
 	font-size: 1.15rem;
 	line-height: 1.2;
