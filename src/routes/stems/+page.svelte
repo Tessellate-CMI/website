@@ -33,7 +33,7 @@
 					Registrations for STEMS 2027 open soon
 				</p>
 				<p class="mt-1 font-medium md:text-xl text-center">
-					Exam: <span class="font-semibold">13–14 March</span> · Camp:
+					Exam: <span class="font-semibold">20–21 March</span> · Camp:
 					<span class="font-semibold">9–13 April</span> <span class="text-base">(tentative)</span>
 				</p>
 				<a
@@ -69,7 +69,7 @@
 				</p>
 				<p class="mt-4">
 					STEMS 2027 will be held <span class="font-semibold">offline</span>, with tentative dates
-					<span class="font-semibold">13–14 March</span>. The papers will be in Mathematics, Physics
+					<span class="font-semibold">20–21 March</span>. The papers will be in Mathematics, Physics
 					and (theoretical) Computer Science. The list of centres will be released soon, and will
 					change with registrations. Its questions are unconventional, unlike those of both
 					standardised examinations and olympiads, and promote academic creativity over rote
