@@ -45,7 +45,7 @@ export const mainEvents: MainEvent[] = [
 	},
 	{
 		slug: 'concerts',
-		title: 'Concerts'
+		title: 'Classical Concert'
 	}
 ];
 

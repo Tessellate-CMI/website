@@ -77,7 +77,7 @@ One object per event:
 	slug: 'integration-bee',        // a short id; the timetable refers to it
 	title: 'CMI Integration Bee',
 	category: 'Signature',          // Signature | Contests | Gaming | Sports | Stage
-	description: 'Our signature contest, …',   // optional
+	description: 'Our signature contest, …',   // optional; links are [words](address)
 	items: ['FIFA', 'Tekken'],      // optional: small labels under the description
 	isNew: true,                    // optional: marks it as new this year
 	page: '/integration-bee'        // optional: its own page
@@ -97,7 +97,7 @@ One line per slot. Times are IST, 24-hour `'HH:MM'`:
 ```
 
 `event` is the slug from `events.ts`. Use `part` to tell sessions of one event apart
-(Semi-finals and Finals), or `title` to give a slot its own name (the two concerts). The
+(Semi-finals and Finals), or `title` to give a slot its own name. The
 order of lines does not matter.
 
 ## Events with their own page (`eventPages.ts`)

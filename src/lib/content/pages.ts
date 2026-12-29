@@ -53,7 +53,7 @@ export const pages = {
 		// Beside the clock in the scene.
 		clock: {
 			label: '23–26 January 2027 · Chennai Mathematical Institute',
-			lede: 'Four days of talks, contests, games, sport and music at CMI!'
+			lede: 'Join us for Four days of talks, contests, games, sport and music at CMI!'
 		},
 		sections: [
 			{
@@ -73,7 +73,7 @@ export const pages = {
 				head: 'WHAT’S ON',
 				title: 'What’s on',
 				body: [
-					'Take part in nineteen events across four days, including talks on cutting-edge research, fun timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, concerts, short films and a DJ night!'
+					'Take part in nineteen events across four days, including talks on cutting-edge research, fun timed contests, a two-day board game convention, GeoGuessr, CMI versus IMSc sports competitions, a classical concert, short films and a DJ night!'
 				],
 				link: { label: 'All Events →', href: '/events', button: true }
 			},
@@ -219,7 +219,7 @@ export const pages = {
 				head: 'STAGE',
 				title: 'On stage',
 				intro:
-					'Talks, concerts, short films, dance and music, and a CMI special DJ night to wrap it all up.'
+					'Talks, a classical concert, short films, dance and music, and a CMI special DJ night to wrap it all up.'
 			}
 		] satisfies { category: Category; head: string; title: string; intro?: string }[],
 		// Under the last category.

@@ -4,9 +4,9 @@
 // The timetable is from the organisers' calendar (December 2026). Each slot
 // is one of the events in events.ts (by its slug) and goes by that event's
 // name there; `part` tells its sessions apart (Semi-finals and Finals, say), and
-// `title` stands in for the name where a slot needs its own (the two
-// concerts). The Events page shows each event's times by its name. To add a
-// slot, copy a line; the order here does not matter.
+// `title` stands in for the name where a slot needs its own. The Events page
+// shows each event's times by its name. To add a slot, copy a line; the order
+// here does not matter.
 
 import { eventBySlug } from './events';
 
@@ -29,13 +29,7 @@ export const schedule: Slot[] = [
 	{ date: '2027-01-23', from: '09:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-23', from: '10:00', to: '13:00', event: 'fermithon' },
 	{ date: '2027-01-23', from: '14:30', to: '17:30', event: 'integration-bee', part: 'Semi-finals' },
-	{
-		date: '2027-01-23',
-		from: '18:30',
-		to: '21:00',
-		event: 'concerts',
-		title: 'Commercial Concert'
-	},
+	{ date: '2027-01-23', from: '18:00', to: '20:30', event: 'concerts' },
 
 	{ date: '2027-01-24', from: '09:00', to: '21:00', event: 'board-games' },
 	{ date: '2027-01-24', from: '09:30', to: '12:30', event: 'integration-bee', part: 'Finals' },
@@ -44,7 +38,6 @@ export const schedule: Slot[] = [
 
 	{ date: '2027-01-25', from: '17:00', to: '22:00', event: 'poker' },
 
-	{ date: '2027-01-26', from: '06:00', to: '08:00', event: 'concerts', title: 'Classical Concert' },
 	{ date: '2027-01-26', from: '09:00', to: '17:00', event: 'chess' },
 	{ date: '2027-01-26', from: '18:30', to: '21:00', event: 'quiz' }
 ];

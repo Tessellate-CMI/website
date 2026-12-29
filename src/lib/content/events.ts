@@ -2,7 +2,7 @@ export type FestEvent = {
 	slug: string;
 	title: string;
 	category: 'Signature' | 'Contests' | 'Gaming' | 'Sports' | 'Stage';
-	/** Leave it out if there is nothing particular to say. */
+	/** Leave it out if there is nothing particular to say. Links are written [words](address). */
 	description?: string;
 	/** Shown as small labels under the description, e.g. the games in a gaming event. */
 	items?: string[];
@@ -136,10 +136,10 @@ export const events: FestEvent[] = [
 	},
 	{
 		slug: 'concerts',
-		title: 'Concerts',
+		title: 'Classical Concert',
 		category: 'Stage',
 		description:
-			'Past editions have had Swarathma, Indus Creed, Vighnesh Ishwar and more. This year’s line-up is yet to be announced.'
+			'Join us for a thrilling classical performance by the esteemed [Ramakrishnan Murthy](https://en.wikipedia.org/wiki/Ramakrishnan_Murthy), one of the top Carnatic vocalists, particularly known for his wise sense of aesthetics. His alignment to pitch (shruthi shuddham), enunciation of words, the clarity of his gamakas and his patanthara are often appreciated by critics.'
 	},
 	{
 		slug: 'short-films',
