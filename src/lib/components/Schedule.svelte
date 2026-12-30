@@ -2,7 +2,7 @@
 	// The fest's timetable (schedule.ts): a column for each day, its events in
 	// order, each with its time, by the event's own name, and leading to the
 	// event's own page, or to the event in the lists below if it has none. Under
-	// it is its Register button. A day with nothing timed yet says so.
+	// it is its Register button. A day with nothing in the timetable has internal events only.
 	import EventPageLink from '#lib/components/EventPageLink.svelte';
 	import RegisterButton from '#lib/components/RegisterButton.svelte';
 	import { eventBySlug } from '#lib/content/events.ts';
@@ -34,7 +34,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<p class="label muted">To be announced</p>
+				<p class="label muted">Internal events</p>
 			{/if}
 		</li>
 	{/each}
