@@ -1,9 +1,10 @@
 <script lang="ts">
 	// An event's own page (eventPages.ts): its name in 3D across the walls,
 	// and under it one white board with what it is, when it is, and how to register.
+	import LinkedText from '#lib/components/LinkedText.svelte';
 	import World from '#lib/components/World.svelte';
 	import type { EventPage } from '#lib/content/eventPages.ts';
-	import { slotLabel, slotsOf } from '#lib/content/schedule.ts';
+	import { dayLabel, slotsOf, timeRange } from '#lib/content/schedule.ts';
 	import type { PageWorldHandle } from '#lib/scene/page-world.ts';
 	import { site } from '#lib/content/site.ts';
 
@@ -18,7 +19,20 @@
 		opening.style.paddingTop = `${Math.round(world.nameBox().y1 + GAP)}px`;
 	}
 
-	const dates = $derived([...(event.earlierDates ?? []), ...slotsOf(event.slug).map(slotLabel)]);
+	// When it is, as the table's first rows: a row for each session if they
+	// have names (Semi-finals, Finals), or else the date and the time.
+	const dates = $derived(
+		slotsOf(event.slug).flatMap((slot) => {
+			const date = dayLabel(slot.date);
+			const time = timeRange(slot.from, slot.to);
+			if (slot.part) return [{ label: slot.part, value: `${date}, ${time}` }];
+			return [
+				{ label: 'Date', value: date },
+				{ label: 'Time', value: time }
+			];
+		})
+	);
+	const rows = $derived([...(event.earlierDates ?? []), ...dates, ...(event.facts ?? [])]);
 </script>
 
 <svelte:head>
@@ -28,26 +42,19 @@
 <header class="opening event-page" bind:this={opening}>
 	<div class="lead" data-keep>
 		<h1 class="h3">{event.title}</h1>
-		<ul class="dates">
-			{#each dates as date (date)}
-				<li class="label">{date}</li>
-			{/each}
-		</ul>
 		<div class="copy">
 			{#each event.body as paragraph, n (n)}
-				<p>{paragraph}</p>
+				<p><LinkedText text={paragraph} /></p>
 			{/each}
 		</div>
-		{#if event.facts}
-			<dl class="facts">
-				{#each event.facts as fact (fact.label)}
-					<div>
-						<dt class="label muted">{fact.label}</dt>
-						<dd>{fact.value}</dd>
-					</div>
-				{/each}
-			</dl>
-		{/if}
+		<dl class="facts">
+			{#each rows as row, n (n)}
+				<div>
+					<dt class="label muted">{row.label}</dt>
+					<dd>{row.value}</dd>
+				</div>
+			{/each}
+		</dl>
 		{#if event.registerUrl}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- outside the site -->
 			<a class="btn pink" href={event.registerUrl} target="_blank" rel="noopener">Register</a>
@@ -85,20 +92,10 @@
 		max-width: none;
 	}
 
-	@media (max-width: 599px) {
-		/* Each date on one line. */
-		.dates .label {
-			letter-spacing: 0.08em;
-		}
-	}
-
-	.dates {
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-		margin: 0.8rem 0 0;
-		padding: 0;
-		list-style: none;
+	/* Links in the words, as in the events list. */
+	.lead .copy :global(a) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
 	}
 
 	/* A row each: the label on the left, what it says on the right. */

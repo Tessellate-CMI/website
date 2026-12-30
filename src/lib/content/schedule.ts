@@ -27,7 +27,7 @@ export type Slot = {
 
 export const schedule: Slot[] = [
 	{ date: '2027-01-23', from: '09:00', to: '21:00', event: 'board-games' },
-	{ date: '2027-01-23', from: '10:00', to: '13:00', event: 'fermithon' },
+	{ date: '2027-01-23', from: '10:30', to: '13:00', event: 'fermithon' },
 	{ date: '2027-01-23', from: '14:30', to: '17:30', event: 'integration-bee', part: 'Semi-finals' },
 	{ date: '2027-01-23', from: '18:00', to: '20:30', event: 'concerts' },
 

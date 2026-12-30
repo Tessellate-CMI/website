@@ -102,9 +102,11 @@ order of lines does not matter.
 
 ## Events with their own page (`eventPages.ts`)
 
-The Integration Bee, the quiz, the Cube Open and the chess tournament each
-have a simple page (`/integration-bee`, `/quiz`, `/cube-open`, `/chess`): a 3D
-name and one white board. Their words are in `src/lib/content/eventPages.ts`; the times come from `schedule.ts`.
+The Integration Bee, the quiz, the Cube Open, the chess tournament, the Fermithon and
+the classical concert each have a simple page (`/integration-bee`, `/quiz`, `/cube-open`,
+`/chess`, `/fermithon`, `/concerts`): a 3D name and one white board. Their words are in
+`src/lib/content/eventPages.ts`. The date and time, the first rows of the board's table,
+come from `schedule.ts`.
 
 **To open registration,** paste the form's address into the event's `registerUrl`. A
 Register button takes the place of "Registrations will open soon.", and one appears beside

@@ -51,7 +51,8 @@ export const events: FestEvent[] = [
 		slug: 'fermithon',
 		title: 'Fermithon',
 		category: 'Contests',
-		description: 'A competition on solving bizarre estimation problems.'
+		description: 'A competition on solving bizarre estimation problems.',
+		page: '/fermithon'
 	},
 	{
 		slug: 'cube-open',
@@ -129,7 +130,8 @@ export const events: FestEvent[] = [
 		title: 'Classical Concert',
 		category: 'Stage',
 		description:
-			'Join us for a thrilling classical performance by the esteemed [Ramakrishnan Murthy](https://en.wikipedia.org/wiki/Ramakrishnan_Murthy), one of the top Carnatic vocalists, particularly known for his wise sense of aesthetics. His alignment to pitch (shruthi shuddham), enunciation of words, the clarity of his gamakas and his patanthara are often appreciated by critics.'
+			'Join us for a thrilling classical performance by the esteemed [Ramakrishnan Murthy](https://en.wikipedia.org/wiki/Ramakrishnan_Murthy), one of the top Carnatic vocalists, particularly known for his wise sense of aesthetics. His alignment to pitch (shruthi shuddham), enunciation of words, the clarity of his gamakas and his patanthara are often appreciated by critics.',
+		page: '/concerts'
 	},
 	{
 		slug: 'short-films',

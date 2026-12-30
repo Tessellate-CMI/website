@@ -10,7 +10,9 @@ const pages = [
 	['/integration-bee', 'CMI Integration Bee'],
 	['/quiz', 'Tessellate Open Quiz'],
 	['/chess', 'Inter-College Team Chess960 Tournament'],
-	['/cube-open', 'CMI Cube Open']
+	['/cube-open', 'CMI Cube Open'],
+	['/fermithon', 'Fermithon'],
+	['/concerts', 'Classical Concert']
 ] as const;
 
 for (const [path, name] of pages) {
@@ -55,9 +57,10 @@ test('the timetable leads to the events’ own pages', async ({ page }) => {
 		page.locator('.schedule li li', { hasText: name }).locator('.btn');
 	await expect(button('CMI Chess Tournament')).toHaveText('Register');
 	await expect(button('CMI Chess Tournament')).toHaveAttribute('href', /\/chess$/);
-	await expect(button('Fermithon')).toHaveCount(0);
+	await expect(button('Fermithon')).toHaveAttribute('href', /\/fermithon$/);
+	await expect(button('GeoGuessr Tournament')).toHaveCount(0);
 	// With no page of its own: to the event in the list below.
-	await expect(entry('Fermithon')).toHaveAttribute('href', '#fermithon');
+	await expect(entry('GeoGuessr Tournament')).toHaveAttribute('href', '#geoguessr');
 });
 
 for (const [path, list] of [
@@ -69,6 +72,8 @@ for (const [path, list] of [
 		const link = (slug: string, name: string) =>
 			page.locator(`${list} #${slug}`).getByRole('link', { name });
 		await expect(link('chess', 'Register')).toHaveAttribute('href', /\/chess$/);
+		await expect(link('fermithon', 'Register')).toHaveAttribute('href', /\/fermithon$/);
+		await expect(link('concerts', 'Register')).toHaveAttribute('href', /\/concerts$/);
 		await expect(link('board-games', 'Register')).toHaveAttribute('href', /\/bgcon$/);
 		// No Register before registration opens, but the name still leads there.
 		await expect(link('stems', 'Register')).toHaveCount(0);

@@ -1,5 +1,5 @@
 // The words on the events' own pages (/integration-bee, /quiz, /chess,
-// /cube-open): one white board each, under the event's name in 3D.
+// /cube-open, /fermithon, /concerts): one white board each, under the event's name in 3D.
 //
 // The days and times come from schedule.ts. Only what is not in the timetable
 // (the online prelims) is written here.
@@ -15,11 +15,12 @@ export type EventPage = {
 	rightWall: string;
 	/** On phones, which have room for the right-hand wall only. */
 	phoneWall: string;
+	/** Its paragraphs. Links are written [words](address). */
 	body: string[];
-	/** Fees, prizes and the like, listed under the paragraphs. */
+	/** Fees, prizes and the like, listed under the date and time. */
 	facts?: { label: string; value: string }[];
 	/** Dates before the fest, listed above the timetable's. */
-	earlierDates?: string[];
+	earlierDates?: { label: string; value: string }[];
 	/** The registration form. While it is empty, the page says registrations open soon. */
 	registerUrl: string;
 };
@@ -35,7 +36,7 @@ export const eventPages = {
 			'The CMI Integration Bee is Tessellate’s flagship calculus competition, billed as one of the toughest integration bees in the country.',
 			'It starts with prelims held online. Those who qualify come to CMI for the semi-finals, and the best of them go on to the finals the next day.'
 		],
-		earlierDates: ['Online prelims: Fri 8 Jan'],
+		earlierDates: [{ label: 'Online prelims', value: 'Fri 8 Jan' }],
 		facts: [
 			{ label: 'Entry fee', value: '₹150' },
 			{ label: 'Setters', value: 'Piyush Kumar Jha and Arjun Maneesh Agarwal' },
@@ -108,6 +109,36 @@ export const eventPages = {
 		],
 		registerUrl:
 			'https://www.cubelelo.com/products/cmi-cube-open-2027-competition?variant=55215166783777'
+	},
+	fermithon: {
+		slug: 'fermithon',
+		title: 'Fermithon',
+		leftWall: 'FERMI',
+		rightWall: 'THON',
+		phoneWall: 'FERMITHON',
+		body: [
+			'A tournament about Fermi estimates.',
+			'Fermi estimation is a way of estimating an unknown quantity by reasoning from things you already know. It is named after the physicist Enrico Fermi, who was known for making good estimates from very little information, accurate to the nearest power of 10.'
+		],
+		facts: [
+			{ label: 'Team size', value: '1 to 3' },
+			{ label: 'Entry fee', value: '₹450 per team' },
+			{ label: 'Age', value: '14 and over' },
+			{ label: 'Prize fund', value: '₹21,000' }
+		],
+		registerUrl: 'https://rzp.io/rzp/CMI_fermithon'
+	},
+	concert: {
+		slug: 'concerts',
+		title: 'Classical Concert',
+		leftWall: 'LIVE',
+		rightWall: 'CONCERT',
+		phoneWall: 'CONCERT',
+		body: [
+			'Join us for a thrilling classical performance by the esteemed [Ramakrishnan Murthy](https://en.wikipedia.org/wiki/Ramakrishnan_Murthy), one of the top Carnatic vocalists, particularly known for his wise sense of aesthetics. His alignment to pitch (shruthi shuddham), enunciation of words, the clarity of his gamakas and his patanthara are often appreciated by critics.'
+		],
+		facts: [{ label: 'Tickets', value: 'Students ₹250, with a college ID · Non-students ₹350' }],
+		registerUrl: 'https://rzp.io/rzp/CMI_concert'
 	}
 } satisfies Record<string, EventPage>;
 
