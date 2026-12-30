@@ -5,8 +5,8 @@
 	import PageHead from '#lib/components/PageHead.svelte';
 	import Screen from '#lib/components/Screen.svelte';
 
-	let shown = $state<Subject | 'All'>('All');
-	const columns = $derived(shown === 'All' ? [...subjects] : [shown]);
+	// The subject a phone shows. Wider windows show all three side by side.
+	let shown = $state<Subject>('Maths');
 
 	const link = (year: string, at: string | null, subject: Subject, set: string) => {
 		const name = `STEMS${year}-${subject}-Category${set}.pdf`;
@@ -25,9 +25,9 @@
 		<div class="top">
 			<h2>Past papers</h2>
 			<div class="tabs" role="group" aria-label="Subject">
-				{#each ['All', ...subjects] as const as one (one)}
+				{#each subjects as one (one)}
 					<button type="button" aria-pressed={shown === one} onclick={() => (shown = one)}>
-						{one === 'All' ? 'All' : subjectNames[one]}
+						{subjectNames[one]}
 					</button>
 				{/each}
 			</div>
@@ -36,8 +36,8 @@
 			<div class="year">
 				<h3>{paper.name}</h3>
 				<div class="sets">
-					{#each columns as subject (subject)}
-						<div>
+					{#each subjects as subject (subject)}
+						<div class={{ other: subject !== shown }}>
 							<h4>{subjectNames[subject]}</h4>
 							<div class="chips">
 								{#each paper.sets[subject] as set (set)}
@@ -94,7 +94,7 @@
 		font-size: clamp(2rem, 4vw, 2.8rem);
 	}
 	.tabs {
-		display: flex;
+		display: none;
 		flex-wrap: wrap;
 		gap: 0.4rem;
 	}
@@ -192,11 +192,13 @@
 		gap: 0.7rem;
 	}
 	@media (max-width: 799px) {
-		.year {
-			grid-template-columns: 1fr;
+		.tabs {
+			display: flex;
 		}
-	}
-	@media (max-width: 560px) {
+		.other {
+			display: none;
+		}
+		.year,
 		.sets {
 			grid-template-columns: 1fr;
 		}
