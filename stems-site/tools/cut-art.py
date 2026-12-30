@@ -96,14 +96,7 @@ for (x0, y0, x1, y1), unit, top in (
     pen.rectangle(box, fill=art.getpixel((round((box[0] + box[2]) / 2), round(box[1] + 4))))
 art.paste(art.crop((10, 0, 11, art.height)).resize((10, art.height)), (0, 0))
 
-# 1. The home page's long picture, in three parts that butt together.
-for n, (y0, y1) in enumerate([(24, 2700), (2700, 5300), (5300, 7850)], 1):
-    save(crop(0, y0, W, y1), f"home-{n}")
-    save(crop(0, y0, W, y1), f"home-{n}-small", 1400)
-save(crop(0, C0, W, C0 + 1960 * C), "home-4")
-save(crop(0, C0, W, C0 + 1960 * C), "home-4-small", 1400)
-
-# 2. Loose pieces for the other pages and for phones.
+# 1. Loose pieces for the other pages and for phones.
 # The word ABOUT on its own, without the pipes above it or the panel it runs into.
 ax, ay = 188, 1055
 about = crop(ax * A, ay * A, 580 * A, 1292 * A)
@@ -142,6 +135,43 @@ for name, x0, x1 in (("cord-left", 14, 256), ("cord-right", 854, 1082)):
     if name == "cord-left":  # the end of the tangle above the sheet
         tall.paste((0, 0, 0, 0), (0, 0, round(146 * C), round(14 * C)))
     save(tall, name, 420)
+# 2. The home page's long picture, in three parts that butt together. The monitor
+# and its pipe, between the camp and the paper, are painted out and the gap
+# closed. This comes after the loose pieces above, as some are cut from round it.
+CAMP_END, PAPER = 4370, 5740
+
+
+def clear_monitor():
+    pen = ImageDraw.Draw(art)
+    # Below the camp's edge: the top of the knots round the monitor.
+    pen.polygon([(0, 4300), (1500, 4300), (1815, 4280), (2068, 4243), (2303, 4200), (2537, 4122),
+                 (2732, 4045), (2732, 5400), (0, 5400)], fill=WHITE)
+    # Above the stripes: the pipe. The line along their top is found from below,
+    # smoothed over the pipe's joints, and drawn again with its two corners.
+    dark = np.array(art.crop((0, 5700, W, 5900)).convert("L")) < 110
+    xs = range(420, 2370)
+    under = np.array([170 - np.argmax(dark[170::-1, x]) for x in xs])
+    top = [(x, 5696.5 + np.median(under[max(0, n - 60):n + 61])) for n, x in enumerate(xs)]
+    line = [(377, 5925), (377, 5860), (395, 5856), *top[::15], (2387, 5845), (2381, 5890), (2373, 5918), (2367, 5945)]
+    fill_in = [(377, 5906), (377, 5860), (395, 5856), (425, 5853), (425, 5906)]
+    above = [(0, 5400), (0, 5906), (377, 5906), *line[1:-1], (2371, 5930), (W, 5930), (W, 5400)]
+    x0, y0, size, k = 0, 5400, (W, 560), 4
+
+    def paint(colour, draw):
+        mask = Image.new("L", (size[0] * k, size[1] * k))
+        draw(ImageDraw.Draw(mask), lambda points: [((x - x0) * k, (y - y0) * k) for x, y in points])
+        art.paste(colour, (x0, y0), mask.resize(size, Image.LANCZOS))
+
+    paint(art.getpixel((440, 5900)), lambda d, at: d.polygon(at(fill_in), fill=255))
+    paint(WHITE, lambda d, at: d.polygon(at(above), fill=255))
+    paint(tuple(INK.astype(int).tolist()), lambda d, at: d.line(at(line), fill=255, width=7 * k, joint="curve"))
+
+
+clear_monitor()
+for n, (y0, y1) in enumerate([(24, 2700), (2700, CAMP_END), (PAPER, 7850)], 1):
+    save(crop(0, y0, W, y1), f"home-{n}")
+    save(crop(0, y0, W, y1), f"home-{n}-small", 1400)
+
 # The striped header with its bank of cloud.
 stripes = crop(130 * A, B0 + 843 * A, 1272 * A, B0 + 1068 * A)
 # See-through beside the stripes, down to the cloud: the pipes and tangles there

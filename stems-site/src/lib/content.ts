@@ -44,27 +44,21 @@ export const home = {
 	}
 };
 
-// The problems on the home page's screen. All three are from Part A of the
-// STEMS 2026 mathematics papers; the answers and solutions were worked out for
-// this site, not taken from an official key.
-export const problems = [
+// The sponsors, in the order they show. `logo` is a file in static/sponsors;
+// without one, the name is set as text. CONFIRM: FABRIC's site has no logo file,
+// only its name in plain type, so ask them whether they have one.
+export const sponsors: {
+	name: string;
+	role: string;
+	href: string;
+	logo?: { file: string; width: number; height: number };
+}[] = [
+	{ name: 'FABRIC', role: 'Title Partner', href: 'https://www.fabric.camp/' },
 	{
-		source: 'Maths B, 2026',
-		text: 'A conic y² − ax² + bx + c = 0 meets the parabola y = x² at P, Q and R, and is tangent to it at R. The projection of PQ onto the x-axis has length 2. Find angle PRQ, in degrees.',
-		answer: 90,
-		why: 'Put y = x² into the conic: x⁴ − ax² + bx + c has no x³ term, so p + q + 2r = 0. With |p − q| = 2, p and q are −r ± 1. A chord’s slope is the sum of its x-values, so PR and QR have slopes 1 and −1.'
-	},
-	{
-		source: 'Maths A, 2026',
-		text: 'P(x) has integer coefficients and degree at most 2027, and P(n) ≡ 3ⁿ (mod 2029) for n = 1, 2, …, 2028. Find the remainder when P(0) is divided by 2029.',
-		answer: 0,
-		why: '2029 is prime and the degree is below 2028, so P(0) + P(1) + … + P(2028) ≡ 0. The terms 3 + 3² + … + 3²⁰²⁸ are a geometric series that is also 0, by Fermat. So P(0) ≡ 0.'
-	},
-	{
-		source: 'Maths A, 2026',
-		text: 'Take 1, 2, …, 23¹⁰ in order. A move cuts the list into blocks of length 23ⁱ, for some i from 0 to 9, and reverses the order of the blocks. How many arrangements can you reach?',
-		answer: 1024,
-		why: 'Number the places from 0 and write them in base 23, with ten digits. The move for i swaps each digit d from place i upwards for 22 − d. Combining moves flips any one digit alone, so there are 2¹⁰ arrangements.'
+		name: 'Jane Street',
+		role: 'Camp and Prize Partner',
+		href: 'https://www.janestreet.com/',
+		logo: { file: 'jane-street.svg', width: 181, height: 49 }
 	}
 ];
 

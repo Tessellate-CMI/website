@@ -6,16 +6,8 @@
 	import { asset, resolve } from '$app/paths';
 	import { file } from '#lib/file.ts';
 	import { campDates, examDates, home } from '#lib/content.ts';
-	import { speakers } from '#lib/speakers.ts';
-	import Bar from '#lib/components/Bar.svelte';
 	import Logo from '#lib/components/Logo.svelte';
-	import Portrait from '#lib/components/Portrait.svelte';
-	import Problem from '#lib/components/Problem.svelte';
-
-	let solved = $state(false);
-	// The middles of the monitor's lights, in units of the drawing.
-	const lights = [224, 277, 330, 383, 437, 489, 543, 595];
-	const colours = ['red', 'yellow', 'teal', 'green'];
+	import Sponsors from '#lib/components/Sponsors.svelte';
 </script>
 
 <svelte:head>
@@ -28,14 +20,14 @@
 
 <div class="stage">
 	<div class="art" aria-hidden="true">
-		{#each [1, 2, 3, 4] as n (n)}
+		{#each [1, 2, 3] as n (n)}
 			<img
 				src={file(`art/home-${n}.webp`)}
 				srcset="{file(`art/home-${n}-small.webp`)} 1400w, {file(`art/home-${n}.webp`)} 2732w"
 				sizes={n === 1 ? '(max-width: 999px) max(900px, 130vw), 100vw' : '100vw'}
 				alt=""
 				width="2732"
-				height={[2676, 2600, 2550, 4868][n - 1]}
+				height={[2676, 1670, 2110][n - 1]}
 				loading={n === 1 ? 'eager' : 'lazy'}
 			/>
 		{/each}
@@ -82,26 +74,6 @@
 		</div>
 	</section>
 
-	<section class="try">
-		<img
-			class="phone knot"
-			src={asset('art/bar-right.webp')}
-			alt=""
-			loading="lazy"
-			width="477"
-			height="300"
-		/>
-		<div class="screen"><Problem bind:solved /></div>
-		{#if solved}
-			<div class="lights" aria-hidden="true">
-				{#each lights as y, n (y)}
-					<i style="--x: 325; --y: {y}; --n: {n}; background: var(--{colours[n % 4]})"></i>
-					<i style="--x: 1065; --y: {y}; --n: {n}; background: var(--{colours[(n + 1) % 4]})"></i>
-				{/each}
-			</div>
-		{/if}
-	</section>
-
 	<section class="parts">
 		<h2 class="hidden">The paper</h2>
 		<img
@@ -130,20 +102,9 @@
 			height="469"
 		/>
 	</section>
-
-	<section class="speakers">
-		<div class="phone"><Bar title="Past speakers" level={2} /></div>
-		<h2 class="title wide">Past speakers</h2>
-		<div class="sheet">
-			<div class="cord left" style:background-image="url({asset('art/cord-left.webp')})"></div>
-			<div class="cord right" style:background-image="url({asset('art/cord-right.webp')})"></div>
-			<div class="people">
-				{#each speakers.slice(0, 15) as speaker, n (speaker.name)}<Portrait {speaker} {n} />{/each}
-			</div>
-			<a class="button" href={resolve('/speakers')}>All past speakers</a>
-		</div>
-	</section>
 </div>
+
+<Sponsors />
 
 <style>
 	.stage {
@@ -204,7 +165,7 @@
 	/* Wide: words placed on the drawing. */
 	@media (min-width: 1000px) {
 		.stage {
-			aspect-ratio: 1400 / 6440;
+			aspect-ratio: 1400 / 3308;
 			line-height: 1.45;
 		}
 		.phone {
@@ -228,10 +189,7 @@
 		}
 		.about .panel,
 		.camp .words,
-		.screen,
-		.part,
-		.title,
-		.sheet {
+		.part {
 			position: absolute;
 		}
 		.panel {
@@ -261,25 +219,8 @@
 			font-size: 1.9em;
 			line-height: 1.1;
 		}
-		.screen {
-			left: calc(var(--u) * 369);
-			top: calc(var(--u) * 2308);
-			width: calc(var(--u) * 651);
-			height: calc(var(--u) * 436);
-			padding: calc(var(--u) * 28) calc(var(--u) * 34);
-		}
-		.lights i {
-			position: absolute;
-			left: calc(var(--u) * (var(--x) - 11));
-			top: calc(var(--u) * (var(--y) + 2140 - 11));
-			width: calc(var(--u) * 22);
-			aspect-ratio: 1;
-			border: 2px solid var(--ink);
-			border-radius: 50%;
-			animation: blink 0.5s calc(var(--n) * 70ms) 4 alternate both;
-		}
 		.part {
-			top: calc(var(--u) * 3210);
+			top: calc(var(--u) * 2508);
 			left: calc(var(--u) * 204);
 			width: calc(var(--u) * 490);
 			padding: calc(var(--u) * 48) calc(var(--u) * 50);
@@ -295,44 +236,10 @@
 		.part ul {
 			margin-top: 1em;
 		}
-		.title {
-			left: calc(var(--u) * 207);
-			top: calc(var(--u) * 4097);
-			display: grid;
-			place-items: center;
-			width: calc(var(--u) * 986);
-			height: calc(var(--u) * 150);
-			font-size: calc(var(--u) * 82);
-		}
-		.sheet {
-			left: calc(var(--u) * 325);
-			top: calc(var(--u) * 4634);
-			width: calc(var(--u) * 750);
-			text-align: center;
-		}
-		.cord {
-			display: none;
-		}
-		.people {
-			display: grid;
-			grid-template-columns: repeat(3, 1fr);
-			gap: calc(var(--u) * 38) calc(var(--u) * 26);
-			margin-bottom: calc(var(--u) * 56);
-		}
-	}
-	@keyframes blink {
-		from {
-			scale: 1;
-		}
-		to {
-			scale: 1.5;
-			background: #fff;
-		}
 	}
 
 	/* Narrow: the panels stack. */
 	@media (max-width: 999px) {
-		.wide,
 		.art img + img {
 			display: none;
 		}
@@ -399,33 +306,6 @@
 			font-size: 1.6rem;
 			line-height: 1.15;
 		}
-		.try {
-			position: relative;
-			margin: 6rem 1rem 0;
-		}
-		.knot {
-			position: absolute;
-			right: -1rem;
-			top: -2.6rem;
-			width: 9rem;
-			height: auto;
-		}
-		.screen {
-			position: relative;
-			max-width: 40rem;
-			min-height: 22rem;
-			display: grid;
-			margin: 0 auto;
-			padding: 1.6rem 1.3rem;
-			border: 11px solid var(--steel);
-			border-radius: 1.2rem;
-			outline: var(--line) solid var(--ink);
-			background: #fff;
-			box-shadow: inset 0 0 0 var(--line) var(--ink);
-		}
-		.lights {
-			display: none;
-		}
 		.parts {
 			position: relative;
 			margin-top: 4rem;
@@ -463,48 +343,6 @@
 			width: max(100vw, 40rem);
 			height: auto;
 			margin-top: -6.4rem;
-		}
-		.speakers {
-			margin-top: 2rem;
-		}
-		.sheet {
-			--s: clamp(0.28px, 0.062vw, 0.8px);
-			position: relative;
-			width: calc(100% - var(--s) * 290);
-			margin: 4rem auto 0;
-			padding: 2rem calc(var(--s) * 92 + 0.5rem);
-			border: var(--line) solid var(--ink);
-			background: var(--green);
-			text-align: center;
-		}
-		.cord {
-			position: absolute;
-			top: 1.2rem;
-			bottom: 0;
-			background-repeat: repeat-y;
-			background-size: 100% auto;
-		}
-		.cord.left {
-			width: calc(var(--s) * 242);
-			left: calc(var(--s) * -149 - var(--line));
-		}
-		.cord.right {
-			width: calc(var(--s) * 228);
-			right: calc(var(--s) * -140 - var(--line));
-		}
-		.people {
-			position: relative;
-			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 42%), 1fr));
-			gap: 1.6rem 0.8rem;
-			margin-bottom: 2rem;
-		}
-		.sheet .button {
-			position: relative;
-		}
-		/* A phone gets a shorter list. */
-		.people > :global(:nth-child(n + 9)) {
-			display: none;
 		}
 	}
 </style>
