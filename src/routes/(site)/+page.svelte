@@ -13,6 +13,14 @@
 
 	const home = pages.home;
 	const opens = Date.parse(site.countdownTo);
+	// The site's name for search engines, which otherwise guess one.
+	const siteData = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: site.shortName,
+		alternateName: [site.name, 'Tessellate CMI'],
+		url: site.url
+	});
 	// Each section's exhibit, by id.
 	const STATIONS: Record<string, StationKind> = {
 		'main-event-1': 'bigfour',
@@ -29,6 +37,14 @@
 
 <svelte:head>
 	<title>{site.name}</title>
+	<link rel="canonical" href={site.url} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={site.shortName} />
+	<meta property="og:title" content={site.name} />
+	<meta property="og:description" content={site.description} />
+	<meta property="og:url" content={site.url} />
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own constants -->
+	{@html `<script type="application/ld+json">${siteData}</${'script'}>`}
 </svelte:head>
 
 <header class="opening home" bind:this={opening}>

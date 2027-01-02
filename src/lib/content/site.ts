@@ -2,6 +2,10 @@
 // pages.ts, the events in events.ts.
 export const site = {
 	name: 'Tessellate 2027',
+	// The fest's name without the year, and the site's address: what search
+	// engines are told to call the site (the home page's head).
+	shortName: 'Tessellate',
+	url: 'https://tessellate.cmi.ac.in/',
 	description: 'The annual fest of the Chennai Mathematical Institute',
 	// The moment the home page's clock and day blocks count down to (ISO date
 	// with time zone): the start of the fest's first day (schedule.ts).
